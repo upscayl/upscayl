@@ -23,7 +23,7 @@ export function HistoryFolderSelect() {
   return (
     <Field orientation="horizontal">
       <FieldContent>
-        <FieldLabel>{t("HISTORY FOLDER")}</FieldLabel>
+        <FieldLabel>{t("HISTORY FOLDER").toLowerCase()}</FieldLabel>
 
         <FieldDescription>
           {t(

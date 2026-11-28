@@ -123,7 +123,9 @@ const SelectTheme = ({ hideLabel }: { hideLabel?: boolean }) => {
     <div className="flex w-full flex-col gap-3">
       {!hideLabel && (
         <div>
-          <p className="text-sm font-medium">{t("UPSCAYL THEME")}</p>
+          <p className="text-sm font-medium capitalize">
+            {t("UPSCAYL THEME").toLowerCase()}
+          </p>
         </div>
       )}
 

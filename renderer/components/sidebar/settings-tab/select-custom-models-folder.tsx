@@ -24,7 +24,7 @@ export function CustomModelsFolderSelect({
   return (
     <Field orientation="horizontal">
       <FieldContent>
-        <FieldLabel>{t("ADD CUSTOM MODELS")}</FieldLabel>
+        <FieldLabel>{t("ADD CUSTOM MODELS").toLowerCase()}</FieldLabel>
 
         <FieldDescription>
           {t("You can add your own models easily. For more details:")}{" "}

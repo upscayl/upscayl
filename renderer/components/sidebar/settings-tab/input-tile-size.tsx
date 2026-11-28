@@ -18,11 +18,13 @@ export function InputTileSize() {
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel htmlFor="custom-tile-size">
-          {t("CUSTOM TILE SIZE")}
+          {t("CUSTOM TILE SIZE").toLowerCase()}
         </FieldLabel>
 
         <FieldDescription>
-          {t("Use a custom tile size for segmenting the image. This can help process images faster by reducing the number of tiles generated.")}
+          {t(
+            "Use a custom tile size for segmenting the image. This can help process images faster by reducing the number of tiles generated.",
+          )}
         </FieldDescription>
       </FieldContent>
 

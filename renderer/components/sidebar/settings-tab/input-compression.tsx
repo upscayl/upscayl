@@ -28,8 +28,10 @@ export function InputCompression({
           })}
         </FieldLabel>
         {compression > 0 && (
-          <FieldDescription className="max-w-11/12 capitalize">
-            {t("PNG compression is lossless, so it might not reduce the file size significantly and higher compression values might affect the performance. JPG and WebP compression is lossy.")}
+          <FieldDescription className="max-w-11/12">
+            {t(
+              "PNG compression is lossless, so it might not reduce the file size significantly and higher compression values might affect the performance. JPG and WebP compression is lossy.",
+            )}
           </FieldDescription>
         )}
       </FieldContent>

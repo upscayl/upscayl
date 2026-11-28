@@ -22,11 +22,13 @@ export function InputCustomResolution() {
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel>
-          {t("CUSTOM OUTPUT WIDTH")} (
+          {t("CUSTOM OUTPUT WIDTH").toLowerCase()} (
           {t("REQUIRES RESTART").toLowerCase()})
         </FieldLabel>
         <FieldDescription className="max-w-11/12">
-          {t("Use a custom width for the output images. The height will be adjusted automatically. Enabling this will override the scale setting.")}
+          {t(
+            "Use a custom width for the output images. The height will be adjusted automatically. Enabling this will override the scale setting.",
+          )}
         </FieldDescription>
       </FieldContent>
       <div className="inline-flex items-center gap-2">

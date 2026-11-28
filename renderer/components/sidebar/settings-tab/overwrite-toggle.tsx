@@ -17,7 +17,7 @@ const OverwriteToggle = () => {
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel htmlFor="overwrite-previous-upscale-switch">
-          {t`OVERWRITE PREVIOUS UPSCALE`}
+          {t`OVERWRITE PREVIOUS UPSCALE`.toLowerCase()}
         </FieldLabel>
         <FieldDescription>
           {t`If enabled, Upscayl will process the image again instead of loading it directly.`}

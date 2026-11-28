@@ -19,10 +19,12 @@ const TurnOffNotificationsToggle = () => {
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel htmlFor="turn-off-notifications-switch">
-          {t("TURN OFF NOTIFICATIONS")}
+          {t("TURN OFF NOTIFICATIONS").toLowerCase()}
         </FieldLabel>
         <FieldDescription>
-          {t("If enabled, Upscayl will not send any system notifications on success or failure.")}
+          {t(
+            "If enabled, Upscayl will not send any system notifications on success or failure.",
+          )}
         </FieldDescription>
       </FieldContent>
 
