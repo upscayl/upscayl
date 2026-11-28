@@ -20,13 +20,15 @@ export function InputGpuId({ gpuId, handleGpuIdChange }: GpuIdInputProps) {
   return (
     <Field orientation="horizontal">
       <FieldContent>
-        <FieldLabel htmlFor="gpu-id-input">
-          {t("GPU ID")}
-        </FieldLabel>
+        <FieldLabel htmlFor="gpu-id-input">{t("GPU ID")}</FieldLabel>
 
         <FieldDescription className="space-x-1">
-          <span>{t("Please read the Upscayl Documentation for more information.")}</span>
-          <span>{t("Enable performance mode on Windows for better results.")}</span>
+          <span>
+            {t("Please read the Upscayl Documentation for more information.")}
+          </span>
+          <span>
+            {t("Enable performance mode on Windows for better results.")}
+          </span>
         </FieldDescription>
       </FieldContent>
 

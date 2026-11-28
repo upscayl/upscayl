@@ -44,27 +44,28 @@ export function LogArea({
   return (
     <div className="relative flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">LOGS</p>
+        <p className="text-sm font-medium">Logs</p>
         <Button
           variant="outline"
           size="xs"
           onClick={copyOnClickHandler}
+          className="capitalize"
           {...copyHover.hoverProps}
         >
           {isCopied ? (
             <>
               <CopyCheckIcon ref={copyHover.ref} className="size-3" />
-              <span>{t("COPIED ✅")}</span>
+              <span>{t("COPIED ✅").toLowerCase()}</span>
             </>
           ) : (
             <>
               <CopyIcon ref={copyHover.ref} className="size-3" />
-              <span>{t("COPY LOGS 📋")}</span>
+              <span>{t("COPY LOGS 📋").toLowerCase()}</span>
             </>
           )}
         </Button>
       </div>
-      <ScrollArea className="h-86 rounded-sm border bg-card">
+      <ScrollArea className="h-80 rounded-2xl border bg-card">
         <code className="flex flex-col gap-3 p-4 text-xs break-all">
           {logData.length === 0 && (
             <p className="text-muted-foreground">{t("No logs to show")}</p>

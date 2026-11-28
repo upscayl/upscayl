@@ -17,10 +17,12 @@ const AutoUpdateToggle = () => {
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel htmlFor="auto-update-switch">
-          {t("AUTO UPDATE UPSCAYL")}
+          {t("AUTO UPDATE UPSCAYL").toLowerCase()}
         </FieldLabel>
         <FieldDescription>
-          {t("If enabled, the application will check for new updates and notify you.")}
+          {t(
+            "If enabled, the application will check for new updates and notify you.",
+          )}
         </FieldDescription>
       </FieldContent>
 

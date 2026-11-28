@@ -52,14 +52,11 @@ export function SelectImageFormat({
   }
 
   return (
-    <div className="inline-flex items-center justify-between gap-2">
+    <div className="inline-flex w-full items-center justify-between gap-2">
       <div className="flex flex-row gap-1">
-        <p className="text-sm font-medium">
-          {t("SAVE IMAGE AS")}
-        </p>
-        {/* <p className="badge-primary badge text-[10px] font-medium">
-          EXPERIMENTAL
-        </p> */}
+        <label className="text-sm font-medium">
+          {t("SAVE IMAGE AS").toLowerCase()}
+        </label>
       </div>
       <div className="flex flex-col gap-2">
         {batchMode && <p className="text-base-content/80 text-xs"></p>}

@@ -15,12 +15,14 @@ function HelpSection({ logData }: IProps) {
   return (
     <div className="flex flex-col gap-5">
       <div className="inline-flex items-center justify-between">
-        <p className="text-sm font-medium uppercase">
-          {t("Having issues?")}
-        </p>
+        <p className="text-sm font-medium">{t("Having issues?")}</p>
         <Button variant="outline" size="sm" className="min-w-28" asChild>
-          <a href="https://docs.upscayl.org/" target="_blank">
-            {t("🙏 GET HELP")}
+          <a
+            href="https://docs.upscayl.org/"
+            target="_blank"
+            className="capitalize"
+          >
+            {t("🙏 GET HELP").toLowerCase()}
           </a>
         </Button>
       </div>

@@ -17,7 +17,7 @@ const ReduceAnimationsToggle = () => {
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel htmlFor="reduce-animations-switch">
-          {t`REDUCE ANIMATIONS`}
+          {t`REDUCE ANIMATIONS`.toLowerCase()}
         </FieldLabel>
         <FieldDescription>
           {t`If enabled, icons stay still instead of animating.`}

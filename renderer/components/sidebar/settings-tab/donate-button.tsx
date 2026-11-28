@@ -10,8 +10,12 @@ export function DonateButton() {
     <div className="inline-flex justify-between gap-2 text-sm font-medium">
       <p>{t("If you like what we do :)")}</p>
       <Button variant="outline" size="sm" className="min-w-28" asChild>
-        <a href="https://buymeacoffee.com/fossisthefuture" target="_blank">
-          {t("💎 DONATE")}
+        <a
+          href="https://buymeacoffee.com/fossisthefuture"
+          target="_blank"
+          className="capitalize"
+        >
+          {t("💎 DONATE").toLowerCase()}
         </a>
       </Button>
     </div>

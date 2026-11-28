@@ -37,7 +37,7 @@ function ImageSettingsSection({
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 [&_label]:capitalize">
       <div data-setting="image-format">
         <SelectImageFormat
           batchMode={batchMode}

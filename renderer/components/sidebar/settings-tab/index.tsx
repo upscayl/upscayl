@@ -93,7 +93,7 @@ function SettingsTab({
         <div className="flex h-100 overflow-hidden pr-2 pb-6 pl-4">
           <SettingsSidebar />
           <ScrollArea className="w-full overflow-x-hidden">
-            <div className="px-2 pt-0.5 [&>div]:gap-2 [&>div>div]:py-2 [&>div>div]:pr-1.5 [&>div>div]:pl-3">
+            <div className="px-2 pt-0.5 [&>div]:gap-2 [&>div>div]:w-full [&>div>div]:py-2 [&>div>div]:pr-1.5 [&>div>div]:pl-3">
               {renderSection()}
             </div>
             <ScrollBar orientation="vertical" />

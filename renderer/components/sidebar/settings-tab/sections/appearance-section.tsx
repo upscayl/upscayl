@@ -5,7 +5,7 @@ import ReduceAnimationsToggle from "../reduce-animations-toggle";
 
 function AppearanceSection() {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 [&_label]:capitalize">
       <div data-setting="language">
         <LanguageSwitcher />
       </div>

@@ -20,7 +20,7 @@ function AIModelsSection({ gpuId, setGpuId }: IProps) {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 [&_label]:capitalize">
       <div data-setting="gpu-id">
         <InputGpuId gpuId={gpuId} handleGpuIdChange={handleGpuIdChange} />
       </div>

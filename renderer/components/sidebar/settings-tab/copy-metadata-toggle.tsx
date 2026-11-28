@@ -64,14 +64,16 @@ const CopyMetadataToggle = ({
         <Field orientation="horizontal" className="w-full">
           <FieldContent>
             <FieldLabel id="copy-metadata-title">
-              {t("COPY IMAGE METADATA")}
+              {t("COPY IMAGE METADATA").toLowerCase()}
             </FieldLabel>
             <FieldDescription id="copy-metadata-description">
               {t("Keep original image metadata (EXIF) in the upscaled image.")}
               {copyMetadata &&
                 !["jpg", "jpeg"].includes(saveImageAs.toLowerCase()) && (
                   <p className="text-warning text-xs">
-                    {t("On some systems, metadata may not be visible in formats other than JPG. Use specific tools to view metadata if needed.")}
+                    {t(
+                      "On some systems, metadata may not be visible in formats other than JPG. Use specific tools to view metadata if needed.",
+                    )}
                   </p>
                 )}
             </FieldDescription>
@@ -89,11 +91,11 @@ const CopyMetadataToggle = ({
       <Dialog open={showSuggestModal} onOpenChange={setShowSuggestModal}>
         <DialogContent className="sm:max-w-96">
           <DialogHeader>
-            <DialogTitle>
-              {t("Recommended Format Change")}
-            </DialogTitle>
+            <DialogTitle>{t("Recommended Format Change")}</DialogTitle>
             <DialogDescription>
-              {t("For better metadata compatibility across different systems, we recommend using JPG format. Would you like to change?")}
+              {t(
+                "For better metadata compatibility across different systems, we recommend using JPG format. Would you like to change?",
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -103,9 +105,7 @@ const CopyMetadataToggle = ({
                 saveImageAs.toUpperCase(),
               )}
             </Button>
-            <Button onClick={handleChangeToJpg}>
-              {t("Change to JPG")}
-            </Button>
+            <Button onClick={handleChangeToJpg}>{t("Change to JPG")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

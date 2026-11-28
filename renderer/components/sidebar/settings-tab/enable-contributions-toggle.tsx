@@ -19,10 +19,12 @@ const EnableContributionToggle = () => {
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel htmlFor="enable-contribution-switch">
-          {t("HELP IMPROVE UPSCAYL")}
+          {t("HELP IMPROVE UPSCAYL").toLowerCase()}
         </FieldLabel>
         <FieldDescription>
-          {t("If enabled, Upscayl will collect anonymous usage data to improve the application interface and features.")}
+          {t(
+            "If enabled, Upscayl will collect anonymous usage data to improve the application interface and features.",
+          )}
         </FieldDescription>
       </FieldContent>
 

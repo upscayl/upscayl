@@ -23,10 +23,14 @@ export function SaveOutputFolderToggle() {
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel htmlFor="save-outputfolder-toggle">
-          {t("SAVE OUTPUT FOLDER")}
+          {t("SAVE OUTPUT FOLDER").toLowerCase()}
         </FieldLabel>
         <FieldDescription>
-          <span>{t("If enabled, the output folder will be remembered between sessions.")}</span>
+          <span>
+            {t(
+              "If enabled, the output folder will be remembered between sessions.",
+            )}
+          </span>
           <span>{outputPath}</span>
         </FieldDescription>
       </FieldContent>

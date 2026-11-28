@@ -41,7 +41,7 @@ export function SelectImageScale({
     <div className={cn("mt-2 space-y-2", useCustomWidth && "opacity-50")}>
       <div className="flex items-center justify-between gap-2">
         <div className="step-heading flex flex-row text-sm">
-          <span className="w-fit rounded-lg bg-foreground/10 px-2 text-sm font-medium">
+          <span className="w-fit rounded-lg px-2 text-sm font-medium">
             {t("Image Scale")}
             {!hideInfo && useCustomWidth && " DISABLED"} -
             <span className="text-sm font-medium text-muted-foreground">
@@ -53,11 +53,12 @@ export function SelectImageScale({
         <div className="flex items-center gap-3">
           <Button
             type="button"
-            variant="ghost"
+            variant="link"
             size="xs"
             disabled={useCustomWidth}
             aria-expanded={showCustomInput}
             aria-controls="custom-image-scale"
+            className="underline"
             onClick={() => {
               setShowCustomInput(true);
               setCustomScale(isImageScalePreset(scale) ? "" : scale);
@@ -68,7 +69,7 @@ export function SelectImageScale({
         </div>
       </div>
 
-      <div className="grid max-w-sm grid-cols-5 rounded-2xl border border-border/60 bg-background p-0.5">
+      <div className="grid max-w-xs grid-cols-5 rounded-2xl border border-border/60 bg-background p-0.5">
         {IMAGE_SCALE_PRESETS.map((preset) => {
           const isSelected = !showCustomInput && scale === preset;
           const isLargeScale = ["8", "16"].includes(scale);
@@ -118,14 +119,14 @@ export function SelectImageScale({
       </div>
 
       {showCustomInput && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex max-w-xs items-center gap-2">
           <label
-            className="text-xs text-muted-foreground"
+            className="shrink-0 text-xs text-muted-foreground"
             htmlFor="custom-image-scale"
           >
             Custom scale
           </label>
-          <div className="flex items-center gap-1.5">
+          <div className="flex w-full items-center gap-1.5">
             <Input
               id="custom-image-scale"
               type="number"
@@ -137,7 +138,7 @@ export function SelectImageScale({
               disabled={useCustomWidth}
               aria-invalid={customScale.length > 0 && !hasValidCustomScale}
               placeholder="1–16"
-              className="h-8 w-18 rounded-lg bg-background/70"
+              className="h-8 w-28 [appearance:textfield] bg-background/70 [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
               onChange={(event) => {
                 const value = event.target.value;
                 if (value !== "" && !/^\d{1,2}$/.test(value)) return;
@@ -153,7 +154,16 @@ export function SelectImageScale({
                 setCustomScale(isImageScalePreset(scale) ? "" : scale);
               }}
             />
-            <span className="text-sm text-muted-foreground">×</span>
+            <Button
+              size="icon-xs"
+              variant="destructive"
+              onClick={() => {
+                setShowCustomInput(false);
+                setCustomScale(scale);
+              }}
+            >
+              <XIcon />
+            </Button>
           </div>
           {customScale.length > 0 && !hasValidCustomScale && (
             <p className="basis-full text-xs text-destructive">

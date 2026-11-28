@@ -13,7 +13,7 @@ export function ResetSettingsButton({
   return (
     <Field orientation="horizontal">
       {!hideLabel && (
-        <FieldLabel>{t("RESET UPSCAYL")}</FieldLabel>
+        <FieldLabel>{t("RESET UPSCAYL").toLowerCase()}</FieldLabel>
       )}
 
       <Button
