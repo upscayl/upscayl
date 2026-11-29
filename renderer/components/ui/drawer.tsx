@@ -51,15 +51,51 @@ function DrawerContent({
   return (
     <DrawerPortal data-slot="drawer-portal">
       <DrawerOverlay />
+
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          "group/drawer-content fixed z-50 flex h-auto flex-col bg-transparent p-4 text-sm text-popover-foreground before:absolute before:inset-2 before:-z-10 before:rounded-4xl before:border before:border-border before:bg-popover data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:start-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:end-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=left]:sm:max-w-sm data-[vaul-drawer-direction=right]:sm:max-w-sm",
+          "group/drawer-content fixed z-50 flex h-auto flex-col",
+          "rounded-4xl p-2 text-sm text-popover-foreground outline-none",
+
+          // Disable Vaul's background extension
+          "after:hidden!",
+
+          // Frosted glass
+          "bg-card backdrop-blur-2xl backdrop-saturate-150",
+
+          // Border and depth
+          "border border-foreground/10",
+          "inset-shadow-sm inset-shadow-foreground/5",
+
+          // Bottom
+          "data-[vaul-drawer-direction=bottom]:inset-x-2",
+          "data-[vaul-drawer-direction=bottom]:bottom-2",
+          "data-[vaul-drawer-direction=bottom]:mt-24",
+          "data-[vaul-drawer-direction=bottom]:max-h-[80vh]",
+
+          // Top
+          "data-[vaul-drawer-direction=top]:inset-x-2",
+          "data-[vaul-drawer-direction=top]:top-2",
+          "data-[vaul-drawer-direction=top]:mb-24",
+          "data-[vaul-drawer-direction=top]:max-h-[80vh]",
+
+          // Left
+          "data-[vaul-drawer-direction=left]:inset-y-2",
+          "data-[vaul-drawer-direction=left]:inset-s-2",
+          "data-[vaul-drawer-direction=left]:w-3/4",
+          "data-[vaul-drawer-direction=left]:sm:max-w-sm",
+
+          // Right
+          "data-[vaul-drawer-direction=right]:inset-y-2",
+          "data-[vaul-drawer-direction=right]:inset-e-2",
+          "data-[vaul-drawer-direction=right]:w-3/4",
+          "data-[vaul-drawer-direction=right]:sm:max-w-sm",
+
           className,
         )}
         {...props}
       >
-        {/* <div className="mx-auto mt-4 hidden h-1.5 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" /> */}
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>

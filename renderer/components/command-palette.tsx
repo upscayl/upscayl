@@ -346,7 +346,7 @@ const CommandPalette = ({
         <DialogContent
           showCloseButton={false}
           overlayClassName="supports-backdrop-filter:backdrop-blur-none"
-          className="top-[20%] translate-y-0 gap-0 overflow-hidden rounded-3xl bg-popover/50 p-0 shadow-2xl backdrop-blur-xl backdrop-saturate-150 sm:max-w-xl"
+          className="top-[20%] translate-y-0 gap-0 overflow-hidden rounded-3xl bg-popover/95 p-0 shadow-2xl backdrop-blur-xl backdrop-saturate-150 sm:max-w-xl"
         >
           <DialogTitle className="sr-only">{t("Command palette")}</DialogTitle>
           <div className="flex items-center gap-2 border-b px-3">

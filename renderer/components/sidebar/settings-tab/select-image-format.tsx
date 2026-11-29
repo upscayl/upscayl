@@ -48,7 +48,11 @@ export function SelectImageFormat({
   );
 
   if (hideLabel) {
-    return <div className="flex flex-wrap gap-1">{renderButtons}</div>;
+    return (
+      <div className="grid grid-cols-3 gap-1 [&>button]:text-xs">
+        {renderButtons}
+      </div>
+    );
   }
 
   return (

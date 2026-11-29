@@ -438,16 +438,17 @@ const Home = () => {
   const isMac = window.electron.platform === "mac";
 
   return (
-    <div className={cn("flex h-screen w-screen flex-col overflow-hidden p-2")}>
-      <div className={cn("pr-2", { "pl-22": isMac })}>
-        <Header version={version}>
-          <CommandPalette
-            onTabChange={setActiveTab}
-            onSelectImage={selectImageHandler}
-            onSelectFolder={selectFolderHandler}
-          />
-        </Header>
-      </div>
+    <div className={cn("flex h-screen w-screen flex-col overflow-hidden py-2")}>
+      <Header
+        version={version}
+        className={cn("pr-4", { "border-transparent pl-22": isMac })}
+      >
+        <CommandPalette
+          onTabChange={setActiveTab}
+          onSelectImage={selectImageHandler}
+          onSelectFolder={selectFolderHandler}
+        />
+      </Header>
       <div className="flex size-full min-h-0 flex-row">
         <Sidenav activeTab={activeTab} onTabChange={setActiveTab} />
 

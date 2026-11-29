@@ -53,6 +53,20 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+export function formatFileSize(bytes: number, decimals = 1): string {
+  if (bytes === 0) return "0 B";
+
+  const units = ["B", "KB", "MB", "GB", "TB", "PB"];
+  const index = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(1024)),
+    units.length - 1,
+  );
+
+  const size = bytes / Math.pow(1024, index);
+
+  return `${Number(size.toFixed(decimals))} ${units[index]}`;
+}
+
 interface IProps {
   selectImageHandler: () => Promise<void>;
   selectFolderHandler: () => Promise<void>;
@@ -189,11 +203,12 @@ function UpscaylSteps({
   return (
     <div className="animate-step-in animate flex h-full max-w-[320px] flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
       {/* STEP 1 */}
-      <div className="animate-step-in flex flex-col gap-2">
-        <div className="step-heading flex flex-row text-sm">
-          <span className="max-w-full rounded-lg bg-foreground/10 px-2 text-sm leading-snug font-medium">
-            {t("Step 1")} - {t("Select Image")}
+      <div className="animate-step-in flex flex-col gap-3">
+        <div className="step-heading flex items-center gap-2 text-sm">
+          <span className="max-w-full rounded-lg bg-foreground/10 px-2 leading-snug font-medium wrap-break-word">
+            {t("Step 1")}
           </span>
+          <h3 className="font-medium">{t("Select Image")}</h3>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -210,7 +225,7 @@ function UpscaylSteps({
               onDragOver={(event) => event.preventDefault()}
               onDrop={handleDrop}
               className={cn(
-                "flex h-40 w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed px-4 text-center transition-colors",
+                "flex h-40 w-full flex-col items-center justify-center rounded-3xl border border-dashed px-4 text-center transition-colors",
                 isInputDragging
                   ? "border-primary bg-primary/10"
                   : "border-border bg-background/40 hover:border-primary/60 hover:bg-primary/5",
@@ -247,7 +262,7 @@ function UpscaylSteps({
         </DropdownMenu>
 
         {!batchMode && imagePath && (
-          <div className="mt-2 flex items-start gap-2 rounded-2xl border bg-background/40 p-2">
+          <div className="flex items-center gap-2 rounded-2xl border bg-background/40 p-2">
             <img
               src={"file:///" + sanitizePath(imagePath)}
               alt=""
@@ -263,8 +278,8 @@ function UpscaylSteps({
                 </p>
               )}
               {fileSize !== null && (
-                <p className="text-muted-foreground">
-                  {(fileSize / 1024 / 1024).toFixed(1)} MB
+                <p className="mt-auto text-muted-foreground">
+                  {formatFileSize(fileSize)}
                 </p>
               )}
             </div>
@@ -272,55 +287,63 @@ function UpscaylSteps({
         )}
       </div>
 
-      {/* UPSCALE SETTINGS */}
-      <div className="animate-step-in group flex flex-col gap-4">
-        <div className="step-heading flex flex-row text-sm">
-          <p className="max-w-full rounded-lg bg-foreground/10 px-2 text-sm leading-snug font-medium wrap-break-word">
-            {t("Step 2")} - {t("Select AI Model")}
-          </p>
+      {/* STEP 2: UPSCALE SETTINGS */}
+      <div className="animate-step-in group flex flex-col gap-3">
+        <div className="step-heading flex items-center gap-2 text-sm">
+          <span className="max-w-full rounded-lg bg-foreground/10 px-2 leading-snug font-medium wrap-break-word">
+            {t("Step 2")}
+          </span>
+          <h3 className="font-medium">{t("Select AI Model")}</h3>
         </div>
-        <div className="rounded-2xl border bg-background/40 p-3">
-          <div className="flex flex-col gap-4">
-            <SelectModelDialog />
-            {!batchMode && (
-              <FieldGroup>
-                <FieldLabel htmlFor="double-upscayl-toggle">
-                  <Field orientation="horizontal" className="items-start">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <FieldContent>
-                          <FieldTitle>{t("Double Upscayl")}</FieldTitle>
-                          <FieldDescription className="line-clamp-2 max-w-full leading-relaxed whitespace-normal">
-                            {t(
-                              "Enable this option to run upscayl twice on an image. Note that this may cause a significant increase in processing time and possibly performance issues for scales greater than 4X.",
-                            )}
-                          </FieldDescription>
-                        </FieldContent>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        {t(
-                          "Enable this option to run upscayl twice on an image. Note that this may cause a significant increase in processing time and possibly performance issues for scales greater than 4X.",
-                        )}
-                      </TooltipContent>
-                    </Tooltip>
-                    <Switch
-                      id="double-upscayl-toggle"
-                      checked={doubleUpscayl}
-                      onCheckedChange={(isChecked) => {
-                        if (isChecked) setDoubleUpscayl(true);
-                        else setDoubleUpscayl(false);
-                      }}
-                    />
-                  </Field>
-                </FieldLabel>
-              </FieldGroup>
-            )}
-            <SelectImageScale scale={scale} setScale={setScale} hideInfo />
+        <div className="rounded-2xl border border-border/60 bg-background/40 p-2">
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
+              <SelectModelDialog />
+              {!batchMode && (
+                <FieldGroup>
+                  <FieldLabel
+                    htmlFor="double-upscayl-toggle"
+                    className="border-none bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground"
+                  >
+                    <Field orientation="horizontal" className="items-start">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <FieldContent>
+                            <FieldTitle>{t("Double Upscayl")}</FieldTitle>
+                            <FieldDescription className="line-clamp-2 max-w-full leading-relaxed whitespace-normal">
+                              {t(
+                                "Enable this option to run upscayl twice on an image. Note that this may cause a significant increase in processing time and possibly performance issues for scales greater than 4X.",
+                              )}
+                            </FieldDescription>
+                          </FieldContent>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {t(
+                            "Enable this option to run upscayl twice on an image. Note that this may cause a significant increase in processing time and possibly performance issues for scales greater than 4X.",
+                          )}
+                        </TooltipContent>
+                      </Tooltip>
+                      <Switch
+                        id="double-upscayl-toggle"
+                        checked={doubleUpscayl}
+                        onCheckedChange={(isChecked) => {
+                          if (isChecked) setDoubleUpscayl(true);
+                          else setDoubleUpscayl(false);
+                        }}
+                      />
+                    </Field>
+                  </FieldLabel>
+                </FieldGroup>
+              )}
+            </div>
+            <div className="pb-2 [&_label]:pl-1.5 [&_p]:pl-1.5">
+              <SelectImageScale scale={scale} setScale={setScale} hideInfo />
+            </div>
 
             {/* SAVE IMAGE AS */}
             <div className="flex flex-col gap-2">
-              <span className="w-fit rounded-lg bg-foreground/10 px-2 text-sm font-medium">
-                {t("SAVE IMAGE AS")}
+              <span className="w-fit px-1.5 text-sm font-medium capitalize">
+                {t("SAVE IMAGE AS").toLowerCase()}
               </span>
 
               <SelectImageFormat

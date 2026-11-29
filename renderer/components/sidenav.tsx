@@ -23,8 +23,8 @@ const Sidenav = ({
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
 
   return (
-    <nav className="flex w-14 shrink-0 flex-col items-center justify-between py-2">
-      <div className="flex flex-col gap-2">
+    <nav className="relative flex shrink-0 flex-col items-center justify-between gap-3 px-2 py-2 pl-3">
+      <div className="flex flex-col gap-2 rounded-full border border-border/60 bg-card p-1">
         <NavItem
           label={t("Home")}
           icon={HomeIcon}
@@ -46,6 +46,7 @@ const Sidenav = ({
       </div>
 
       <NavItem
+        variant="outline"
         label={t("Settings")}
         icon={SettingsIcon}
         onClick={() => setShowSettings(true)}

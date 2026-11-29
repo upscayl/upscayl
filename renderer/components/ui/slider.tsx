@@ -1,8 +1,5 @@
-"use client";
-
 import * as React from "react";
 import { Slider as SliderPrimitive } from "radix-ui";
-
 import { cn } from "@/lib/utils";
 
 function Slider({
@@ -38,18 +35,18 @@ function Slider({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="relative h-1.5 grow overflow-hidden rounded-full bg-secondary data-vertical:h-full data-vertical:w-1 data-horizontal:h-1 data-horizontal:w-full"
+        className="relative grow overflow-hidden rounded-4xl bg-muted data-horizontal:h-3 data-horizontal:w-full data-vertical:h-full data-vertical:w-3"
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="absolute h-full bg-primary select-none data-vertical:w-full data-horizontal:h-full"
+          className="absolute bg-primary select-none data-horizontal:h-full data-vertical:w-full"
         />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="transtras relative block h-6 w-1.5 shrink-0 rounded-sm border border-ring bg-white ring-3 ring-popover transition-all select-none after:absolute after:-inset-2 hover:h-7 hover:cursor-pointer focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
+          className="block size-4 shrink-0 rounded-4xl border border-primary bg-white shadow-sm ring-ring/50 transition-colors select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

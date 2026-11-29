@@ -41,7 +41,7 @@ export function SelectImageScale({
     <div className={cn("mt-2 space-y-2", useCustomWidth && "opacity-50")}>
       <div className="flex items-center justify-between gap-2">
         <div className="step-heading flex flex-row text-sm">
-          <span className="w-fit rounded-lg px-2 text-sm font-medium">
+          <span className="w-fit rounded-lg px-1.5 text-sm font-medium">
             {t("Image Scale")}
             {!hideInfo && useCustomWidth && " DISABLED"} -
             <span className="text-sm font-medium text-muted-foreground">
@@ -69,7 +69,7 @@ export function SelectImageScale({
         </div>
       </div>
 
-      <div className="grid max-w-xs grid-cols-5 rounded-2xl border border-border/60 bg-background p-0.5">
+      <div className="grid max-w-xs grid-cols-5 rounded-2xl border border-border/50 bg-card p-0.5">
         {IMAGE_SCALE_PRESETS.map((preset) => {
           const isSelected = !showCustomInput && scale === preset;
           const isLargeScale = ["8", "16"].includes(scale);

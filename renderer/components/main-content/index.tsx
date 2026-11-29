@@ -1,4 +1,3 @@
-"use client";
 import useLogger from "../hooks/use-logger";
 import { useState, useMemo, useEffect, useId } from "react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
@@ -29,7 +28,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import {
   ArrowRightIcon,
-  ChevronDown,
   FolderOpenIcon,
   LoaderCircle,
   SidebarIcon,
@@ -38,9 +36,8 @@ import {
 import useUpscaylResolution from "../hooks/use-upscayl-resolution";
 import getFilenameFromPath from "@common/get-file-name";
 import getBaseFileName from "@common/get-base-file-name";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import ToolBar from "./toolbar";
-import { useIsMobile } from "@/hooks/use-mobile";
+import ZoomSlider from "./zoom-slider";
 
 type MainContentProps = {
   imagePath: string;
@@ -402,16 +399,11 @@ const MainContent = ({
   return (
     <div
       className={cn(
-        "flex size-full flex-col items-center justify-center gap-2",
+        "flex size-full flex-col items-center justify-center gap-2 pr-2",
         { relative: !maximize },
       )}
     >
       <MacTitlebarDragRegion />
-      {/* <MoreOptionsDrawer */}
-      {/*   zoomAmount={zoomAmount} */}
-      {/*   setZoomAmount={setZoomAmount} */}
-      {/*   resetImagePaths={resetImagePaths} */}
-      {/* /> */}
       <div className="flex size-full gap-2 overflow-hidden">
         <div className="flex h-full w-full flex-col gap-2 overflow-hidden rounded-4xl border bg-secondary p-2 glass-panel">
           {(selectedBatchImage.length > 0 || imagePath.length > 0) && (
@@ -441,34 +433,11 @@ const MainContent = ({
                   </div>
                 )}
               </div>
-              <Popover>
-                <PopoverTrigger
-                  className="ml-auto"
-                  disabled={viewType === "lens"}
-                  asChild
-                >
-                  <Button variant="outline">
-                    <span>Zoom</span>
-                    <span className="ml-3">{zoomAmount}%</span>
-                    <ChevronDown />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent>
-                  <input
-                    type="range"
-                    min="100"
-                    max="1000"
-                    step={10}
-                    className="range range-md"
-                    value={parseInt(zoomAmount)}
-                    onChange={(e) => {
-                      setZoomAmount(e.target.value);
-                      localStorage.setItem("zoomAmount", e.target.value);
-                    }}
-                  />
-                </PopoverContent>
-              </Popover>
-
+              <ZoomSlider
+                viewType={viewType}
+                zoomAmount={zoomAmount}
+                setZoomAmount={setZoomAmount}
+              />
               {!isBatchSidebarOpen &&
                 batchFolderPath.length > 0 &&
                 batchImagePaths.length > 0 && (

@@ -1,7 +1,61 @@
 import { useCallback, useState } from "react";
 import { ReactCompareSlider } from "react-compare-slider";
 import useTranslation from "../hooks/use-translation";
-import { Button } from "../ui/button";
+import { cn } from "@/lib/utils";
+
+interface ComparisonCardProps {
+  label: string;
+  dimensions?: string;
+  scale?: string;
+  position: "left" | "right";
+}
+
+function ComparisonCard({
+  label,
+  dimensions,
+  scale,
+  position,
+}: ComparisonCardProps) {
+  return (
+    <div
+      className={cn(
+        "pointer-events-none absolute top-3 z-10",
+        "flex items-center gap-4 rounded-2xl",
+        "border border-border/50 bg-card/50 text-card-foreground",
+        "px-4 py-3",
+        "backdrop-blur-2xl backdrop-saturate-150",
+        "inset-shadow-sm inset-shadow-foreground/10",
+        position === "left" ? "left-3" : "right-3",
+        scale && "pr-3",
+        !dimensions && "rounded-xl px-3.5 py-2",
+      )}
+    >
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-semibold tracking-tight">{label}</p>
+
+        {dimensions && (
+          <p className="text-xs font-medium text-muted-foreground tabular-nums">
+            {dimensions}
+          </p>
+        )}
+      </div>
+
+      {scale && (
+        <div
+          className={cn(
+            "flex size-11 shrink-0 items-center justify-center",
+            "rounded-xl border border-border/50",
+            "bg-foreground/5 text-card-foreground",
+            "inset-shadow-xs inset-shadow-foreground/10",
+            "text-sm font-semibold tabular-nums",
+          )}
+        >
+          {scale}×
+        </div>
+      )}
+    </div>
+  );
+}
 
 const SliderView = ({
   sanitizedImagePath,
@@ -38,21 +92,11 @@ const SliderView = ({
     <ReactCompareSlider
       itemOne={
         <>
-          {isMaximized && beforeSize.length > 0 ? (
-            <div className="absolute top-2 left-2 z-10 min-w-28 rounded-2xl bg-black/30 px-3 py-2 text-sm backdrop-blur-md">
-              <p className="font-semibold">{t("Original")}</p>
-              <p className="text-sm text-foreground/80">{beforeSize}</p>
-            </div>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              className="pointer-events-none absolute top-2 left-2 z-10 bg-black/20 font-semibold backdrop-blur-md"
-              asChild
-            >
-              <p>{t("Original")}</p>
-            </Button>
-          )}
+          <ComparisonCard
+            label={t("Original")}
+            dimensions={isMaximized ? beforeSize : undefined}
+            position="left"
+          />
 
           <img
             /* USE REGEX TO GET THE FILENAME AND ENCODE IT INTO PROPER FORM IN ORDER TO AVOID ERRORS DUE TO SPECIAL CHARACTERS */
@@ -71,32 +115,12 @@ const SliderView = ({
       }
       itemTwo={
         <>
-          {isMaximized && afterSize.length > 0 ? (
-            <div className="absolute top-2 right-2 z-10 flex min-w-32 items-center justify-end gap-3 rounded-2xl bg-black/30 px-3 py-2 text-end text-sm backdrop-blur-md">
-              <div>
-                <p className="font-semibold">{upscayledLabel}</p>
-                <p className="text-sm text-foreground/80">{afterSize}</p>
-              </div>
-
-              <Button
-                variant="outline"
-                size="icon"
-                className="borer-none pointer-events-none rounded-xl bg-linear-to-r from-teal-500 to-teal-300 font-semibold text-zinc-900 backdrop-blur-md"
-                asChild
-              >
-                <span>{scale}x</span>
-              </Button>
-            </div>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              className="borer-none pointer-events-none absolute top-2 right-2 z-10 bg-linear-to-r from-teal-500 to-teal-300 font-semibold text-zinc-900 backdrop-blur-md"
-              asChild
-            >
-              <p>{upscayledLabel}</p>
-            </Button>
-          )}
+          <ComparisonCard
+            label={upscayledLabel}
+            dimensions={isMaximized ? afterSize : undefined}
+            scale={isMaximized && afterSize ? scale : undefined}
+            position="right"
+          />
           <img
             /* USE REGEX TO GET THE FILENAME AND ENCODE IT INTO PROPER FORM IN ORDER TO AVOID ERRORS DUE TO SPECIAL CHARACTERS */
             src={"file:///" + sanitizedUpscaledImagePath}

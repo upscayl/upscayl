@@ -1,6 +1,6 @@
 import { useIconHover, type AnimatedIcon } from "@/components/animated-icons";
-
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { type VariantProps } from "class-variance-authority";
 import {
   Tooltip,
   TooltipContent,
@@ -13,11 +13,15 @@ export default function NavItem({
   icon: Icon,
   active,
   onClick,
+  className,
+  variant,
 }: {
   label: string;
   icon: AnimatedIcon;
   active?: boolean;
   onClick: () => void;
+  className?: string;
+  variant?: VariantProps<typeof buttonVariants>["variant"];
 }) {
   const iconHover = useIconHover();
 
@@ -25,18 +29,19 @@ export default function NavItem({
     <Tooltip delayDuration={400}>
       <TooltipTrigger asChild>
         <Button
-          variant="ghost"
+          variant={variant ?? "ghost"}
           aria-label={label}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "size-11 rounded-2xl text-muted-foreground transition-colors hover:text-foreground",
+            "size-10 rounded-full text-muted-foreground transition-colors hover:bg-primary/10! hover:text-foreground",
             active &&
-              "bg-primary/10 text-primary ring-1 ring-primary/15 hover:bg-primary/15 hover:text-primary",
+              "bg-primary/20 text-primary hover:bg-primary/15 hover:text-primary",
+            className,
           )}
           onClick={onClick}
           {...iconHover.hoverProps}
         >
-          <Icon ref={iconHover.ref} className="size-5" />
+          <Icon ref={iconHover.ref} className="size-4.5" />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="right">{label}</TooltipContent>

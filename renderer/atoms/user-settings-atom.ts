@@ -79,10 +79,9 @@ export const turnOffNotificationsAtom = atomWithStorage(
 
 export const ttaModeAtom = atomWithStorage("ttaMode", false);
 
-export const viewTypeAtom = atomWithStorage<"slider" | "lens">(
-  "viewType",
-  "slider",
-);
+export type ViewType = "slider" | "lens";
+
+export const viewTypeAtom = atomWithStorage<ViewType>("viewType", "slider");
 
 export const lensSizeAtom = atomWithStorage<number>("lensSize", 100);
 
@@ -115,7 +114,4 @@ export const userStatsAtom = atomWithStorage("userStats", {
   lastUsedAt: 0,
 });
 
-export const copyMetadataAtom = atomWithStorage<boolean>(
-  "copyMetadata",
-  false,
-);
+export const copyMetadataAtom = atomWithStorage<boolean>("copyMetadata", false);

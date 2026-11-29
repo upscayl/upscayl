@@ -114,12 +114,12 @@ const SelectModelDialog = () => {
     <div className="flex flex-col gap-4">
       <Button
         variant="secondary"
-        className="h-auto min-h-12 min-w-0 justify-start rounded-xl bg-card px-3 py-2.5 text-left whitespace-normal shadow-sm hover:border-foreground/20 hover:bg-muted/50"
+        className="h-auto min-h-12 min-w-0 justify-start rounded-xl px-3 py-2.5 text-left whitespace-normal shadow-sm"
         size="lg"
         onClick={() => setModelDialogOpen(true)}
       >
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 whitespace-normal">
-          <span className="font-semibold wrap-break-word">
+          <span className="font-semibold wrap-break-word text-foreground">
             {currentBuiltInModelId
               ? t(MODELS[currentBuiltInModelId].name)
               : selectedModelId}
