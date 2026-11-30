@@ -364,6 +364,15 @@
   -webkit-app-region: drag;
 }
 
+/* Overlays can sit under the titlebar drag strip, which swallows clicks */
+[data-slot="dialog-content"],
+[data-slot="sheet-content"],
+[data-slot="drawer-content"],
+[data-slot="popover-content"],
+[data-slot="dropdown-menu-content"] {
+  -webkit-app-region: no-drag;
+}
+
 * ::-webkit-scrollbar {
   @apply fixed h-1 w-1.5;
 }

@@ -1,5 +1,32 @@
 import React, { useMemo, useRef, useState } from "react";
 
+const ZOOM_LEVEL = 4;
+const PANEL_SIZE = 192; 
+const LENS_SIZE = PANEL_SIZE / ZOOM_LEVEL; 
+
+type HoverState = {
+  visible: boolean;
+  containerX: number;
+  containerY: number;
+  fractionX: number;
+  fractionY: number;
+  displayWidth: number;
+  displayHeight: number;
+};
+
+const INITIAL_STATE: HoverState = {
+  visible: false,
+  containerX: 0,
+  containerY: 0,
+  fractionX: 0,
+  fractionY: 0,
+  displayWidth: 0,
+  displayHeight: 0,
+};
+
+const toFileUrl = (path: string) =>
+  `url("${("file:///" + path).replace(/"/g, "%22")}")`;
+
 const LensViewer = ({
   sanitizedImagePath,
   sanitizedUpscaledImagePath,
@@ -7,87 +34,53 @@ const LensViewer = ({
   sanitizedImagePath: string;
   sanitizedUpscaledImagePath: string;
 }) => {
-  const originalImageContainerRef = useRef<HTMLDivElement>(null);
-  const originalImageRef = useRef<HTMLImageElement>(null);
-
-  const [hoverPosition, setHoverPosition] = useState({
-    relativeMouseX: 0, // To show the lens horizontally within the image
-    mouseY: 0, // To show the lens vertically in the viewport
-    relativeMouseXPercent: 0,
-    relativeMouseYPercent: 0,
-    originalImageMouseX: 0,
-    originalImageMouseY: 0,
-  });
-  const zoomLevel = 4;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const [hover, setHover] = useState<HoverState>(INITIAL_STATE);
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!originalImageRef.current || !originalImageContainerRef.current) return;
+    const image = imageRef.current;
+    const container = containerRef.current;
+    if (!image || !container || !image.naturalWidth) return;
 
-    const containerRect =
-      originalImageContainerRef.current.getBoundingClientRect();
+    const rect = container.getBoundingClientRect();
+    const imageAspect = image.naturalWidth / image.naturalHeight;
+    const containerAspect = rect.width / rect.height;
+    let displayWidth: number;
+    let displayHeight: number;
+    if (imageAspect > containerAspect) {
+      displayWidth = rect.width;
+      displayHeight = rect.width / imageAspect;
+    } else {
+      displayHeight = rect.height;
+      displayWidth = rect.height * imageAspect;
+    }
+    const offsetX = (rect.width - displayWidth) / 2;
+    const offsetY = (rect.height - displayHeight) / 2;
 
-    // Image w-h is actually equal to container w-h, even in object-fit: contain
-    let viewportImageWidth = originalImageRef.current.width;
-    let viewportImageHeight = originalImageRef.current.height;
-    let imageTop = 0;
-    const mouseX = e.clientX;
-    const mouseY = e.clientY;
-    const containerHeight = containerRect.height;
-    const containerLeft = containerRect.left; // Since sidebar pushes the container to the right
-    const containerTop = containerRect.top;
+    const containerX = e.clientX - rect.left;
+    const containerY = e.clientY - rect.top;
+    const imageX = containerX - offsetX;
+    const imageY = containerY - offsetY;
 
-    // Image is width-constrained
-    const originalImageAspectRatio =
-      originalImageRef.current.naturalWidth /
-      originalImageRef.current.naturalHeight;
-    viewportImageHeight = viewportImageWidth / originalImageAspectRatio;
-    // Divide by 2 because image is centered
-    imageTop = (containerHeight - viewportImageHeight) / 2;
-
-    // Find relative mouse position within the image
-    const relativeMouseX = mouseX - containerLeft;
-    const containerMouseY = mouseY - containerTop;
-    const relativeMouseY = containerMouseY - imageTop;
-
-    // Check if the mouse is within the actual image boundaries
-    const isWithinImage =
-      relativeMouseX >= 0 &&
-      relativeMouseX <= viewportImageWidth &&
-      relativeMouseY >= 0 &&
-      relativeMouseY <= viewportImageHeight;
-
-    if (!isWithinImage) {
-      // Hide the lens if the mouse is outside the image
-      setHoverPosition({
-        relativeMouseXPercent: -1000,
-        relativeMouseYPercent: -1000,
-        relativeMouseX: -1000,
-        mouseY: -1000,
-        originalImageMouseX: -1000,
-        originalImageMouseY: -1000,
-      });
+    if (
+      imageX < 0 ||
+      imageY < 0 ||
+      imageX > displayWidth ||
+      imageY > displayHeight
+    ) {
+      setHover((prev) => ({ ...prev, visible: false }));
       return;
     }
 
-    // Find image-relative mouse position as percentage
-    const relativeMouseXPercent = (relativeMouseX / viewportImageWidth) * 100;
-    const relativeMouseYPercent = (relativeMouseY / viewportImageHeight) * 100;
-
-    // Find the pixel position within the image relative to the original image
-    const bgPosX =
-      (relativeMouseX / viewportImageWidth) *
-      originalImageRef.current.naturalWidth;
-    const bgPosY =
-      (relativeMouseY / viewportImageHeight) *
-      originalImageRef.current.naturalHeight;
-
-    setHoverPosition({
-      relativeMouseXPercent,
-      relativeMouseYPercent,
-      relativeMouseX,
-      mouseY: containerMouseY,
-      originalImageMouseX: bgPosX,
-      originalImageMouseY: bgPosY,
+    setHover({
+      visible: true,
+      containerX,
+      containerY,
+      fractionX: imageX / displayWidth,
+      fractionY: imageY / displayHeight,
+      displayWidth,
+      displayHeight,
     });
   };
 
@@ -95,73 +88,93 @@ const LensViewer = ({
     () => "file:///" + sanitizedImagePath,
     [sanitizedImagePath],
   );
-  const upscaledImage = useMemo(
-    () => "file:///" + sanitizedUpscaledImagePath,
+  const originalBg = useMemo(
+    () => toFileUrl(sanitizedImagePath),
+    [sanitizedImagePath],
+  );
+  const upscaledBg = useMemo(
+    () => toFileUrl(sanitizedUpscaledImagePath),
     [sanitizedUpscaledImagePath],
   );
 
+
+  const bgWidth = hover.displayWidth * ZOOM_LEVEL;
+  const bgHeight = hover.displayHeight * ZOOM_LEVEL;
+  const bgX = hover.fractionX * bgWidth - PANEL_SIZE / 2;
+  const bgY = hover.fractionY * bgHeight - PANEL_SIZE / 2;
+  const panelStyle: React.CSSProperties = {
+    backgroundSize: `${bgWidth}px ${bgHeight}px`,
+    backgroundPosition: `${-bgX}px ${-bgY}px`,
+    backgroundRepeat: "no-repeat",
+  };
+
+  // flip above the lens near the bottom
+  const containerWidth = containerRef.current?.clientWidth ?? 0;
+  const containerHeight = containerRef.current?.clientHeight ?? 0;
+  const panelsWidth = PANEL_SIZE * 2;
+  const panelsLeft = Math.min(
+    Math.max(hover.containerX - panelsWidth / 2, 0),
+    Math.max(containerWidth - panelsWidth, 0),
+  );
+  const belowTop = hover.containerY + LENS_SIZE / 2 + 8;
+  const panelsTop =
+    belowTop + PANEL_SIZE > containerHeight
+      ? hover.containerY - LENS_SIZE / 2 - 8 - PANEL_SIZE
+      : belowTop;
+
   return (
-    <div className="group relative flex h-full flex-col items-center">
-      {/* Main image container */}
+    <div className="relative flex h-full flex-col items-center">
       <div
         className="relative h-full w-full cursor-crosshair"
-        ref={originalImageContainerRef}
+        ref={containerRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setHover((prev) => ({ ...prev, visible: false }))}
       >
         <img
           src={originalImage}
           alt="Original"
           className="h-full w-full object-contain"
-          onMouseMove={handleMouseMove}
-          ref={originalImageRef}
+          ref={imageRef}
+          draggable={false}
         />
-        {/* Lens */}
-        <div
-          className="pointer-events-none absolute hidden cursor-cell border border-primary bg-black/10 group-hover:block"
-          style={{
-            left: `${hoverPosition.relativeMouseX}px`,
-            top: `${hoverPosition.mouseY}px`,
-            transform: "translate(-50%, -50%)",
-            height: `48px`,
-            width: `48px`,
-          }}
-        />
-      </div>
 
-      {/* Enlarged views for original and upscaled images */}
-      <div
-        className="pointer-events-none absolute hidden group-hover:flex"
-        style={{
-          left: `${hoverPosition.relativeMouseX}px`,
-          top: `${hoverPosition.mouseY + 25}px`,
-          transform: "translate(-50%, 0)",
-        }}
-      >
-        {/* ORIGINAL IMAGE */}
-        <div
-          className="relative h-48 w-48 border border-gray-300 bg-cover bg-no-repeat"
-          style={{
-            backgroundImage: `url(${originalImage})`,
-            backgroundPosition: `-${hoverPosition.originalImageMouseX * zoomLevel - 96}px -${hoverPosition.originalImageMouseY * zoomLevel - 96}px`,
-            backgroundSize: `${originalImageRef.current?.naturalWidth * zoomLevel}px ${originalImageRef.current?.naturalHeight * zoomLevel}px`,
-          }}
-        >
-          <span className="bg-opacity-60 absolute bottom-0 w-full bg-black px-2 py-1 text-center text-xs text-white">
-            Original
-          </span>
-        </div>
-        {/* UPSCALED IMAGE */}
-        <div
-          className="relative h-48 w-48 border border-gray-300 bg-cover bg-no-repeat"
-          style={{
-            backgroundImage: `url(${upscaledImage})`,
-            backgroundPosition: `-${hoverPosition.originalImageMouseX * zoomLevel - 96}px -${hoverPosition.originalImageMouseY * zoomLevel - 96}px`,
-            backgroundSize: `${originalImageRef.current?.naturalWidth * zoomLevel}px ${originalImageRef.current?.naturalHeight * zoomLevel}px`,
-          }}
-        >
-          <span className="bg-opacity-60 absolute bottom-0 w-full bg-black px-2 py-1 text-center text-xs text-white">
-            Upscayl AI
-          </span>
-        </div>
+        {hover.visible && (
+          <>
+            {/* Lens */}
+            <div
+              className="pointer-events-none absolute border border-primary bg-black/10"
+              style={{
+                left: hover.containerX,
+                top: hover.containerY,
+                width: LENS_SIZE,
+                height: LENS_SIZE,
+                transform: "translate(-50%, -50%)",
+              }}
+            />
+
+            <div
+              className="pointer-events-none absolute z-10 flex"
+              style={{ left: panelsLeft, top: panelsTop }}
+            >
+              <div
+                className="relative h-48 w-48 border border-gray-300 bg-black"
+                style={{ ...panelStyle, backgroundImage: originalBg }}
+              >
+                <span className="absolute bottom-0 w-full bg-black/60 px-2 py-1 text-center text-xs text-white">
+                  Original
+                </span>
+              </div>
+              <div
+                className="relative h-48 w-48 border border-gray-300 bg-black"
+                style={{ ...panelStyle, backgroundImage: upscaledBg }}
+              >
+                <span className="absolute bottom-0 w-full bg-black/60 px-2 py-1 text-center text-xs text-white">
+                  Upscayl AI
+                </span>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
