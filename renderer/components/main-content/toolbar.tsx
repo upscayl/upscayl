@@ -1,7 +1,5 @@
 import {
   SearchIcon,
-  MinusIcon,
-  PlusIcon,
   RotateCcwIcon,
   InfoIcon,
   MaximizeIcon,
@@ -29,6 +27,7 @@ import { translationAtom } from "@/atoms/translations-atom";
 import React from "react";
 import CountUp from "../ui/count-up";
 import { Badge } from "../ui/badge";
+import ZoomSlider from "./zoom-slider";
 
 const formatDuration = (seconds: number): string => {
   if (seconds < 60) return `${seconds.toFixed(1)}s`;
@@ -65,16 +64,14 @@ export default function ToolBar({
   onSendToRemoveBackground,
   removeBackgroundBusy = false,
 }: ToolBarProps) {
+  const [viewType, setViewType] = useAtom(viewTypeAtom);
+
   const t = useAtomValue(translationAtom);
   const userStats = useAtomValue(userStatsAtom);
 
-  const [viewType, setViewType] = useAtom(viewTypeAtom);
-  // Lens only applies when there is an upscayled image to compare.
-  const isLens = viewType === "lens" && hasUpscayledImage;
-
   return (
     <div className="absolute right-0 bottom-0 left-0 z-20 flex items-center pb-8">
-      <div className="mx-auto inline-flex items-center gap-2 rounded-4xl bg-background p-2 backdrop-blur-sm">
+      <div className="mx-auto inline-flex items-center gap-2 rounded-4xl bg-background p-2 backdrop-blur-sm **:data-[slot=separator]:my-auto">
         <Button
           disabled={!hasUpscayledImage}
           variant={viewType === "lens" ? "default" : "secondary"}
@@ -83,27 +80,11 @@ export default function ToolBar({
         >
           <SearchIcon />
         </Button>
-        <Separator orientation="vertical" className="h-6 w-px shrink-0" />
-        <Button
-          disabled={!hasImage || isLens || parseInt(zoomAmount) === 100}
-          variant="outline"
-          size="icon"
-          onClick={() =>
-            setZoomAmount((prev: string) => Math.max(Number(prev) - 10, 100))
-          }
-        >
-          <MinusIcon />
-        </Button>
-        <Button
-          disabled={!hasImage || isLens || parseInt(zoomAmount) === 1000}
-          variant="outline"
-          size="icon"
-          onClick={() =>
-            setZoomAmount((prev: string) => Math.min(Number(prev) + 10, 1000))
-          }
-        >
-          <PlusIcon />
-        </Button>
+        <ZoomSlider
+          zoomAmount={zoomAmount}
+          setZoomAmount={setZoomAmount}
+          disabled={!hasImage || viewType === "lens"}
+        />
         <Separator orientation="vertical" className="h-6 w-px shrink-0" />
         {setMaximize && (
           <Button
@@ -291,6 +272,7 @@ export default function ToolBar({
           </Button>
         )}
         <Separator orientation="vertical" className="h-6 w-px shrink-0" />
+
         <Button
           disabled={!hasImage}
           variant="destructive"

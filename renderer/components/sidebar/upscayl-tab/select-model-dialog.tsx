@@ -14,6 +14,7 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -134,34 +135,16 @@ const SelectModelDialog = () => {
       </Button>
 
       <Dialog open={open} onOpenChange={setModelDialogOpen}>
-        <DialogContent
-          showCloseButton={false}
-          className="h-[44rem] max-h-[calc(100dvh-2rem)] w-[96%] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden border bg-popover p-0 shadow-xl sm:max-w-5xl"
-        >
-          <DialogHeader className="border-b bg-muted/30 px-5 py-5 sm:px-6">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-2">
-                <DialogTitle className="text-xl font-semibold tracking-tight">
-                  {t("Select AI Model")}
-                </DialogTitle>
-                <DialogDescription className="text-sm">
-                  Choose the best model for your image
-                </DialogDescription>
-              </div>
-              <DialogClose asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full text-muted-foreground"
-                >
-                  <XIcon className="size-4" />
-                  <span className="sr-only">Close</span>
-                </Button>
-              </DialogClose>
-            </div>
+        <DialogContent className="flex h-176 max-h-[calc(100dvh-2rem)] w-[96%] flex-col overflow-hidden bg-popover shadow-xl sm:max-w-5xl">
+          <DialogHeader className="shrink-0">
+            <DialogTitle>{t("Select AI Model")}</DialogTitle>
+            <DialogDescription className="text-sm">
+              {t("Choose the best model for your image")}
+            </DialogDescription>
           </DialogHeader>
-          <div className="min-h-0 flex-1 p-4 sm:p-5">
-            <div className="grid h-full min-h-0 gap-3 rounded-[1.5rem] bg-secondary p-2 min-[700px]:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] min-[700px]:border min-[700px]:border-border/10">
+
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="grid min-h-0 flex-1 gap-3 rounded-[1.5rem] min-[700px]:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)]">
               <ModelSelectionPanel
                 searchQuery={searchQuery}
                 modelFilter={modelFilter}
@@ -185,19 +168,20 @@ const SelectModelDialog = () => {
               />
             </div>
           </div>
-          <div className="flex items-center justify-end gap-2 border-t bg-muted/30 px-5 py-4 sm:px-6">
+
+          <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline" className="min-w-28 rounded-full">
-                Cancel
+                {t("Cancel")}
               </Button>
             </DialogClose>
             <Button
               className="min-w-32 rounded-full"
               onClick={() => selectModel(draftModelId)}
             >
-              Use Model
+              {t("Use Model")}
             </Button>
-          </div>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

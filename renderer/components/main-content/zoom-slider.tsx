@@ -1,26 +1,23 @@
-import { ChevronDown, MinusIcon, PlusIcon } from "lucide-react";
+import { MinusIcon, PlusIcon, ZoomInIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { FilledSlider } from "../ui/filled-slider";
 import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
-import { ViewType } from "@/atoms/user-settings-atom";
-import React, { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import React from "react";
 import { cn } from "@/lib/utils";
 
 interface ZoomSliderProps {
-  viewType: ViewType;
   zoomAmount: string;
   setZoomAmount: React.Dispatch<React.SetStateAction<string>>;
+  disabled?: boolean;
 }
 
 const DEFAULT_VALUE = "100";
 
 export default function ZoomSlider({
-  viewType,
   zoomAmount,
   setZoomAmount,
+  disabled,
 }: ZoomSliderProps) {
-  const [open, setOpen] = useState(false);
   const increment = () =>
     setZoomAmount((prev) => `${Math.min(parseInt(prev) + 50, 1000)}`);
 
@@ -28,42 +25,17 @@ export default function ZoomSlider({
     setZoomAmount((prev) => `${Math.max(parseInt(prev) - 50, 100)}`);
 
   return (
-    <Popover onOpenChange={setOpen}>
-      <PopoverTrigger
-        className="ml-auto"
-        disabled={viewType === "lens"}
-        asChild
-      >
-        <Button variant="outline" className="gap-0">
-          <span>Zoom</span>
-
-          <AnimatePresence initial={false}>
-            {!open && (
-              <motion.span
-                initial={{ width: 0, opacity: 0, x: -4 }}
-                animate={{ width: "auto", opacity: 1, x: 0 }}
-                exit={{ width: 0, opacity: 0, x: -4 }}
-                transition={{
-                  duration: 0.2,
-                  ease: [0.25, 1, 0.5, 1],
-                }}
-                className="inline-flex overflow-hidden whitespace-nowrap"
-              >
-                <span className="pl-1 tabular-nums">{zoomAmount}%</span>
-              </motion.span>
-            )}
-          </AnimatePresence>
-
-          <motion.span
-            animate={{ rotate: open ? 180 : 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="ml-2 inline-flex shrink-0"
-          >
-            <ChevronDown />
-          </motion.span>
+    <Popover>
+      <PopoverTrigger className="ml-auto" disabled={disabled} asChild>
+        <Button
+          size="icon"
+          variant={zoomAmount > "100" ? "default" : "outline"}
+          className="gap-0"
+        >
+          <ZoomInIcon />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="mr-6">
+      <PopoverContent>
         <div className="inline-flex items-center justify-between gap-3">
           <Button
             size="sm"

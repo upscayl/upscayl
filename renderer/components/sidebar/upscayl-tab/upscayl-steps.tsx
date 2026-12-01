@@ -21,7 +21,7 @@ import SelectModelDialog from "./select-model-dialog";
 import { ImageFormat } from "@/lib/valid-formats";
 import { Button } from "@/components/ui/button";
 import { motion, useAnimation, type Variants } from "motion/react";
-import { CloudUpload, SparklesIcon } from "lucide-react";
+import { CloudUpload, ImageUpIcon, SparklesIcon } from "lucide-react";
 import {
   FoldersIcon,
   UploadIcon,
@@ -52,6 +52,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import SolarLibraryIcon from "@/components/icons/solar-library-icon";
+import GallerySend from "@/components/icons/gallery-send";
 
 export function formatFileSize(bytes: number, decimals = 1): string {
   if (bytes === 0) return "0 B";
@@ -225,22 +227,47 @@ function UpscaylSteps({
               onDragOver={(event) => event.preventDefault()}
               onDrop={handleDrop}
               className={cn(
-                "flex h-40 w-full flex-col items-center justify-center rounded-3xl border border-dashed px-4 text-center transition-colors",
+                "group flex h-42 w-full flex-col items-center justify-center",
+                "gap-3 rounded-3xl border border-dashed px-5 text-center",
+                "transition-all duration-200",
+                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 isInputDragging
-                  ? "border-primary bg-primary/10"
-                  : "border-border bg-background/40 hover:border-primary/60 hover:bg-primary/5",
+                  ? "border-primary bg-primary/5"
+                  : "border-border bg-muted/20 hover:border-primary/50 hover:bg-muted/40",
               )}
             >
-              <CloudUpload className="size-10" strokeWidth={1.5} />
-              <span className="text-sm font-medium">
-                {t("Drag & drop an image or folder")}
-              </span>
-              <span className="-mt-1 text-sm text-muted-foreground">
-                {t("or click to browse")}
-              </span>
-              <span className="mt-2 text-xs text-muted-foreground">
-                PNG, JPG, JPEG, WEBP
-              </span>
+              <GallerySend
+                className={cn(
+                  "size-10 text-muted-foreground transition-colors",
+                  "group-hover:text-foreground",
+                  isInputDragging && "text-primary",
+                )}
+                strokeWidth={1.65}
+              />
+
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-sm font-semibold tracking-tight">
+                  {t("Drag & drop an image or folder")}
+                </span>
+
+                <span className="text-xs text-muted-foreground">
+                  {t("or click to browse")}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-3 py-1">
+                <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+                  PNG
+                </span>
+                <span className="text-muted-foreground/40">·</span>
+                <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+                  JPG
+                </span>
+                <span className="text-muted-foreground/40">·</span>
+                <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+                  WEBP
+                </span>
+              </div>
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center" className="w-56">

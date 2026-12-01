@@ -399,59 +399,59 @@ const MainContent = ({
   return (
     <div
       className={cn(
-        "flex size-full flex-col items-center justify-center gap-2 pr-2",
+        "flex size-full flex-col items-center justify-center gap-2",
         { relative: !maximize },
       )}
     >
       <MacTitlebarDragRegion />
       <div className="flex size-full gap-2 overflow-hidden">
-        <div className="flex h-full w-full flex-col gap-2 overflow-hidden rounded-4xl border bg-secondary p-2 glass-panel">
-          {(selectedBatchImage.length > 0 || imagePath.length > 0) && (
-            <div className="inline-flex items-center gap-2">
-              <div className="space-y-1.5 px-1.5 text-sm">
-                <p className="line-clamp-1 w-full font-semibold">
-                  {selectedBatchImage.length > 0
-                    ? getFilenameFromPath(selectedBatchImage)
-                    : getFilenameFromPath(imagePath)}
-                </p>
-
-                {!batchMode && imagePath.length > 0 && (
-                  <div className="inline-flex items-center gap-1 text-muted-foreground">
-                    <span>{`${dimensions.width}x${dimensions.height}`}</span>
-                    <ArrowRightIcon size={16} />
-                    {parseInt(scale) >= 6 && (
-                      <TriangleAlertIcon
-                        size={18}
-                        className="fill-yellow-500 stroke-black"
-                        data-tooltip-id="tooltip"
-                        data-tooltip-content={t(
-                          "Anything above 5X may cause performance issues on some devices!",
-                        )}
-                      />
-                    )}
-                    <span>{`${upscaylResolution.width}x${upscaylResolution.height} (${scale}x)`}</span>
-                  </div>
-                )}
-              </div>
-              <ZoomSlider
-                viewType={viewType}
-                zoomAmount={zoomAmount}
-                setZoomAmount={setZoomAmount}
-              />
-              {!isBatchSidebarOpen &&
-                batchFolderPath.length > 0 &&
-                batchImagePaths.length > 0 && (
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="xl:hidden"
-                    onClick={() => setIsBatchSidebarOpen((prev) => !prev)}
-                  >
-                    <SidebarIcon />
-                  </Button>
-                )}
-            </div>
-          )}
+        <div className="flex h-full w-full flex-col gap-2 overflow-hidden rounded-4xl border bg-secondary p-1 glass-panel">
+          {/* {(selectedBatchImage.length > 0 || imagePath.length > 0) && ( */}
+          {/*   <div className="inline-flex items-center gap-2"> */}
+          {/*     <div className="space-y-1.5 px-1.5 text-sm"> */}
+          {/*       <p className="line-clamp-1 w-full font-semibold"> */}
+          {/*         {selectedBatchImage.length > 0 */}
+          {/*           ? getFilenameFromPath(selectedBatchImage) */}
+          {/*           : getFilenameFromPath(imagePath)} */}
+          {/*       </p> */}
+          {/**/}
+          {/*       {!batchMode && imagePath.length > 0 && ( */}
+          {/*         <div className="inline-flex items-center gap-1 text-muted-foreground"> */}
+          {/*           <span>{`${dimensions.width}x${dimensions.height}`}</span> */}
+          {/*           <ArrowRightIcon size={16} /> */}
+          {/*           {parseInt(scale) >= 6 && ( */}
+          {/*             <TriangleAlertIcon */}
+          {/*               size={18} */}
+          {/*               className="fill-yellow-500 stroke-black" */}
+          {/*               data-tooltip-id="tooltip" */}
+          {/*               data-tooltip-content={t( */}
+          {/*                 "Anything above 5X may cause performance issues on some devices!", */}
+          {/*               )} */}
+          {/*             /> */}
+          {/*           )} */}
+          {/*           <span>{`${upscaylResolution.width}x${upscaylResolution.height} (${scale}x)`}</span> */}
+          {/*         </div> */}
+          {/*       )} */}
+          {/*     </div> */}
+          {/*     <ZoomSlider */}
+          {/*       viewType={viewType} */}
+          {/*       zoomAmount={zoomAmount} */}
+          {/*       setZoomAmount={setZoomAmount} */}
+          {/*     /> */}
+          {/*     {!isBatchSidebarOpen && */}
+          {/*       batchFolderPath.length > 0 && */}
+          {/*       batchImagePaths.length > 0 && ( */}
+          {/*         <Button */}
+          {/*           variant="outline" */}
+          {/*           size="icon" */}
+          {/*           className="xl:hidden" */}
+          {/*           onClick={() => setIsBatchSidebarOpen((prev) => !prev)} */}
+          {/*         > */}
+          {/*           <SidebarIcon /> */}
+          {/*         </Button> */}
+          {/*       )} */}
+          {/*   </div> */}
+          {/* )} */}
 
           {/* BATCH UPSCALE DONE INFO */}
           {/* {batchMode && upscaledBatchFolderPath.length > 0 && ( */}
