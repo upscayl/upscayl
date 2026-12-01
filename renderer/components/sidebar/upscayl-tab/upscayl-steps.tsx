@@ -10,6 +10,7 @@ import {
   scaleAtom,
   customWidthAtom,
   useCustomWidthAtom,
+  saveClipboardImagesAtom,
 } from "../../../atoms/user-settings-atom";
 import { FEATURE_FLAGS } from "@common/feature-flags";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
@@ -51,6 +52,9 @@ function UpscaylSteps({
   const [outputPath, setOutputPath] = useAtom(savedOutputPathAtom);
   const [progress, setProgress] = useAtom(progressAtom);
   const rememberOutputFolder = useAtomValue(rememberOutputFolderAtom);
+  const [saveClipboardImages, setSaveClipboardImages] = useAtom(
+    saveClipboardImagesAtom,
+  );
   const customWidth = useAtomValue(customWidthAtom);
   const useCustomWidth = useAtomValue(useCustomWidthAtom);
 
@@ -235,6 +239,25 @@ function UpscaylSteps({
         >
           {t("APP.OUTPUT_PATH_SELECTION.BUTTON_TITLE")}
         </button>
+        {!batchMode && (
+          <label
+            className="mt-2 flex cursor-pointer items-center gap-1"
+            data-tooltip-id="tooltip"
+            data-tooltip-content={
+              saveClipboardImages
+                ? "After upscayling, a Clop-optimised copy of the result is saved to Documents/Images/Screenshots (replacing the same image if it is already there)"
+                : "Nothing is saved; the upscayled result is only copied to your clipboard"
+            }
+          >
+            <input
+              type="checkbox"
+              className="checkbox"
+              checked={saveClipboardImages}
+              onChange={(e) => setSaveClipboardImages(e.target.checked)}
+            />
+            <span className="text-sm">Save pasted images to folder</span>
+          </label>
+        )}
       </div>
 
       {/* STEP 4 */}

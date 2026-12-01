@@ -1,3 +1,9 @@
+import { finalizePastedUpscayl } from "./copy-image";
+import {
+  isTempClipboardPath,
+  isPastedClipboardImage,
+  getPastedOutputBaseName,
+} from "./paste-image";
 import fs from "fs";
 import { modelsPath } from "../utils/get-resource-paths";
 import { ELECTRON_COMMANDS } from "../../common/electron-commands";
@@ -45,18 +51,31 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
   const imagePath = decodePath(payload.imagePath);
   let inputDir = getDirectoryFromPath(imagePath);
   let outputDir = decodePath(payload.outputPath);
+  // Unsaved clipboard pastes: keep the result in the temp folder too
+  if (isTempClipboardPath(imagePath)) {
+    outputDir = getDirectoryFromPath(imagePath);
+  }
   const fileNameWithExt = getFilenameFromPath(imagePath);
   const fileName = parse(fileNameWithExt).name;
 
-  const outFile =
-    outputDir +
-    slash +
-    fileName +
-    "_upscayl_" +
-    (useCustomWidth ? `${customWidth}px_` : `${scale}x_`) +
-    model +
-    "." +
-    saveImageAs;
+  const isPasted = isPastedClipboardImage(imagePath);
+  const outFile = isPasted
+    ? outputDir +
+      slash +
+      getPastedOutputBaseName(
+        fileName,
+        useCustomWidth ? `${customWidth}px` : `${scale}x`,
+      ) +
+      "." +
+      saveImageAs
+    : outputDir +
+      slash +
+      fileName +
+      "_upscayl_" +
+      (useCustomWidth ? `${customWidth}px_` : `${scale}x_`) +
+      model +
+      "." +
+      saveImageAs;
 
   const isDefaultModel = model in MODELS;
 
@@ -81,6 +100,7 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
     // If already upscayled, just output that file
     logit("✅ Already upscayled at: ", outFile);
     mainWindow.webContents.send(ELECTRON_COMMANDS.UPSCAYL_DONE, outFile);
+    finalizePastedUpscayl(mainWindow, imagePath, outFile);
   } else {
     logit(
       "✅ Upscayl Variables: ",
@@ -172,6 +192,7 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
           }
         }
         mainWindow.webContents.send(ELECTRON_COMMANDS.UPSCAYL_DONE, outFile);
+        finalizePastedUpscayl(mainWindow, imagePath, outFile);
         showNotification("Upscayl", "Image upscayled successfully!");
       }
     };

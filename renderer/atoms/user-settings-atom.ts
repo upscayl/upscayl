@@ -39,6 +39,16 @@ export const rememberOutputFolderAtom = atomWithStorage<boolean>(
   false,
 );
 
+/**
+ * When true, images pasted from the clipboard are saved (with their upscayled
+ * result) to Pictures/Upscayl Clipboard. When false, they're processed in a
+ * temp folder and the result is copied straight to the clipboard.
+ */
+export const saveClipboardImagesAtom = atomWithStorage<boolean>(
+  "saveClipboardImages",
+  true,
+);
+
 export const dontShowCloudModalAtom = atomWithStorage<boolean>(
   "dontShowCloudModal",
   false,

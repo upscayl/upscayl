@@ -1,3 +1,9 @@
+import { finalizePastedUpscayl } from "./copy-image";
+import {
+  isTempClipboardPath,
+  isPastedClipboardImage,
+  getPastedOutputBaseName,
+} from "./paste-image";
 import { parse } from "path";
 import { getMainWindow } from "../main-window";
 import {
@@ -40,6 +46,10 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
   const imagePath = decodePath(payload.imagePath);
   let inputDir = getDirectoryFromPath(imagePath);
   let outputDir = decodePath(payload.outputPath);
+  // Unsaved clipboard pastes: keep the result in the temp folder too
+  if (isTempClipboardPath(imagePath)) {
+    outputDir = getDirectoryFromPath(imagePath);
+  }
   const fullfileName = getFilenameFromPath(imagePath);
   const fileName = parse(fullfileName).name;
 
@@ -47,15 +57,24 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
 
   // COPY IMAGE TO TMP FOLDER
 
-  const outFile =
-    outputDir +
-    slash +
-    fileName +
-    "_upscayl_" +
-    (useCustomWidth ? `${customWidth}px_` : `${scale}x_`) +
-    model +
-    "." +
-    saveImageAs;
+  const isPasted = isPastedClipboardImage(imagePath);
+  const outFile = isPasted
+    ? outputDir +
+      slash +
+      getPastedOutputBaseName(
+        fileName,
+        useCustomWidth ? `${customWidth}px` : `${scale}x`,
+      ) +
+      "." +
+      saveImageAs
+    : outputDir +
+      slash +
+      fileName +
+      "_upscayl_" +
+      (useCustomWidth ? `${customWidth}px_` : `${scale}x_`) +
+      model +
+      "." +
+      saveImageAs;
 
   // UPSCALE
   let upscayl = spawnUpscayl(
@@ -147,6 +166,7 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
         ELECTRON_COMMANDS.DOUBLE_UPSCAYL_DONE,
         outFile,
       );
+      finalizePastedUpscayl(mainWindow, imagePath, outFile);
       showNotification("Upscayled", "Image upscayled successfully!");
     }
   };

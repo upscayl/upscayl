@@ -19,7 +19,9 @@ import doubleUpscayl from "./commands/double-upscayl";
 import autoUpdate from "./commands/auto-update";
 import { FEATURE_FLAGS } from "../common/feature-flags";
 import settings from "electron-settings";
-import pasteImage from "./commands/paste-image";
+import pasteImage, { getTempClipboardDir } from "./commands/paste-image";
+import fs from "fs";
+import copyImage from "./commands/copy-image";
 import path from "path";
 
 // INITIALIZATION
@@ -29,6 +31,10 @@ app.on("ready", async () => {
   await prepareNext("./renderer");
 
   app.whenReady().then(() => {
+    // Clear leftovers from previous pastes
+    fs.promises
+      .rm(getTempClipboardDir(), { recursive: true, force: true })
+      .catch(() => {});
     protocol.registerFileProtocol("file", (request, callback) => {
       const pathname = decodeURI(request.url.replace("file:///", ""));
       callback(pathname);
@@ -103,6 +109,8 @@ ipcMain.on(ELECTRON_COMMANDS.FOLDER_UPSCAYL, batchUpscayl);
 ipcMain.on(ELECTRON_COMMANDS.DOUBLE_UPSCAYL, doubleUpscayl);
 
 ipcMain.on(ELECTRON_COMMANDS.PASTE_IMAGE, pasteImage);
+
+ipcMain.handle(ELECTRON_COMMANDS.COPY_IMAGE_TO_CLIPBOARD, copyImage);
 
 ipcMain.handle("get-gpu-info", async () => {
   try {

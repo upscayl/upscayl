@@ -7,6 +7,12 @@ exports.default = async function notarizing(context) {
     return;
   }
 
+  // Local builds: skip notarization when no Apple credentials are set
+  if (!process.env.APPLEID || !process.env.APPLEIDPASS || !process.env.TEAMID) {
+    console.log("  • skipping notarization (no Apple credentials set)");
+    return;
+  }
+
   const appName = context.packager.appInfo.productFilename;
 
   return await notarize({
