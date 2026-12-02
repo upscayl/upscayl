@@ -28,6 +28,7 @@ import React from "react";
 import CountUp from "../ui/count-up";
 import { Badge } from "../ui/badge";
 import ZoomSlider from "./zoom-slider";
+import { cn } from "@/lib/utils";
 
 const formatDuration = (seconds: number): string => {
   if (seconds < 60) return `${seconds.toFixed(1)}s`;
@@ -51,6 +52,7 @@ interface ToolBarProps {
   hasUpscayledImage: boolean;
   onSendToRemoveBackground?: () => void;
   removeBackgroundBusy?: boolean;
+  className?: string;
 }
 
 export default function ToolBar({
@@ -63,6 +65,7 @@ export default function ToolBar({
   hasUpscayledImage,
   onSendToRemoveBackground,
   removeBackgroundBusy = false,
+  className,
 }: ToolBarProps) {
   const [viewType, setViewType] = useAtom(viewTypeAtom);
 
@@ -70,7 +73,12 @@ export default function ToolBar({
   const userStats = useAtomValue(userStatsAtom);
 
   return (
-    <div className="absolute right-0 bottom-0 left-0 z-20 flex items-center pb-8">
+    <div
+      className={cn(
+        "absolute right-0 bottom-0 left-0 z-20 flex items-center pb-8",
+        className,
+      )}
+    >
       <div className="mx-auto inline-flex items-center gap-2 rounded-4xl bg-background p-2 backdrop-blur-sm **:data-[slot=separator]:my-auto">
         <Button
           disabled={!hasUpscayledImage}

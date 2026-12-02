@@ -109,6 +109,7 @@ export const HistoryViewer = ({
         maximize={maximize}
         hasImage
         hasUpscayledImage={!isRemoveBackground}
+        className="pb-0 lg:pb-4"
       />
     </div>
   );
