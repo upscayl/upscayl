@@ -74,7 +74,7 @@ function DialogContent({
 
           "rounded-4xl border border-border/70",
           "bg-popover/95 text-popover-foreground",
-          "p-5",
+          "p-4",
 
           "shadow-2xl shadow-black/10",
           "ring-1 ring-foreground/5",
@@ -145,7 +145,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "mt-6 -mb-5 flex flex-col-reverse gap-2 rounded-b-2xl px-5 py-4 sm:flex-row sm:justify-end",
+        "mt-6 -mb-5 flex flex-col-reverse gap-2 rounded-b-2xl py-4 sm:flex-row sm:justify-end",
 
         className,
       )}

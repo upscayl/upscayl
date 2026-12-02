@@ -23,7 +23,7 @@ export const ClearHistoryDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-96">
+      <DialogContent className="overflow-hidden sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>{t("Clear all history?")}</DialogTitle>
           <DialogDescription>

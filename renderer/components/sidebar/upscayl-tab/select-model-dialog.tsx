@@ -196,7 +196,7 @@ const SelectModelDialog = () => {
             </div>
           )}
 
-          <DialogFooter className="mt-0 inline-flex w-full items-center justify-between p-2 pt-0 pl-3 text-sm [&>div]:inline-flex [&>div]:gap-2">
+          <DialogFooter className="mt-0 inline-flex w-full items-center justify-between p-2 pt-0 pb-3 pl-4 text-sm [&>div]:inline-flex [&>div]:gap-2">
             <div className="mr-auto inline-flex items-center gap-1! font-medium">
               <BrainIcon className="size-4" />
               {selectedModelName}
