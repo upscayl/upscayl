@@ -17,7 +17,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { showSettingsDialogAtom } from "@/atoms/toggle-settings";
 import {
   settingsCategoryAtom,
@@ -348,7 +353,9 @@ const CommandPalette = ({
           overlayClassName="supports-backdrop-filter:backdrop-blur-none"
           className="top-[20%] translate-y-0 gap-0 overflow-hidden rounded-3xl bg-popover/95 p-0 shadow-2xl backdrop-blur-xl backdrop-saturate-150 sm:max-w-xl"
         >
-          <DialogTitle className="sr-only">{t("Command palette")}</DialogTitle>
+          <DialogHeader className="sr-only">
+            <DialogTitle>{t("Command palette")}</DialogTitle>
+          </DialogHeader>
           <div className="flex items-center gap-2 border-b px-3">
             <SearchIcon className="size-4" />
             <input

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDownIcon, XIcon } from "lucide-react";
+import { BrainIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
 import { MODELS } from "@common/models-list";
 import type { ModelId } from "@common/models-list";
 import { useAtom, useAtomValue } from "jotai";
@@ -11,12 +11,9 @@ import useTranslation from "@/components/hooks/use-translation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { getModelPreviewPaths, isBuiltInModelId } from "@/lib/model-selection";
 import posthog from "posthog-js";
@@ -24,6 +21,14 @@ import ModelDetailsPanel from "./model-details-panel";
 import ModelPreviewDialog from "./model-preview-dialog";
 import ModelSelectionPanel from "./model-selection-panel";
 import type { ModelFilter, ModelOption } from "@/types/model-selection";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 
 const SelectModelDialog = () => {
   const t = useTranslation();
@@ -135,26 +140,44 @@ const SelectModelDialog = () => {
       </Button>
 
       <Dialog open={open} onOpenChange={setModelDialogOpen}>
-        <DialogContent className="flex h-176 max-h-[calc(100dvh-2rem)] w-[96%] flex-col overflow-hidden bg-popover shadow-xl sm:max-w-5xl">
-          <DialogHeader className="shrink-0">
-            <DialogTitle>{t("Select AI Model")}</DialogTitle>
-            <DialogDescription className="text-sm">
-              {t("Choose the best model for your image")}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="grid min-h-0 flex-1 gap-3 rounded-[1.5rem] min-[700px]:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)]">
+        <DialogContent
+          showCloseButton={false}
+          className="min-w-186 gap-2 overflow-hidden px-0 pt-0"
+        >
+          <div className="flex items-center gap-2 border-b p-0 px-3 pr-1.5">
+            <SearchIcon className="size-4 shrink-0" />
+            <input
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search models..."
+              className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            />
+            <Select
+              value={modelFilter}
+              onValueChange={(value) => setModelFilter(value as ModelFilter)}
+            >
+              <Button variant="outline" size="sm" asChild>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+              </Button>
+              <SelectContent>
+                <SelectItem value="all">All models</SelectItem>
+                <SelectItem value="built-in">Built-in models</SelectItem>
+                <SelectItem value="custom">Custom models</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {visibleModels.length > 0 ? (
+            <div className="grid h-82 min-h-0 grid-cols-[minmax(0,45fr)_1px_minmax(0,55fr)] gap-2 pr-0.5 pl-3">
+              {/* Models list */}
               <ModelSelectionPanel
-                searchQuery={searchQuery}
-                modelFilter={modelFilter}
-                customModelCount={customModelIds.length}
                 selectedModelId={draftModelId}
                 visibleModels={visibleModels}
-                onSearchQueryChange={setSearchQuery}
-                onModelFilterChange={setModelFilter}
                 onModelSelect={setDraftModelId}
               />
+              <Separator orientation="vertical" className="h-full" />
               <ModelDetailsPanel
                 modelId={selectedBuiltInModelId}
                 modelName={selectedModelName}
@@ -167,16 +190,25 @@ const SelectModelDialog = () => {
                 onZoom={setZoomedModelId}
               />
             </div>
-          </div>
+          ) : (
+            <div className="flex min-h-82 items-center justify-center text-muted-foreground">
+              No models match your search.
+            </div>
+          )}
 
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline" className="min-w-28 rounded-full">
+          <DialogFooter className="mt-0 inline-flex w-full items-center justify-between p-2 pt-0 pl-3 text-sm [&>div]:inline-flex [&>div]:gap-2">
+            <div className="mr-auto inline-flex items-center gap-1! font-medium">
+              <BrainIcon className="size-4" />
+              {selectedModelName}
+            </div>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
                 {t("Cancel")}
               </Button>
-            </DialogClose>
+            </DialogTrigger>
             <Button
-              className="min-w-32 rounded-full"
+              size="sm"
+              className="min-w-32"
               onClick={() => selectModel(draftModelId)}
             >
               {t("Use Model")}

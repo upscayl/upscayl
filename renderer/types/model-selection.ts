@@ -16,13 +16,8 @@ export type PreviewPaths = {
 };
 
 export type ModelSelectionPanelProps = {
-  searchQuery: string;
-  modelFilter: ModelFilter;
-  customModelCount: number;
   selectedModelId: string;
   visibleModels: ModelOption[];
-  onSearchQueryChange: (value: string) => void;
-  onModelFilterChange: (filter: ModelFilter) => void;
   onModelSelect: (modelId: string) => void;
 };
 

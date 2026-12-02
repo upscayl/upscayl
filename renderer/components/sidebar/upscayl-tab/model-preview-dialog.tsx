@@ -1,10 +1,7 @@
-import { XIcon } from "lucide-react";
 import { MODELS } from "@common/models-list";
 import useTranslation from "@/components/hooks/use-translation";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -27,33 +24,16 @@ const ModelPreviewDialog = ({
 
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent
-        showCloseButton={false}
-        className="w-full overflow-hidden border-border/80 bg-popover p-0 sm:max-h-[90vh] sm:max-w-[90vw]"
-      >
-        <DialogHeader className="border-b bg-muted/30 px-5 py-4 sm:px-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <DialogTitle className="text-lg font-semibold tracking-tight">
-                {t(MODELS[modelId].name)}
-              </DialogTitle>
-              <DialogDescription>
-                Compare the bundled before and after preview
-              </DialogDescription>
-            </div>
-            <DialogClose asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full text-muted-foreground"
-              >
-                <XIcon className="size-4" />
-                <span className="sr-only">Close</span>
-              </Button>
-            </DialogClose>
-          </div>
+      <DialogContent className="w-full overflow-hidden border-border/80 bg-popover p-0 sm:max-h-[90vh] sm:max-w-[90vw]">
+        <DialogHeader className="gap-0 p-3">
+          <DialogTitle className="font-semibold tracking-tight">
+            {t(MODELS[modelId].name)}
+          </DialogTitle>
+          <DialogDescription>
+            Compare the bundled before and after preview
+          </DialogDescription>
         </DialogHeader>
-        <div className="bg-black p-0">
+        <div className="m-1.5 mt-2.5 overflow-hidden rounded-3xl bg-black p-0">
           <ModelImageComparison
             beforeSrc={previewPaths.before}
             afterSrc={previewPaths.after}

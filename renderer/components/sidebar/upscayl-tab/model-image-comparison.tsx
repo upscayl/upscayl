@@ -1,6 +1,7 @@
 import { ReactCompareSlider } from "react-compare-slider";
 import { cn } from "@/lib/utils";
 import type { ModelImageComparisonProps } from "@/types/model-selection";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const ModelImageComparison = ({
   beforeSrc,
@@ -20,6 +21,24 @@ const ModelImageComparison = ({
         changePositionOnHover
         transition="0s"
         className="h-full w-full"
+        handle={
+          <div className="relative flex h-full items-center justify-center">
+            <div className="h-full w-0.5 bg-linear-to-b from-black/20 via-black to-black/20" />
+
+            <div
+              className={cn(
+                "absolute left-1/2 flex size-8 -translate-x-1/2 items-center justify-center rounded-full",
+                "border border-border/60 bg-background/60 text-foreground",
+                "shadow-[inset_0_1px_0_color-mix(in_oklch,var(--foreground)_12%,transparent),0_4px_16px_color-mix(in_oklch,var(--foreground)_12%,transparent)]",
+                "backdrop-blur-xl backdrop-saturate-150",
+                "transition-[background-color,transform,box-shadow] duration-200 ease-out",
+              )}
+            >
+              <ChevronLeft className="size-4" />
+              <ChevronRight className="size-4" />
+            </div>
+          </div>
+        }
         itemOne={
           <div className="relative h-full w-full">
             {isBeforeUnavailable ? (
