@@ -438,7 +438,7 @@ const Home = () => {
   const isMac = window.electron.platform === "mac";
 
   return (
-    <div className={cn("flex h-screen w-screen flex-col overflow-hidden py-2")}>
+    <div className={cn("flex h-screen w-screen flex-col overflow-hidden pt-2")}>
       <Header
         version={version}
         className={cn("pr-2", { "border-transparent pb-0 pl-18.5": isMac })}
@@ -452,7 +452,7 @@ const Home = () => {
       <div className="flex size-full min-h-0 flex-row">
         <Sidenav activeTab={activeTab} onTabChange={setActiveTab} />
 
-        <div className="size-full min-h-0 p-2 pr-2">
+        <div className="size-full min-h-0 p-2">
           <div
             className={cn(
               "flex size-full gap-2",
