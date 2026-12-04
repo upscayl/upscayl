@@ -211,7 +211,7 @@ const SelectModelDialog = () => {
               className="min-w-32"
               onClick={() => selectModel(draftModelId)}
             >
-              {t("Use Model")}
+              Use Model
             </Button>
           </DialogFooter>
         </DialogContent>
