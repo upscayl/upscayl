@@ -12,6 +12,7 @@ import {
   rememberOutputFolderAtom,
   saveImageAsAtom,
   userStatsAtom,
+  viewTypeAtom,
 } from "./atoms/user-settings-atom";
 import useLogger from "./components/hooks/use-logger";
 import { toast } from "sonner";
@@ -72,6 +73,7 @@ const Home = () => {
   const setUserStats = useSetAtom(userStatsAtom);
   const addHistoryItem = useSetAtom(addHistoryItemAtom);
   const addHistoryItems = useSetAtom(addHistoryItemsAtom);
+  const setViewType = useSetAtom(viewTypeAtom);
 
   const selectImageHandler = async () => {
     resetImagePaths();
@@ -417,6 +419,7 @@ const Home = () => {
 
   // HANDLERS
   const resetImagePaths = () => {
+    setViewType("slider");
     logit("🔄 Resetting image paths");
     setDimensions({
       width: null,
