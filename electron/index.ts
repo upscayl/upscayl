@@ -27,6 +27,8 @@ import setVibrancy from "./commands/set-vibrancy";
 import { execPath, modelsPath } from "./utils/get-resource-paths";
 import batchUpscayl from "./commands/batch-upscayl";
 import doubleUpscayl from "./commands/double-upscayl";
+import { guardUpscaylHandler } from "./utils/guard-upscayl-handler";
+import fileUrlToPath, { decodeUrlPath } from "./utils/file-url-to-path";
 import autoUpdate from "./commands/auto-update";
 import { FEATURE_FLAGS } from "../common/feature-flags";
 import settings from "electron-settings";
@@ -45,16 +47,21 @@ log.initialize({ preload: true });
 
 app.whenReady().then(async () => {
   protocol.registerFileProtocol("file", (request, callback) => {
-    const pathname = decodeURI(request.url.replace("file:///", ""));
-    callback(pathname);
+    callback(fileUrlToPath(request.url));
   });
   protocol.registerFileProtocol("public", (request, callback) => {
-    const filePath = decodeURI(request.url.replace("public:///", ""));
     const publicRoot = app.isPackaged
       ? path.join(app.getAppPath(), "out", "renderer")
       : path.join(app.getAppPath(), "renderer", "public");
-
-    callback(path.join(publicRoot, filePath));
+    const filePath = path.resolve(
+      publicRoot,
+      decodeUrlPath(request.url, "public"),
+    );
+    if (!filePath.startsWith(publicRoot + path.sep)) {
+      callback({ error: -6 }); // net::ERR_FILE_NOT_FOUND
+      return;
+    }
+    callback(filePath);
   });
   logit("🚃 App Path: ", app.getAppPath());
 
@@ -130,11 +137,11 @@ ipcMain.handle(
   customModelsSelect,
 );
 
-ipcMain.on(ELECTRON_COMMANDS.UPSCAYL, imageUpscayl);
+ipcMain.on(ELECTRON_COMMANDS.UPSCAYL, guardUpscaylHandler(imageUpscayl));
 
-ipcMain.on(ELECTRON_COMMANDS.FOLDER_UPSCAYL, batchUpscayl);
+ipcMain.on(ELECTRON_COMMANDS.FOLDER_UPSCAYL, guardUpscaylHandler(batchUpscayl));
 
-ipcMain.on(ELECTRON_COMMANDS.DOUBLE_UPSCAYL, doubleUpscayl);
+ipcMain.on(ELECTRON_COMMANDS.DOUBLE_UPSCAYL, guardUpscaylHandler(doubleUpscayl));
 
 ipcMain.on(ELECTRON_COMMANDS.PASTE_IMAGE, pasteImage);
 
