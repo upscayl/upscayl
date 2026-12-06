@@ -9,6 +9,10 @@
       // Hide the app from the first paint while the setup wizard is pending.
       if (localStorage.getItem("showOnboarding") !== "false")
         document.documentElement.setAttribute("data-onboarding", "");
+      var savedTheme = localStorage.getItem("theme");
+      var savedMode = localStorage.getItem("theme-mode");
+      if (savedTheme) document.documentElement.className = savedTheme;
+      if (savedMode) document.documentElement.dataset.mode = savedMode;
     </script>
   </head>
   <body>

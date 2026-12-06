@@ -3,33 +3,8 @@ import { useTheme } from "@/components/theme/use-theme";
 import { cn } from "@/lib/utils";
 import { useAtomValue } from "jotai";
 import { Check } from "lucide-react";
-import React, { useEffect } from "react";
-import { themeChange } from "theme-change";
-const availableThemes = [
-  { label: "Upscayl", value: "upscayl" },
-  { label: "Light", value: "light" },
-  { label: "Dark", value: "dark" },
-  { label: "Claude", value: "claude" },
-  { label: "Amethyst Haze", value: "amethyst-haze" },
-  { label: "Caffeine Light", value: "caffeine-light" },
-  { label: "Caffeine Dark", value: "caffeine-dark" },
-  { label: "Violet Bloom", value: "violet-bloom" },
-  { label: "Rose Bloom", value: "rose-bloom" },
-  { label: "Catppuccin Frappé", value: "catppuccin-frappe" },
-  { label: "Catppuccin Macchiato", value: "catppuccin-macchiato" },
-  { label: "Catppuccin Mocha", value: "catppuccin-mocha" },
-  { label: "Tokyo Night Day", value: "tokyo-night-day" },
-  { label: "Tokyo Night", value: "tokyo-night" },
-  { label: "Rosé Pine", value: "rose-pine" },
-  { label: "Gruvbox", value: "gruvbox" },
-  { label: "Dracula", value: "dracula" },
-  { label: "Nord", value: "nord" },
-  { label: "Ayu", value: "ayu" },
-  { label: "Everforest", value: "everforest" },
-  { label: "Vercel Light", value: "vercel-light" },
-  { label: "Vercel Dark", value: "vercel-dark" },
-  { label: "Vesper", value: "vesper" },
-];
+import React from "react";
+import { availableThemes } from "@/components/theme/themes";
 
 const ThemePreviewCard = ({
   theme,
@@ -114,10 +89,6 @@ const ThemePreviewCard = ({
 const SelectTheme = ({ hideLabel }: { hideLabel?: boolean }) => {
   const t = useAtomValue(translationAtom);
   const { theme, setTheme } = useTheme();
-
-  useEffect(() => {
-    themeChange(false);
-  }, []);
 
   return (
     <div className="flex w-full flex-col gap-3">

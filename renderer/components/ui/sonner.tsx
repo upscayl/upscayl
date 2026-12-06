@@ -1,13 +1,14 @@
-import { useTheme } from "next-themes"
+import { useTheme } from "@/components/theme/use-theme"
+import { findTheme } from "@/components/theme/themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+  const { theme } = useTheme()
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={findTheme(theme)?.mode ?? "dark"}
       className="toaster group"
       icons={{
         success: (

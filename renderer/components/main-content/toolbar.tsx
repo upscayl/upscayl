@@ -71,7 +71,7 @@ export default function ToolBar({
 
   return (
     <div className="absolute right-0 bottom-0 left-0 z-20 flex items-center pb-8">
-      <div className="mx-auto inline-flex items-center gap-2 rounded-4xl bg-background p-2 backdrop-blur-sm **:data-[slot=separator]:my-auto">
+      <div className="mx-auto inline-flex items-center gap-2 rounded-4xl border bg-popover/80 p-2 shadow-lg backdrop-blur-sm **:data-[slot=separator]:my-auto">
         <Button
           disabled={!hasUpscayledImage}
           variant={viewType === "lens" ? "default" : "secondary"}

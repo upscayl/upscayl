@@ -8,7 +8,7 @@
 
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:is(.dark *, .upscayl *));
+@custom-variant dark (&:is([data-mode="dark"] *));
 @custom-variant data-vertical (&[data-orientation="vertical"]);
 @custom-variant data-horizontal (&[data-orientation="horizontal"]);
 
