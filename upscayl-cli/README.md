@@ -1,4 +1,4 @@
-# upscayl-cli
+# Upscayl CLI (`upscayl-cli`)
 
 A zero-dependency, cross-platform command-line interface for [Upscayl](https://github.com/upscayl/upscayl), wrapping Upscayl's bundled `upscayl-bin` NCNN Vulkan executable.
 
@@ -25,8 +25,8 @@ Works out of the box **either directly from a cloned Upscayl repository** (using
 ### Option 1: Run directly from this repository (no install)
 
 ```bash
-git clone --depth 1 https://github.com/travissavard/upscayl.git
-cd upscayl
+git clone --depth 1 https://github.com/travissavard/upscayl-cli.git
+cd upscayl-cli
 ```
 
 Windows (PowerShell / CMD):

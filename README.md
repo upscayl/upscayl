@@ -63,7 +63,7 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 
 # Contents
 
-- [⌨️ Command-Line Interface (`upscayl-cli`)](#%EF%B8%8F-command-line-interface-upscayl-cli)
+- [⌨️ Upscayl CLI (`upscayl-cli`)](#%EF%B8%8F-upscayl-cli-upscayl-cli)
 - [👨‍💻 Installation](#-installation)
   - [🐧 Linux](#-linux)
   - [🍎 macOS](#-macos)
@@ -76,16 +76,16 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 - [🎁 Donate and support the project](#-donate)
 - [❤ Credits](#-credits)
 
-# ⌨️ Command-Line Interface (`upscayl-cli`)
+# ⌨️ Upscayl CLI (`upscayl-cli`)
 
-This fork adds **[`upscayl-cli`](./upscayl-cli/README.md)**, a zero-dependency Python 3 CLI wrapper around Upscayl's bundled `upscayl-bin` NCNN Vulkan executable.
+This fork (**Upscayl CLI**) adds **[`upscayl-cli`](./upscayl-cli/README.md)**, a zero-dependency Python 3 CLI wrapper around Upscayl's bundled `upscayl-bin` NCNN Vulkan executable.
 
 - Works out of the box from a clone of this repo **or** with an installed Upscayl Desktop app (auto-discovers built-in + custom models).
 - Supports single images, recursive batch folders, `--double` (Double Upscayl), multi-model `compare`, `models --check-duplicates`, `gpus`, and `doctor`.
 
 ```bash
-git clone --depth 1 https://github.com/travissavard/upscayl.git
-cd upscayl
+git clone --depth 1 https://github.com/travissavard/upscayl-cli.git
+cd upscayl-cli
 pip install -e ./upscayl-cli
 
 upscayl doctor
