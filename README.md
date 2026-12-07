@@ -78,14 +78,14 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 
 # ⌨️ Upscayl CLI (`upscayl-cli`)
 
-This fork (**Upscayl CLI**) adds **[`upscayl-cli`](./upscayl-cli/README.md)**, a zero-dependency Python 3 CLI bringing full Upscayl Desktop feature parity to the terminal.
+Upscayl includes **[`upscayl-cli`](./upscayl-cli/README.md)**, a zero-dependency Python 3 CLI bringing Upscayl Desktop features to the terminal.
 
 - **13 commands:** `upscale`, `double`, `batch`, `paste` (clipboard), `compare`, `watch`, `models` (`list` / `info` / `verify` / `duplicates` / `add-dir` / `remove`), `config`, `info`, `gpus`, `open`, `doctor`, and `help [command]`.
 - Works out of the box from a clone of this repo **or** with an installed Upscayl Desktop app (auto-discovers built-in + custom models, persistent settings, EXIF metadata copy via `exiftool`, custom widths, TTA, tile sizing, and multi-GPU selection).
 
 ```bash
-git clone --depth 1 https://github.com/travissavard/upscayl-cli.git
-cd upscayl-cli
+git clone --depth 1 https://github.com/upscayl/upscayl.git
+cd upscayl
 uv tool install -e ./upscayl-cli   # or: pip install -e ./upscayl-cli
 
 upscayl doctor

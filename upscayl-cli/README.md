@@ -34,8 +34,8 @@ Works out of the box **either directly from a clone of this repository** (using 
 ### Option 1: Run directly from this repository (no install)
 
 ```bash
-git clone --depth 1 https://github.com/travissavard/upscayl-cli.git
-cd upscayl-cli
+git clone --depth 1 https://github.com/upscayl/upscayl.git
+cd upscayl
 ```
 
 Windows (PowerShell / CMD):
