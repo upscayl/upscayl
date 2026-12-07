@@ -80,7 +80,7 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 
 This fork (**Upscayl CLI**) adds **[`upscayl-cli`](./upscayl-cli/README.md)**, a zero-dependency Python 3 CLI bringing full Upscayl Desktop feature parity to the terminal.
 
-- **12 commands:** `upscale`, `double`, `batch`, `paste` (clipboard), `compare`, `watch`, `models` (`list` / `info` / `verify` / `duplicates` / `add-dir` / `remove`), `config`, `info`, `gpus`, `open`, and `doctor`.
+- **13 commands:** `upscale`, `double`, `batch`, `paste` (clipboard), `compare`, `watch`, `models` (`list` / `info` / `verify` / `duplicates` / `add-dir` / `remove`), `config`, `info`, `gpus`, `open`, `doctor`, and `help [command]`.
 - Works out of the box from a clone of this repo **or** with an installed Upscayl Desktop app (auto-discovers built-in + custom models, persistent settings, EXIF metadata copy via `exiftool`, custom widths, TTA, tile sizing, and multi-GPU selection).
 
 ```bash

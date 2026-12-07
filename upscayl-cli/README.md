@@ -4,7 +4,7 @@ A zero-dependency, cross-platform command-line interface for [Upscayl](https://g
 
 Works out of the box **either directly from a clone of this repository** (using the bundled `resources/<os>/bin/upscayl-bin` and `resources/models/`) **or alongside an installed Upscayl Desktop app** (and any custom NCNN models in `~/.upscayl_models`).
 
-## Command Overview (12 Commands)
+## Command Overview (13 Commands)
 
 | Command | Upscayl Desktop Feature | Description |
 |---|---|---|
@@ -20,6 +20,7 @@ Works out of the box **either directly from a clone of this repository** (using 
 | `upscayl gpus` | GPU ID Selector | Detect available Vulkan GPUs and their `--gpu` IDs (`--json` supported) |
 | `upscayl open [target]` | Open Output Folder | Open `last` output, `models` folder, `config`, or any path in your OS file manager |
 | `upscayl doctor` | System & Specs Check | Verify `upscayl-bin`, model directories, Vulkan GPUs, `exiftool`, and config |
+| `upscayl help [command]` | Built-in Help | List all commands (same as bare `upscayl` or `--help`) or inspect flags for a specific command |
 
 ## Requirements
 
@@ -63,6 +64,8 @@ pip install -e ./upscayl-cli
 Once installed, `upscayl` works from any directory:
 
 ```bash
+upscayl                       # list all commands and examples
+upscayl help batch            # detailed help for any specific command
 upscayl doctor
 upscayl models
 upscayl photo.jpg -n ultrasharp-4x
