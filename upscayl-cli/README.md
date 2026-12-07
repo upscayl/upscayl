@@ -50,9 +50,13 @@ chmod +x ./upscayl-cli/upscayl ./resources/*/bin/upscayl-bin
 ./upscayl-cli/upscayl photo.jpg -n upscayl-standard-4x
 ```
 
-### Option 2: Install globally onto your PATH with pip
+### Option 2: Install globally onto your PATH (`uv` or `pip`)
 
 ```bash
+# Recommended (works cleanly on PEP 668 / uv-managed Python):
+uv tool install -e ./upscayl-cli
+
+# Or with pip (inside a venv or standard Python):
 pip install -e ./upscayl-cli
 ```
 

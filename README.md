@@ -86,7 +86,7 @@ This fork (**Upscayl CLI**) adds **[`upscayl-cli`](./upscayl-cli/README.md)**, a
 ```bash
 git clone --depth 1 https://github.com/travissavard/upscayl-cli.git
 cd upscayl-cli
-pip install -e ./upscayl-cli
+uv tool install -e ./upscayl-cli   # or: pip install -e ./upscayl-cli
 
 upscayl doctor
 upscayl photo.jpg -n ultrasharp-4x
