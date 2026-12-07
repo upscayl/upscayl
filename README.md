@@ -63,6 +63,7 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 
 # Contents
 
+- [⌨️ Command-Line Interface (`upscayl-cli`)](#%EF%B8%8F-command-line-interface-upscayl-cli)
 - [👨‍💻 Installation](#-installation)
   - [🐧 Linux](#-linux)
   - [🍎 macOS](#-macos)
@@ -74,6 +75,24 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 - [🤓 FAQ](#-faq)
 - [🎁 Donate and support the project](#-donate)
 - [❤ Credits](#-credits)
+
+# ⌨️ Command-Line Interface (`upscayl-cli`)
+
+This fork adds **[`upscayl-cli`](./upscayl-cli/README.md)**, a zero-dependency Python 3 CLI wrapper around Upscayl's bundled `upscayl-bin` NCNN Vulkan executable.
+
+- Works out of the box from a clone of this repo **or** with an installed Upscayl Desktop app (auto-discovers built-in + custom models).
+- Supports single images, recursive batch folders, `--double` (Double Upscayl), multi-model `compare`, `models --check-duplicates`, `gpus`, and `doctor`.
+
+```bash
+git clone --depth 1 https://github.com/travissavard/upscayl.git
+cd upscayl
+pip install -e ./upscayl-cli
+
+upscayl doctor
+upscayl photo.jpg -n ultrasharp-4x
+```
+
+See **[upscayl-cli/README.md](./upscayl-cli/README.md)** for full installation, flags, and examples.
 
 # 👨‍💻 Installation
 
