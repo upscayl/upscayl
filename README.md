@@ -78,10 +78,10 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 
 # ⌨️ Upscayl CLI (`upscayl-cli`)
 
-This fork (**Upscayl CLI**) adds **[`upscayl-cli`](./upscayl-cli/README.md)**, a zero-dependency Python 3 CLI wrapper around Upscayl's bundled `upscayl-bin` NCNN Vulkan executable.
+This fork (**Upscayl CLI**) adds **[`upscayl-cli`](./upscayl-cli/README.md)**, a zero-dependency Python 3 CLI bringing full Upscayl Desktop feature parity to the terminal.
 
-- Works out of the box from a clone of this repo **or** with an installed Upscayl Desktop app (auto-discovers built-in + custom models).
-- Supports single images, recursive batch folders, `--double` (Double Upscayl), multi-model `compare`, `models --check-duplicates`, `gpus`, and `doctor`.
+- **12 commands:** `upscale`, `double`, `batch`, `paste` (clipboard), `compare`, `watch`, `models` (`list` / `info` / `verify` / `duplicates` / `add-dir` / `remove`), `config`, `info`, `gpus`, `open`, and `doctor`.
+- Works out of the box from a clone of this repo **or** with an installed Upscayl Desktop app (auto-discovers built-in + custom models, persistent settings, EXIF metadata copy via `exiftool`, custom widths, TTA, tile sizing, and multi-GPU selection).
 
 ```bash
 git clone --depth 1 https://github.com/travissavard/upscayl-cli.git
@@ -90,9 +90,12 @@ pip install -e ./upscayl-cli
 
 upscayl doctor
 upscayl photo.jpg -n ultrasharp-4x
+upscayl double tiny.png -n digital-art-4x
+upscayl batch ./frames -o ./frames_4x --recursive --skip-existing
+upscayl paste --copy-back
 ```
 
-See **[upscayl-cli/README.md](./upscayl-cli/README.md)** for full installation, flags, and examples.
+See **[upscayl-cli/README.md](./upscayl-cli/README.md)** for full installation, commands, flags, and examples.
 
 # 👨‍💻 Installation
 

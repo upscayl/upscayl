@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "upscayl-cli"
-version = "1.0.0"
+version = "2.0.0"
 description = "Zero-dependency CLI wrapper for Upscayl (upscayl-bin)"
 readme = "README.md"
 license = { text = "AGPL-3.0-only" }
