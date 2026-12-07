@@ -63,6 +63,7 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 
 # Contents
 
+- [⌨️ Upscayl CLI (`upscayl-cli`)](#%EF%B8%8F-upscayl-cli-upscayl-cli)
 - [👨‍💻 Installation](#-installation)
   - [🐧 Linux](#-linux)
   - [🍎 macOS](#-macos)
@@ -74,6 +75,27 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 - [🤓 FAQ](#-faq)
 - [🎁 Donate and support the project](#-donate)
 - [❤ Credits](#-credits)
+
+# ⌨️ Upscayl CLI (`upscayl-cli`)
+
+Upscayl includes **[`upscayl-cli`](./upscayl-cli/README.md)**, a zero-dependency Python 3 CLI bringing Upscayl Desktop features to the terminal.
+
+- **13 commands:** `upscale`, `double`, `batch`, `paste` (clipboard), `compare`, `watch`, `models` (`list` / `info` / `verify` / `duplicates` / `add-dir` / `remove`), `config`, `info`, `gpus`, `open`, `doctor`, and `help [command]`.
+- Works out of the box from a clone of this repo **or** with an installed Upscayl Desktop app (auto-discovers built-in + custom models, persistent settings, EXIF metadata copy via `exiftool`, custom widths, TTA, tile sizing, and multi-GPU selection).
+
+```bash
+git clone --depth 1 https://github.com/upscayl/upscayl.git
+cd upscayl
+uv tool install -e ./upscayl-cli   # or: pip install -e ./upscayl-cli
+
+upscayl doctor
+upscayl photo.jpg -n ultrasharp-4x
+upscayl double tiny.png -n digital-art-4x
+upscayl batch ./frames -o ./frames_4x --recursive --skip-existing
+upscayl paste --copy-back
+```
+
+See **[upscayl-cli/README.md](./upscayl-cli/README.md)** for full installation, commands, flags, and examples.
 
 # 👨‍💻 Installation
 
