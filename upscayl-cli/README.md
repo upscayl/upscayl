@@ -79,8 +79,8 @@ upscayl photo.jpg -n ultrasharp-4x
 # Default 4x PNG saved next to the input file
 upscayl photo.jpg
 
-# Specify model, GPU, format, compression, metadata copy, and open folder when done
-upscayl photo.jpg -n ultrasharp-4x --gpu 0 -f webp -c 90 --copy-metadata --open
+# Specify model, GPU, format, quality, metadata copy, and open folder when done
+upscayl photo.jpg -n ultrasharp-4x --gpu 0 -f webp --quality 90 --copy-metadata --open
 
 # Custom Output Width or exact resolution + filter
 upscayl photo.jpg -n remacri-4x -w 3840 -o photo_4k.png
@@ -107,7 +107,7 @@ upscayl double blurry.jpg -n uniscale_restore --model2 4xNomos8kSC --gpu 0
 upscayl batch ./photos --native -n upscayl-standard-4x --gpu 0
 
 # Recursive folder upscale with extension filter & resume support
-upscayl batch ./album -o ./album_4x -n remacri-4x --recursive --ext jpg png --skip-existing -f webp -c 90
+upscayl batch ./album -o ./album_4x -n remacri-4x --recursive --ext jpg png --skip-existing -f webp --quality 90
 ```
 
 ### 4. Clipboard Upscaling (`paste`)
@@ -174,7 +174,7 @@ upscayl config show
 upscayl config set model 4xNomos8kSC
 upscayl config set gpu 0
 upscayl config set format webp
-upscayl config set compression 90
+upscayl config set compression 10     # 0 = highest quality, 100 = max compression
 upscayl config set copy_metadata true
 upscayl config set tile_size 256
 upscayl config reset gpu
@@ -204,7 +204,8 @@ Available across `upscale`, `double`, `batch`, `paste`, `watch` (and most of `co
 | `-w, --width <W[:filter]>` | Custom Output Width (keeps aspect ratio) |
 | `-r, --resize <WxH[:filter]>` | Exact output dimensions (`default`, `box`, `triangle`, `cubicbspline`, `catmullrom`, `mitchell`, `pointsample`) |
 | `-f, --format <png\|jpg\|webp>` | Output image format |
-| `-c, --compression <0-100>` | Compression level (`0` = lossless PNG / min compression) |
+| `-c, --compression <0-100>` | Output compression (`0` = highest quality / lossless, `100` = max compression) |
+| `--quality <0-100>` | Output quality (`100` = highest quality; automatically translates to `-c (100 - quality)`) |
 | `-t, --tile-size <int>` | Tile size (`0` = auto, `>=32`; lower if running out of VRAM) |
 | `-g, --gpu <id>` | Vulkan GPU ID from `upscayl gpus`, or `auto` |
 | `-j, --threads <L:P:S>` | Thread counts `load:proc:save` (default: `1:2:2`) |

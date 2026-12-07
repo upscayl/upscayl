@@ -64,7 +64,7 @@ CONFIG_SCHEMA: dict[str, tuple[str, str]] = {
     "model": ("str", "Default model name (e.g. upscayl-standard-4x, 4xNomos8kSC)"),
     "scale": ("int", "Default output scale (2, 3, or 4)"),
     "format": ("str", "Default output format (png, jpg, or webp)"),
-    "compression": ("int", "Default output compression 0-100 (0 = lossless PNG / min compression)"),
+    "compression": ("int", "Default output compression 0-100 (0 = highest quality, 100 = max compression)"),
     "gpu": ("str", "Default Vulkan GPU ID (e.g. 0, 1, or auto)"),
     "tile_size": ("int", "Default tile size (0 = auto, or >=32 for low-VRAM GPUs)"),
     "threads": ("str", "Default load:proc:save threads (e.g. 1:2:2)"),
@@ -938,12 +938,23 @@ def check_windows_path_length(output_file: Path, quiet: bool = False) -> None:
 
 
 def resolve_runtime_settings(args: argparse.Namespace, cfg: dict[str, Any]) -> dict[str, Any]:
+    cli_comp = getattr(args, "compression", None)
+    cli_qual = getattr(args, "quality", None)
+    if cli_comp is not None and cli_qual is not None:
+        raise SystemExit("Error: Pass either --compression (-c) or --quality, not both.")
+    if cli_comp is not None and not (0 <= cli_comp <= 100):
+        raise SystemExit("Error: --compression must be between 0 (best quality) and 100 (max compression).")
+    if cli_qual is not None:
+        if not (0 <= cli_qual <= 100):
+            raise SystemExit("Error: --quality must be between 0 (lowest) and 100 (best).")
+        cli_comp = 100 - cli_qual
+
     return {
         "scale": int(effective_opt(getattr(args, "scale", None), None, cfg, "scale", 4)),
         "model_scale": getattr(args, "model_scale", None),
         "resize": getattr(args, "resize", None),
         "width": effective_opt(getattr(args, "width", None), None, cfg, "custom_width", None),
-        "compression": effective_opt(getattr(args, "compression", None), None, cfg, "compression", None),
+        "compression": effective_opt(cli_comp, None, cfg, "compression", None),
         "tile_size": effective_opt(getattr(args, "tile_size", None), None, cfg, "tile_size", None),
         "gpu": effective_opt(getattr(args, "gpu", None), "UPSCAYL_GPU", cfg, "gpu", None),
         "threads": effective_opt(getattr(args, "threads", None), None, cfg, "threads", None),
@@ -1852,7 +1863,12 @@ def add_upscayl_processing_args(parser: argparse.ArgumentParser, *, include_doub
     parser.add_argument("-r", "--resize", help="Force output dimensions WxH[:filter], e.g. 1920x1080:mitchell")
     parser.add_argument("-w", "--width", help="Force output width W[:filter], e.g. 3840 (like Custom Output Width)")
     parser.add_argument("-f", "--format", choices=["png", "jpg", "jpeg", "webp"], help="Output image format")
-    parser.add_argument("-c", "--compression", type=int, help="Output compression 0-100 (for jpg/webp/png)")
+    parser.add_argument(
+        "-c", "--compression", type=int, help="Output compression 0-100 (0 = highest quality, 100 = max compression)"
+    )
+    parser.add_argument(
+        "--quality", type=int, help="Output quality 0-100 (100 = highest quality; shorthand for -c (100 - quality))"
+    )
     parser.add_argument("-t", "--tile-size", type=int, help="Tile size (0=auto, >=32; lower if GPU runs out of VRAM)")
     parser.add_argument("-g", "--gpu", help="Vulkan GPU ID (run `upscayl gpus`, or 'auto'; env UPSCAYL_GPU)")
     parser.add_argument("-j", "--threads", help="Thread counts load:proc:save (default: 1:2:2)")
@@ -1939,7 +1955,12 @@ def build_parser() -> tuple[argparse.ArgumentParser, Any]:
     p_cmp.add_argument("-r", "--resize", help="Force output dimensions WxH[:filter]")
     p_cmp.add_argument("-w", "--width", help="Force output width W[:filter]")
     p_cmp.add_argument("-f", "--format", choices=["png", "jpg", "jpeg", "webp"], help="Output format")
-    p_cmp.add_argument("-c", "--compression", type=int, help="Output compression 0-100")
+    p_cmp.add_argument(
+        "-c", "--compression", type=int, help="Output compression 0-100 (0 = highest quality, 100 = max compression)"
+    )
+    p_cmp.add_argument(
+        "--quality", type=int, help="Output quality 0-100 (100 = highest quality; shorthand for -c (100 - quality))"
+    )
     p_cmp.add_argument("-t", "--tile-size", type=int, help="Tile size (0=auto, >=32)")
     p_cmp.add_argument("-g", "--gpu", help="Vulkan GPU ID (run `upscayl gpus`)")
     p_cmp.add_argument("-j", "--threads", help="Thread counts load:proc:save")
