@@ -54,6 +54,7 @@ SUBCOMMANDS = {
     "gpus",
     "open",
     "doctor",
+    "help",
 }
 
 CONFIG_PATH = Path.home() / ".upscayl-cli.json"
@@ -1867,7 +1868,7 @@ def add_upscayl_processing_args(parser: argparse.ArgumentParser, *, include_doub
     add_common_discovery_args(parser)
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser() -> tuple[argparse.ArgumentParser, Any]:
     parser = argparse.ArgumentParser(
         prog="upscayl",
         description="Upscayl CLI — Zero-dependency command-line interface for all Upscayl features.",
@@ -1883,13 +1884,14 @@ def build_parser() -> argparse.ArgumentParser:
             "  upscayl config set gpu 0\n"
             "  upscayl info photo.jpg\n"
             "  upscayl open last\n"
-            "  upscayl doctor"
+            "  upscayl doctor\n"
+            "  upscayl help batch"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("-V", "--version", action="version", version=f"Upscayl CLI {__version__}")
 
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers = parser.add_subparsers(title="commands", dest="command", metavar="<command>", required=True)
 
     # --- upscale ---
     p_up = subparsers.add_parser("upscale", help="Upscale a single image (or folder)")
@@ -2015,18 +2017,45 @@ def build_parser() -> argparse.ArgumentParser:
     add_common_discovery_args(p_doc)
     p_doc.set_defaults(func=cmd_doctor)
 
-    return parser
+    # --- help ---
+    p_hlp = subparsers.add_parser("help", help="Show this help message, or detailed help for a specific command")
+    p_hlp.add_argument("topic", nargs="?", help="Command name to show detailed help for (e.g. batch, models)")
+    p_hlp.set_defaults(func=None)
+
+    return parser, subparsers
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     raw_args = list(sys.argv[1:] if argv is None else argv)
+    parser, subparsers = build_parser()
+
+    # Running `upscayl` with no arguments prints the full help & command list cleanly
+    if not raw_args:
+        parser.print_help()
+        return 0
 
     # Shorthand: `upscayl photo.jpg -n ultrasharp-4x` routes directly to `upscale`
-    if raw_args and raw_args[0] not in SUBCOMMANDS and not raw_args[0].startswith("-"):
+    if raw_args[0] not in SUBCOMMANDS and not raw_args[0].startswith("-"):
         raw_args = ["upscale", *raw_args]
 
-    parser = build_parser()
     args = parser.parse_args(raw_args)
+
+    if args.command == "help":
+        if args.topic:
+            sub = subparsers.choices.get(args.topic)
+            if sub is None:
+                suggestions = difflib.get_close_matches(args.topic, sorted(subparsers.choices), n=3, cutoff=0.4)
+                msg = f"Error: Unknown command '{args.topic}'."
+                if suggestions:
+                    msg += f"\nDid you mean: {', '.join(suggestions)}?"
+                msg += "\nRun `upscayl help` to see all commands."
+                print(msg, file=sys.stderr)
+                return 2
+            sub.print_help()
+            return 0
+        parser.print_help()
+        return 0
+
     try:
         return args.func(args)
     except KeyboardInterrupt:
