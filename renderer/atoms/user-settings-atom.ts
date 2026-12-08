@@ -81,7 +81,7 @@ export const ttaModeAtom = atomWithStorage("ttaMode", false);
 
 export type ViewType = "slider" | "lens";
 
-export const viewTypeAtom = atomWithStorage<ViewType>("viewType", "slider");
+export const viewTypeAtom = atom<ViewType>("slider");
 
 export const lensSizeAtom = atomWithStorage<number>("lensSize", 100);
 

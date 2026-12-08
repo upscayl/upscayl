@@ -1,10 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { useSetAtom } from "jotai";
 import dayjs from "dayjs";
-import {
-  FolderIcon,
-  ImageOffIcon,
-} from "lucide-react";
+import { FolderIcon, ImageOffIcon } from "lucide-react";
 import { EasingDefinition, motion } from "motion/react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import getFilenameFromPath from "@common/get-file-name";
@@ -270,7 +267,7 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent
             style={dialogStyle}
-            className={cn(isBatch && "shadow-2xl")}
+            className={cn("max-h-screen", isBatch && "shadow-2xl")}
           >
             <div className="flex items-center justify-between gap-4 pr-8 pl-1">
               <div className={cn("min-w-0", !isBatch && "sr-only")}>
