@@ -16,6 +16,7 @@ import { BatchUpscaylPayload } from "../../common/types/types";
 import showNotification from "../utils/show-notification";
 import { MODELS } from "../../common/models-list";
 import { copyMetadata } from "../utils/copy-metadata";
+import getBatchOutputFilenames from "../utils/get-batch-output-filenames";
 import { saveHistoryEntry } from "../utils/history";
 import normalizePath from "../../common/normalize-path";
 
@@ -115,11 +116,20 @@ const batchUpscayl = async (event, payload: BatchUpscaylPayload) => {
       if (payload.copyMetadata) {
         logit("🏷️ Copying metadata...");
         try {
-          const files = fs.readdirSync(outputFolderPath);
-          for (const file of files) {
-            const outFile = outputFolderPath + slash + file;
-            const originalFile = inputDir + slash + file;
-            if (fs.existsSync(outFile) && fs.existsSync(originalFile)) {
+          // upscayl-bin names each output after its input, with the
+          // extension replaced by the output format, so match them up by
+          // that name instead of by the identical file name.
+          const inputFiles = fs
+            .readdirSync(inputDir, { withFileTypes: true })
+            .filter((entry) => entry.isFile())
+            .map((entry) => entry.name);
+          for (const [inputFile, outputFile] of getBatchOutputFilenames(
+            inputFiles,
+            saveImageAs,
+          )) {
+            const outFile = outputFolderPath + slash + outputFile;
+            const originalFile = inputDir + slash + inputFile;
+            if (fs.existsSync(outFile)) {
               try {
                 await copyMetadata(originalFile, outFile);
                 logit("✅ Metadata copied to: ", outFile);
