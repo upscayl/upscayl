@@ -1,6 +1,5 @@
 import { useAtom, useAtomValue } from "jotai";
 import React, { useEffect, useState } from "react";
-import { themeChange } from "theme-change";
 import useLogger from "../../hooks/use-logger";
 import {
   savedOutputPathAtom,
@@ -154,10 +153,6 @@ function UpscaylSteps({
   };
 
   useEffect(() => {
-    themeChange(false);
-  }, []);
-
-  useEffect(() => {
     let cancelled = false;
 
     if (!imagePath) {
@@ -233,7 +228,7 @@ function UpscaylSteps({
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 isInputDragging
                   ? "border-primary bg-primary/5"
-                  : "border-border bg-muted/20 hover:border-primary/50 hover:bg-muted/40",
+                  : "border-border bg-muted/50 hover:border-primary/50 hover:bg-muted/80",
               )}
             >
               <GallerySend
@@ -363,13 +358,13 @@ function UpscaylSteps({
                 </FieldGroup>
               )}
             </div>
-            <div className="pb-2 [&_label]:pl-1.5 [&_p]:pl-1.5">
+            <div className="pb-2 [&_label]:pl-3 [&_p]:pl-3">
               <SelectImageScale scale={scale} setScale={setScale} hideInfo />
             </div>
 
             {/* SAVE IMAGE AS */}
             <div className="flex flex-col gap-2">
-              <span className="w-fit px-1.5 text-sm font-medium capitalize">
+              <span className="w-fit px-3 text-sm font-medium capitalize">
                 {t("SAVE IMAGE AS").toLowerCase()}
               </span>
 
@@ -385,12 +380,13 @@ function UpscaylSteps({
       </div>
 
       {/* STEP 3 */}
-      <div className="animate-step-in">
-        <div className="flex flex-col pb-2">
-          <div className="step-heading flex items-center gap-2">
-            <span className="flex items-center justify-center self-start rounded-lg bg-foreground/10 px-2 text-sm font-medium">
+      <div className="animate-step-in flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <div className="step-heading flex items-center gap-2 text-sm">
+            <span className="rounded-lg bg-foreground/10 px-2 leading-snug font-medium">
               {t("Step 3")}
             </span>
+            <h3 className="font-medium">{t("Set Output Folder")}</h3>
             {FEATURE_FLAGS.APP_STORE_BUILD && (
               <button
                 className="cursor-pointer"
@@ -415,14 +411,12 @@ function UpscaylSteps({
               </Badge>
             </div>
           )}
+          {!batchMode && !FEATURE_FLAGS.APP_STORE_BUILD && (
+            <p className="text-xs text-muted-foreground">
+              {t("Defaults to Image's path")}
+            </p>
+          )}
         </div>
-        {!batchMode && !FEATURE_FLAGS.APP_STORE_BUILD && (
-          <p className="mb-2 text-sm">
-            {!batchMode
-              ? t("Defaults to Image's path")
-              : t("Defaults to  Folder's path")}
-          </p>
-        )}
         <Button
           variant="outline"
           className="w-full justify-start rounded-xl"
@@ -430,7 +424,7 @@ function UpscaylSteps({
           data-tooltip-id="tooltip"
           onClick={outputHandler}
         >
-          {t("Set Output Folder")}
+          <span className="truncate">{outputPath || t("Choose Folder")}</span>
         </Button>
       </div>
       {/* STEP 4 */}

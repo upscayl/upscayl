@@ -2,7 +2,10 @@ export function sanitizePath(filePath: string) {
   // const protocolPrefix = "file://";
 
   // Normalize the file path to use forward slashes (for Windows)
-  const normalizedFilePath = filePath.replace(/\\/g, "/");
+  // POSIX paths start with "/" and may contain a literal "\" in a filename, so leave them alone.
+  const normalizedFilePath = filePath.startsWith("/")
+    ? filePath
+    : filePath.replace(/\\/g, "/");
 
   // Split the file path into segments based on forward slashes
   const pathSegments = normalizedFilePath.split("/");

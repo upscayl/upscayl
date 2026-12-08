@@ -104,7 +104,7 @@ export default function ToolBar({
         )}
         onMouseLeave={() => setIsOpen(false)}
       >
-        <div className="mx-auto inline-flex items-center gap-2 rounded-4xl bg-background p-2 backdrop-blur-sm transition-transform **:data-[slot=separator]:my-auto">
+        <div className="mx-auto inline-flex items-center gap-2 rounded-4xl border bg-popover/80 p-2 shadow-lg backdrop-blur-sm transition-transform **:data-[slot=separator]:my-auto">
           <Button
             disabled={!hasUpscayledImage}
             variant={viewType === "lens" ? "default" : "secondary"}

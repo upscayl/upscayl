@@ -444,7 +444,7 @@ const Home = () => {
     <div className={cn("flex h-screen w-screen flex-col overflow-hidden pt-2")}>
       <Header
         version={version}
-        className={cn("pr-2", { "border-transparent pb-0 pl-18.5": isMac })}
+        className={cn("pr-2", { "border-transparent pb-0 pl-24": isMac })}
       >
         <CommandPalette
           onTabChange={setActiveTab}
@@ -454,8 +454,7 @@ const Home = () => {
       </Header>
       <div className="flex size-full min-h-0 flex-row">
         <Sidenav activeTab={activeTab} onTabChange={setActiveTab} />
-
-        <div className="size-full min-h-0 p-2">
+        <div className="size-full min-h-0 p-2 pl-0">
           <div
             className={cn(
               "flex size-full gap-2",
