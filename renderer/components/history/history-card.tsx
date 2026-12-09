@@ -66,7 +66,9 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
   }[item.kind];
 
   const details = (() => {
-    const model = item.settings.model;
+    // Remove-background entries have no model or scale.
+    const model = item.settings?.model;
+    if (!model) return [];
     const shortModel = model.replace(/-x?\d+(x|plus)?.*$/i, "") || model;
     return [
       shortModel.replace("-", " "),

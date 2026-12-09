@@ -452,7 +452,7 @@ const Home = () => {
           onSelectFolder={selectFolderHandler}
         />
       </Header>
-      <div className="flex size-full min-h-0 flex-row">
+      <div className="flex size-full min-h-0 flex-row gap-2">
         <Sidenav activeTab={activeTab} onTabChange={setActiveTab} />
         <div className="size-full min-h-0 p-2 pl-0">
           <div
