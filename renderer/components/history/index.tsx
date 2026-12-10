@@ -146,7 +146,7 @@ const History = () => {
 
             return (
               <Tooltip key={filter.key}>
-                <TooltipTrigger>
+                <TooltipTrigger asChild>
                   <Button
                     {...filterHovers[filter.key].hoverProps}
                     role="tab"
@@ -190,7 +190,7 @@ const History = () => {
 
               return (
                 <Tooltip key={sort.key}>
-                  <TooltipTrigger>
+                  <TooltipTrigger asChild>
                     <Button
                       {...sortHovers[sort.key].hoverProps}
                       role="tab"
@@ -230,7 +230,7 @@ const History = () => {
           {items.length > 0 && (
             <div className="rounded-full bg-background p-1">
               <Tooltip>
-                <TooltipTrigger>
+                <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
                     size="icon"
