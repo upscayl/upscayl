@@ -38,6 +38,12 @@ import {
   XIcon as StaticXIcon,
   ZoomInIcon as StaticZoomInIcon,
   CircleHelpIcon as LucideHelp,
+  Columns2Icon as LucideColumns2,
+  InfoIcon as LucideInfo,
+  LensIcon as LucideLens,
+  MaximizeIcon as LucideMaximize,
+  MinimizeIcon as LucideMinimize,
+  RotateCcwIcon as LucideRotateCcw,
   type LucideIcon,
 } from "lucide-react";
 import { useAtomValue } from "jotai";
@@ -1310,4 +1316,43 @@ export const CommandIcon = createSvgIcon(
     </>
   ),
   StaticCommandIcon,
+);
+
+const toolbarVariants = (
+  animate: Record<string, number[]>,
+  duration = 0.5,
+): Variants => ({
+  normal: { scale: 1, scaleX: 1, rotate: 0, y: 0, transition: { duration: 0 } },
+  animate: { ...animate, transition: { duration, ease: "easeInOut" } },
+});
+
+export const SliderViewIcon = createLucideAnimatedIcon(
+  "SliderViewIcon",
+  LucideColumns2,
+  toolbarVariants({ scaleX: [1, 0.75, 1.1, 1] }),
+);
+export const LensViewIcon = createLucideAnimatedIcon(
+  "LensViewIcon",
+  LucideLens,
+  toolbarVariants({ rotate: [0, 360] }, 0.7),
+);
+export const MaximizeIcon = createLucideAnimatedIcon(
+  "MaximizeIcon",
+  LucideMaximize,
+  toolbarVariants({ scale: [1, 1.2, 1] }),
+);
+export const MinimizeIcon = createLucideAnimatedIcon(
+  "MinimizeIcon",
+  LucideMinimize,
+  toolbarVariants({ scale: [1, 0.8, 1] }),
+);
+export const InfoIcon = createLucideAnimatedIcon(
+  "InfoIcon",
+  LucideInfo,
+  toolbarVariants({ y: [0, -3, 0, -1, 0] }, 0.6),
+);
+export const RotateCcwIcon = createLucideAnimatedIcon(
+  "RotateCcwIcon",
+  LucideRotateCcw,
+  toolbarVariants({ rotate: [0, -360] }, 0.6),
 );

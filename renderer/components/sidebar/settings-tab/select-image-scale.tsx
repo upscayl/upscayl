@@ -12,7 +12,7 @@ import type { ImageScaleSelectProps } from "@/types/image-scale";
 import { useAtomValue } from "jotai";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { XIcon } from "lucide-react";
+import { ScalingIcon, XIcon } from "lucide-react";
 
 export function SelectImageScale({
   scale,
@@ -40,8 +40,9 @@ export function SelectImageScale({
   return (
     <div className={cn("mt-2 space-y-2", useCustomWidth && "opacity-50")}>
       <div className="flex items-center justify-between gap-2">
-        <div className="step-heading flex flex-row text-sm">
-          <span className="w-fit rounded-lg px-1.5 text-sm font-medium">
+        <div className="step-heading flex flex-row items-center pl-1.5 text-sm">
+          <ScalingIcon className="size-4 text-muted-foreground" />
+          <span className="w-fit rounded-lg pr-1.5 text-sm font-medium">
             {t("Image Scale")}
             {!hideInfo && useCustomWidth && " DISABLED"} -
             <span className="text-sm font-medium text-muted-foreground">

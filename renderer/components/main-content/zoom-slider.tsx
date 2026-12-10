@@ -1,8 +1,12 @@
-import { MinusIcon, PlusIcon, ZoomInIcon } from "lucide-react";
+import { MinusIcon, PlusIcon } from "lucide-react";
+import { SearchPlusIcon, useIconHover } from "../animated-icons";
 import { Button } from "../ui/button";
 import { FilledSlider } from "../ui/filled-slider";
 import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
 import React from "react";
+import { useAtomValue } from "jotai";
+import { translationAtom } from "@/atoms/translations-atom";
+import ToolbarHint from "./toolbar-hint";
 import { cn } from "@/lib/utils";
 
 interface ZoomSliderProps {
@@ -18,6 +22,8 @@ export default function ZoomSlider({
   setZoomAmount,
   disabled,
 }: ZoomSliderProps) {
+  const t = useAtomValue(translationAtom);
+  const zoomHover = useIconHover();
   const increment = () =>
     setZoomAmount((prev) => `${Math.min(parseInt(prev) + 50, 1000)}`);
 
@@ -26,15 +32,19 @@ export default function ZoomSlider({
 
   return (
     <Popover>
-      <PopoverTrigger className="ml-auto" disabled={disabled} asChild>
-        <Button
-          size="icon"
-          variant={zoomAmount > "100" ? "default" : "outline"}
-          className="gap-0"
-        >
-          <ZoomInIcon />
-        </Button>
-      </PopoverTrigger>
+      <ToolbarHint label={t("Zoom")}>
+        <PopoverTrigger disabled={disabled} asChild>
+          <Button
+            aria-label={t("Zoom")}
+            size="icon"
+            variant={zoomAmount > "100" ? "default" : "outline"}
+            className="gap-0"
+            {...zoomHover.hoverProps}
+          >
+            <SearchPlusIcon ref={zoomHover.ref} className="size-4" />
+          </Button>
+        </PopoverTrigger>
+      </ToolbarHint>
       <PopoverContent>
         <div className="inline-flex items-center justify-between gap-3">
           <Button

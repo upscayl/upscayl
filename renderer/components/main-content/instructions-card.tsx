@@ -7,7 +7,7 @@ function InstructionsCard({ batchMode }: { batchMode: boolean }) {
   const t = useAtomValue(translationAtom);
 
   return (
-    <div className="flex h-full flex-col items-center justify-center rounded-3xl border border-dashed border-foreground/15 bg-background/40 p-6 text-center shadow-inner">
+    <div className="flex h-full flex-col items-center justify-center rounded-4xl border border-dashed border-foreground/15 bg-secondary p-6 text-center shadow-inner glass-panel">
       {batchMode ? (
         <SolarLibraryIcon className="mb-2 size-14 text-muted-foreground/70" />
       ) : (

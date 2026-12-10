@@ -322,5 +322,15 @@
   "Send to Upscayl": "Надіслати до Upscayl",
   "Finish the current job first": "Спершу завершіть поточне завдання",
   "Transparency will be lost": "Прозорість буде втрачено",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Вибрано формат виводу JPG. Щоб зберегти прозорий фон, перемкніться на PNG або WEBP у налаштуваннях."
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Вибрано формат виводу JPG. Щоб зберегти прозорий фон, перемкніться на PNG або WEBP у налаштуваннях.",
+  "Your activity": "Ваша активність",
+  "Images": "Зображення",
+  "Batches": "Пакети",
+  "Double": "Подвійні",
+  "No upscayls yet": "Ще немає жодного Upscayl",
+  "Your stats will show up here.": "Тут з’явиться ваша статистика.",
+  "Full screen": "На весь екран",
+  "Exit full screen": "Вийти з повноекранного режиму",
+  "Runs upscayl twice on your image.": "Запускає Upscayl на зображенні двічі.",
+  "Much slower, and may struggle above 4X.": "Набагато повільніше, а понад 4X можливі труднощі."
 }

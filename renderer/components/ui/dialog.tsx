@@ -6,6 +6,11 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import {
+  DialogResizeHandles,
+  useDialogSize,
+  type DialogResize,
+} from "@/components/ui/dialog-resize";
 
 function Dialog({
   ...props
@@ -56,19 +61,26 @@ function DialogContent({
   children,
   showCloseButton = true,
   overlayClassName,
+  resize,
+  style,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
   overlayClassName?: string;
+  resize?: DialogResize;
 }) {
+  const { isResized, style: sizeStyle } = useDialogSize(resize);
+
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
 
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-resized={isResized || undefined}
+        style={{ ...style, ...sizeStyle }}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50",
+          "group/dialog fixed top-1/2 left-1/2 z-50",
           "grid w-full max-w-[calc(100%-2rem)] sm:max-w-md",
           "max-h-[85vh] gap-5 overflow-y-auto",
 
@@ -97,6 +109,8 @@ function DialogContent({
         {...props}
       >
         {children}
+
+        {resize && <DialogResizeHandles {...resize} />}
 
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>

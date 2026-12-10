@@ -24,7 +24,10 @@ const ModelPreviewDialog = ({
 
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="w-full overflow-hidden border-border/80 bg-popover p-0 sm:max-h-[90vh] sm:max-w-[90vw]">
+      <DialogContent
+        resize={{ id: "model-preview", minSize: { width: 560, height: 440 } }}
+        className="flex w-full flex-col overflow-hidden border-border/80 bg-popover p-0 sm:max-h-[90vh] sm:max-w-[90vw]"
+      >
         <DialogHeader className="gap-0 p-3">
           <DialogTitle className="font-semibold tracking-tight">
             {t(MODELS[modelId].name)}
@@ -33,7 +36,7 @@ const ModelPreviewDialog = ({
             Compare the bundled before and after preview
           </DialogDescription>
         </DialogHeader>
-        <div className="m-1.5 mt-2.5 overflow-hidden rounded-3xl bg-black p-0">
+        <div className="m-1.5 mt-2.5 min-h-0 overflow-hidden rounded-3xl bg-black p-0 group-data-resized/dialog:flex-1">
           <ModelImageComparison
             beforeSrc={previewPaths.before}
             afterSrc={previewPaths.after}
@@ -43,7 +46,7 @@ const ModelPreviewDialog = ({
             afterLabel={t("After")}
             isBeforeUnavailable={isBeforePreviewUnavailable}
             isAfterUnavailable={isAfterPreviewUnavailable}
-            className="aspect-video max-h-[calc(90vh-6rem)] min-h-[20rem] w-full"
+            className="aspect-video max-h-[calc(90vh-6rem)] min-h-[20rem] w-full group-data-resized/dialog:aspect-auto group-data-resized/dialog:h-full group-data-resized/dialog:max-h-none"
             onPreviewUnavailable={onPreviewUnavailable}
           />
         </div>

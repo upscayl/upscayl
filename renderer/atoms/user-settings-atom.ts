@@ -21,6 +21,10 @@ export const saveImageAsAtom = atomWithStorage<ImageFormat>(
 
 export const scaleAtom = atomWithStorage<string>("scale", "4");
 
+export const dialogSizesAtom = atomWithStorage<
+  Record<string, { width: number; height: number }>
+>("dialogSizes", {}, undefined, { getOnInit: true });
+
 export const batchModeAtom = atom<boolean>(false);
 
 /**

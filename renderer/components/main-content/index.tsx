@@ -405,7 +405,12 @@ const MainContent = ({
     >
       <MacTitlebarDragRegion />
       <div className="flex size-full gap-2 overflow-hidden">
-        <div className="flex h-full w-full flex-col gap-2 overflow-hidden rounded-4xl border bg-secondary p-1 glass-panel">
+        <div
+          className={cn(
+            "flex h-full w-full flex-col overflow-hidden",
+            !showInformationCard && "gap-2",
+          )}
+        >
           {batchMode && upscaledBatchFolderPath.length > 0 && (
             <div className="z-50 flex flex-col items-center">
               <p className="text-base-content py-4 font-bold select-none">
@@ -436,7 +441,7 @@ const MainContent = ({
           )}
           <div
             className={cn(maximize ? "absolute inset-0 z-10" : "relative", {
-              "h-full overflow-hidden rounded-3xl border bg-card": !batchMode
+              "h-full overflow-hidden rounded-4xl border bg-card": !batchMode
                 ? imagePath.length > 0 || upscaledImagePath.length > 0
                 : batchFolderPath.length > 0 && batchImagePaths.length > 0,
             })}

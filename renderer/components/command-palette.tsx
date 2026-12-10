@@ -351,7 +351,12 @@ const CommandPalette = ({
         <DialogContent
           showCloseButton={false}
           overlayClassName="supports-backdrop-filter:backdrop-blur-none"
-          className="top-[20%] translate-y-0 gap-0 overflow-hidden rounded-3xl bg-popover/95 p-0 shadow-2xl backdrop-blur-xl backdrop-saturate-150 sm:max-w-xl"
+          resize={{
+            id: "command-palette",
+            minSize: { width: 420, height: 240 },
+            anchor: "top",
+          }}
+          className="top-[20%] flex translate-y-0 flex-col gap-0 overflow-hidden rounded-3xl bg-popover/95 p-0 shadow-2xl backdrop-blur-xl backdrop-saturate-150 sm:max-w-xl"
         >
           <DialogHeader className="sr-only">
             <DialogTitle>{t("Command palette")}</DialogTitle>
@@ -367,7 +372,10 @@ const CommandPalette = ({
               className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
           </div>
-          <div ref={listRef} className="max-h-80 overflow-y-auto p-2">
+          <div
+            ref={listRef}
+            className="max-h-80 min-h-0 overflow-y-auto p-2 group-data-resized/dialog:max-h-none group-data-resized/dialog:flex-1"
+          >
             {filtered.length === 0 && (
               <p className="py-6 text-center text-sm text-muted-foreground">
                 {t("No results found.")}

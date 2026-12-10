@@ -322,5 +322,15 @@
   "Send to Upscayl": "Upscayl'a gönder",
   "Finish the current job first": "Önce mevcut işi bitirin",
   "Transparency will be lost": "Şeffaflık kaybolacak",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Çıktı biçiminiz JPG. Şeffaf arka planı korumak için ayarlardan PNG veya WEBP'ye geçin."
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Çıktı biçiminiz JPG. Şeffaf arka planı korumak için ayarlardan PNG veya WEBP'ye geçin.",
+  "Your activity": "Etkinliğiniz",
+  "Images": "Görseller",
+  "Batches": "Toplu işlemler",
+  "Double": "Çift",
+  "No upscayls yet": "Henüz Upscayl yok",
+  "Your stats will show up here.": "İstatistikleriniz burada görünecek.",
+  "Full screen": "Tam ekran",
+  "Exit full screen": "Tam ekrandan çık",
+  "Runs upscayl twice on your image.": "Görselinizde Upscayl'ı iki kez çalıştırır.",
+  "Much slower, and may struggle above 4X.": "Çok daha yavaş çalışır ve 4X üzerinde zorlanabilir."
 }

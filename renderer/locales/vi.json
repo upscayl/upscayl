@@ -322,5 +322,15 @@
   "Send to Upscayl": "Gửi đến Upscayl",
   "Finish the current job first": "Hãy hoàn tất tác vụ hiện tại trước",
   "Transparency will be lost": "Độ trong suốt sẽ bị mất",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Định dạng đầu ra của bạn là JPG. Hãy chuyển sang PNG hoặc WEBP trong phần cài đặt để giữ nền trong suốt."
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Định dạng đầu ra của bạn là JPG. Hãy chuyển sang PNG hoặc WEBP trong phần cài đặt để giữ nền trong suốt.",
+  "Your activity": "Hoạt động của bạn",
+  "Images": "Hình ảnh",
+  "Batches": "Hàng loạt",
+  "Double": "Kép",
+  "No upscayls yet": "Chưa có Upscayl nào",
+  "Your stats will show up here.": "Số liệu của bạn sẽ hiển thị ở đây.",
+  "Full screen": "Toàn màn hình",
+  "Exit full screen": "Thoát toàn màn hình",
+  "Runs upscayl twice on your image.": "Chạy Upscayl hai lần trên ảnh của bạn.",
+  "Much slower, and may struggle above 4X.": "Chậm hơn nhiều và có thể gặp khó khăn trên 4X."
 }
