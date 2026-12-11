@@ -256,7 +256,7 @@
     "firebase": "^12.13.0",
     "gray-matter": "^4.0.3",
     "jotai": "^2.20.0",
-    "lucide-react": "^1.17.0",
+    "lucide-react": "^1.89.0",
     "motion": "^12.43.0",
     "posthog-js": "^1.373.5",
     "radix-ui": "^1.4.3",

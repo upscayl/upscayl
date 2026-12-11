@@ -325,5 +325,15 @@
   "Send to Upscayl": "Upscaylに送る",
   "Finish the current job first": "先に現在の処理を完了してください",
   "Transparency will be lost": "透明部分は失われます",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "出力形式がJPGになっています。透明な背景を維持するには、設定でPNGまたはWEBPに切り替えてください。"
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "出力形式がJPGになっています。透明な背景を維持するには、設定でPNGまたはWEBPに切り替えてください。",
+  "Your activity": "アクティビティ",
+  "Images": "画像",
+  "Batches": "バッチ",
+  "Double": "ダブル",
+  "No upscayls yet": "Upscaylはまだありません",
+  "Your stats will show up here.": "ここに統計が表示されます。",
+  "Full screen": "全画面表示",
+  "Exit full screen": "全画面表示を終了",
+  "Runs upscayl twice on your image.": "画像にUpscaylを2回実行します。",
+  "Much slower, and may struggle above 4X.": "かなり遅くなり、4Xを超えると負荷が高くなる場合があります。"
 }

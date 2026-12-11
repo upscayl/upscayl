@@ -325,5 +325,15 @@
   "Send to Upscayl": "发送到 Upscayl",
   "Finish the current job first": "请先完成当前任务",
   "Transparency will be lost": "透明度将丢失",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "你的输出格式是 JPG。请在设置中切换为 PNG 或 WEBP，以保留透明背景。"
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "你的输出格式是 JPG。请在设置中切换为 PNG 或 WEBP，以保留透明背景。",
+  "Your activity": "你的活动",
+  "Images": "图片",
+  "Batches": "批量",
+  "Double": "双重",
+  "No upscayls yet": "还没有任何 Upscayl",
+  "Your stats will show up here.": "你的统计数据将显示在这里。",
+  "Full screen": "全屏",
+  "Exit full screen": "退出全屏",
+  "Runs upscayl twice on your image.": "对图片运行两次 Upscayl。",
+  "Much slower, and may struggle above 4X.": "速度会慢很多，超过 4X 时可能吃力。"
 }

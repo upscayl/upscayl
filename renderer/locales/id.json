@@ -325,5 +325,15 @@
   "Send to Upscayl": "Kirim ke Upscayl",
   "Finish the current job first": "Selesaikan tugas saat ini terlebih dahulu",
   "Transparency will be lost": "Transparansi akan hilang",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Format keluaran Anda adalah JPG. Ganti ke PNG atau WEBP di pengaturan untuk mempertahankan latar belakang transparan."
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Format keluaran Anda adalah JPG. Ganti ke PNG atau WEBP di pengaturan untuk mempertahankan latar belakang transparan.",
+  "Your activity": "Aktivitas Anda",
+  "Images": "Gambar",
+  "Batches": "Batch",
+  "Double": "Ganda",
+  "No upscayls yet": "Belum ada Upscayl",
+  "Your stats will show up here.": "Statistik Anda akan muncul di sini.",
+  "Full screen": "Layar penuh",
+  "Exit full screen": "Keluar dari layar penuh",
+  "Runs upscayl twice on your image.": "Menjalankan Upscayl dua kali pada gambar Anda.",
+  "Much slower, and may struggle above 4X.": "Jauh lebih lambat, dan bisa kesulitan di atas 4X."
 }

@@ -325,5 +325,15 @@
   "Send to Upscayl": "Envia a Upscayl",
   "Finish the current job first": "Acaba primer la tasca actual",
   "Transparency will be lost": "Es perdrà la transparència",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "El format de sortida és JPG. Canvia a PNG o WEBP als ajustos per mantindre el fons transparent."
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "El format de sortida és JPG. Canvia a PNG o WEBP als ajustos per mantindre el fons transparent.",
+  "Your activity": "La teua activitat",
+  "Images": "Imatges",
+  "Batches": "Lots",
+  "Double": "Dobles",
+  "No upscayls yet": "Encara no hi ha cap Upscayl",
+  "Your stats will show up here.": "Les teues estadístiques apareixeran ací.",
+  "Full screen": "Pantalla completa",
+  "Exit full screen": "Ix de la pantalla completa",
+  "Runs upscayl twice on your image.": "Executa Upscayl dues vegades en la teua imatge.",
+  "Much slower, and may struggle above 4X.": "Molt més lent, i pot tindre problemes per damunt de 4X."
 }

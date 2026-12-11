@@ -23,7 +23,10 @@ export const ClearHistoryDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="overflow-hidden sm:max-w-sm">
+      <DialogContent
+        resize={{ id: "clear-history", minSize: { width: 320, height: 200 } }}
+        className="content-between overflow-hidden sm:max-w-sm"
+      >
         <DialogHeader>
           <DialogTitle>{t("Clear all history?")}</DialogTitle>
           <DialogDescription>

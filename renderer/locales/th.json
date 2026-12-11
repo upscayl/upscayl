@@ -325,5 +325,15 @@
   "Send to Upscayl": "ส่งไปยัง Upscayl",
   "Finish the current job first": "โปรดทำงานปัจจุบันให้เสร็จก่อน",
   "Transparency will be lost": "ความโปร่งใสจะหายไป",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "รูปแบบไฟล์ที่บันทึกคือ JPG โปรดเปลี่ยนเป็น PNG หรือ WEBP ในการตั้งค่าเพื่อคงพื้นหลังโปร่งใสไว้"
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "รูปแบบไฟล์ที่บันทึกคือ JPG โปรดเปลี่ยนเป็น PNG หรือ WEBP ในการตั้งค่าเพื่อคงพื้นหลังโปร่งใสไว้",
+  "Your activity": "กิจกรรมของคุณ",
+  "Images": "รูปภาพ",
+  "Batches": "ชุด",
+  "Double": "สองเท่า",
+  "No upscayls yet": "ยังไม่มีการ Upscayl",
+  "Your stats will show up here.": "สถิติของคุณจะแสดงที่นี่",
+  "Full screen": "เต็มหน้าจอ",
+  "Exit full screen": "ออกจากโหมดเต็มหน้าจอ",
+  "Runs upscayl twice on your image.": "ประมวลผลภาพของคุณด้วย Upscayl สองครั้ง",
+  "Much slower, and may struggle above 4X.": "ช้าลงมาก และอาจมีปัญหาเมื่อเกิน 4X"
 }

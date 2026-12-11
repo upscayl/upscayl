@@ -325,5 +325,15 @@
   "Send to Upscayl": "Wyślij do Upscayl",
   "Finish the current job first": "Najpierw zakończ bieżące zadanie",
   "Transparency will be lost": "Przezroczystość zostanie utracona",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Format wyjściowy to JPG. Przełącz na PNG lub WEBP w ustawieniach, aby zachować przezroczyste tło."
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "Format wyjściowy to JPG. Przełącz na PNG lub WEBP w ustawieniach, aby zachować przezroczyste tło.",
+  "Your activity": "Twoja aktywność",
+  "Images": "Obrazy",
+  "Batches": "Partie",
+  "Double": "Podwójne",
+  "No upscayls yet": "Nie ma jeszcze żadnych Upscayli",
+  "Your stats will show up here.": "Tutaj pojawią się Twoje statystyki.",
+  "Full screen": "Pełny ekran",
+  "Exit full screen": "Zamknij pełny ekran",
+  "Runs upscayl twice on your image.": "Uruchamia Upscayl dwukrotnie na obrazie.",
+  "Much slower, and may struggle above 4X.": "Znacznie wolniej i mogą wystąpić problemy powyżej 4X."
 }

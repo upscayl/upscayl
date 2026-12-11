@@ -325,5 +325,15 @@
   "Send to Upscayl": "Küldés az Upscayl-be",
   "Finish the current job first": "Előbb fejezd be a jelenlegi feladatot",
   "Transparency will be lost": "Az átlátszóság elvész",
-  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "A kimeneti formátum JPG. A beállításokban válts PNG-re vagy WEBP-re az átlátszó háttér megtartásához."
+  "Your output format is JPG. Switch to PNG or WEBP in settings to keep the transparent background.": "A kimeneti formátum JPG. A beállításokban válts PNG-re vagy WEBP-re az átlátszó háttér megtartásához.",
+  "Your activity": "Tevékenységed",
+  "Images": "Képek",
+  "Batches": "Kötegek",
+  "Double": "Dupla",
+  "No upscayls yet": "Még nincs Upscayl",
+  "Your stats will show up here.": "Itt jelennek meg a statisztikáid.",
+  "Full screen": "Teljes képernyő",
+  "Exit full screen": "Kilépés a teljes képernyőből",
+  "Runs upscayl twice on your image.": "Kétszer futtatja az Upscaylt a képen.",
+  "Much slower, and may struggle above 4X.": "Jóval lassabb, és 4X felett akadozhat."
 }
