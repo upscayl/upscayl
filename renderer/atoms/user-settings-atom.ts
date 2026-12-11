@@ -21,6 +21,10 @@ export const saveImageAsAtom = atomWithStorage<ImageFormat>(
 
 export const scaleAtom = atomWithStorage<string>("scale", "4");
 
+export const dialogSizesAtom = atomWithStorage<
+  Record<string, { width: number; height: number }>
+>("dialogSizes", {}, undefined, { getOnInit: true });
+
 export const batchModeAtom = atom<boolean>(false);
 
 /**
@@ -81,7 +85,7 @@ export const ttaModeAtom = atomWithStorage("ttaMode", false);
 
 export type ViewType = "slider" | "lens";
 
-export const viewTypeAtom = atomWithStorage<ViewType>("viewType", "slider");
+export const viewTypeAtom = atom<ViewType>("slider");
 
 export const lensSizeAtom = atomWithStorage<number>("lensSize", 100);
 

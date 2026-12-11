@@ -117,7 +117,39 @@
  * leaves stale triangles and dark blocks when you hover back and forth.
  * Show them instantly and without the arrow, and keep rail hovers instant.
  */
-.upscayl[data-vibrancy] [data-slot="tooltip-content"] {
+.upscayl[data-vibrancy]
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"],
+    [data-slot="viewport-toolbar"],
+    [data-slot="drawer-content"]
+  ) {
+  background-color: color-mix(in oklab, var(--popover) 75%, transparent);
+}
+
+.upscayl[data-vibrancy]
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="popover-content"],
+    [data-slot="viewport-toolbar"],
+    [data-slot="drawer-content"]
+  ) {
+  backdrop-filter: var(--glass-filter) !important;
+}
+
+.upscayl[data-vibrancy]
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"]
+  )::before {
+  backdrop-filter: var(--glass-filter) !important;
+}
+
+.upscayl[data-vibrancy] [data-slot="tooltip-content"][data-state="closed"] {
   animation: none;
 }
 

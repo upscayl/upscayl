@@ -6,6 +6,11 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import {
+  DialogResizeHandles,
+  useDialogSize,
+  type DialogResize,
+} from "@/components/ui/dialog-resize";
 
 function Dialog({
   ...props
@@ -56,25 +61,32 @@ function DialogContent({
   children,
   showCloseButton = true,
   overlayClassName,
+  resize,
+  style,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
   overlayClassName?: string;
+  resize?: DialogResize;
 }) {
+  const { isResized, style: sizeStyle } = useDialogSize(resize);
+
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
 
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-resized={isResized || undefined}
+        style={{ ...style, ...sizeStyle }}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50",
+          "group/dialog fixed top-1/2 left-1/2 z-50",
           "grid w-full max-w-[calc(100%-2rem)] sm:max-w-md",
           "max-h-[85vh] gap-5 overflow-y-auto",
 
           "rounded-4xl border border-border/70",
           "bg-popover/95 text-popover-foreground",
-          "p-5",
+          "p-4",
 
           "shadow-2xl shadow-black/10",
           "ring-1 ring-foreground/5",
@@ -97,6 +109,8 @@ function DialogContent({
         {...props}
       >
         {children}
+
+        {resize && <DialogResizeHandles {...resize} />}
 
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
@@ -145,7 +159,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "mt-6 -mb-5 flex flex-col-reverse gap-2 rounded-b-2xl px-5 py-4 sm:flex-row sm:justify-end",
+        "mt-6 -mb-5 flex flex-col-reverse gap-2 rounded-b-2xl py-4 sm:flex-row sm:justify-end",
 
         className,
       )}

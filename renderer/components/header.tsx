@@ -18,7 +18,7 @@ export default function Header({
   return (
     <div
       className={cn(
-        "flex items-center justify-between border-b px-3 pb-2",
+        "flex items-center justify-between border-b px-2 pb-2",
         className,
       )}
     >

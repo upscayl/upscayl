@@ -89,7 +89,13 @@ const CopyMetadataToggle = ({
       </div>
 
       <Dialog open={showSuggestModal} onOpenChange={setShowSuggestModal}>
-        <DialogContent className="sm:max-w-96">
+        <DialogContent
+          resize={{
+            id: "metadata-format",
+            minSize: { width: 320, height: 220 },
+          }}
+          className="content-between sm:max-w-96"
+        >
           <DialogHeader>
             <DialogTitle>{t("Recommended Format Change")}</DialogTitle>
             <DialogDescription>

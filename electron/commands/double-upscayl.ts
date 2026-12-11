@@ -19,7 +19,7 @@ import { DoubleUpscaylPayload } from "../../common/types/types";
 import { ImageFormat } from "../types/types";
 import showNotification from "../utils/show-notification";
 import getFilenameFromPath from "../../common/get-file-name";
-import decodePath from "../../common/decode-path";
+import normalizePath from "../../common/normalize-path";
 import getDirectoryFromPath from "../../common/get-directory-from-path";
 import { MODELS } from "../../common/models-list";
 import { copyMetadata } from "../utils/copy-metadata";
@@ -38,9 +38,9 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
   const model = payload.model;
   const gpuId = payload.gpuId as string;
   const saveImageAs = payload.saveImageAs as ImageFormat;
-  const imagePath = decodePath(payload.imagePath);
+  const imagePath = normalizePath(payload.imagePath);
   let inputDir = getDirectoryFromPath(imagePath);
-  let outputDir = decodePath(payload.outputPath);
+  let outputDir = normalizePath(payload.outputPath);
   const fullfileName = getFilenameFromPath(imagePath);
   const fileName = parse(fullfileName).name;
 
@@ -62,7 +62,7 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
   let upscayl = spawnUpscayl(
     getDoubleUpscaleArguments({
       inputDir,
-      fullfileName: decodeURIComponent(fullfileName),
+      fullfileName,
       outFile,
       modelsPath: isDefaultModel
         ? modelsPath

@@ -139,14 +139,14 @@ const History = () => {
 
   return (
     <section className="flex size-full min-h-0 flex-col overflow-y-auto rounded-4xl border bg-secondary glass-panel">
-      <header className="pt inline-flex items-center justify-between gap-3 p-5 pb-0">
+      <header className="pt inline-flex items-center justify-between gap-3 p-3 pb-0">
         <div className="inline-flex gap-0.5 rounded-full border border-border/50 bg-card p-1">
           {FILTERS.map((filter) => {
             const isActive = filter.key === selectedFilter;
 
             return (
               <Tooltip key={filter.key}>
-                <TooltipTrigger>
+                <TooltipTrigger asChild>
                   <Button
                     {...filterHovers[filter.key].hoverProps}
                     role="tab"
@@ -190,7 +190,7 @@ const History = () => {
 
               return (
                 <Tooltip key={sort.key}>
-                  <TooltipTrigger>
+                  <TooltipTrigger asChild>
                     <Button
                       {...sortHovers[sort.key].hoverProps}
                       role="tab"
@@ -230,7 +230,7 @@ const History = () => {
           {items.length > 0 && (
             <div className="rounded-full bg-background p-1">
               <Tooltip>
-                <TooltipTrigger>
+                <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -248,7 +248,7 @@ const History = () => {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {entries.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
             <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">

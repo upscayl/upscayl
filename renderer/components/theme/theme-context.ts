@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-export type Theme = "dark" | "light" | (string & {});
+export type Theme = string;
 
 type ThemeProviderState = {
   theme: Theme;

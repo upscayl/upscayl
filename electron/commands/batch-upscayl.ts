@@ -17,6 +17,7 @@ import showNotification from "../utils/show-notification";
 import { MODELS } from "../../common/models-list";
 import { copyMetadata } from "../utils/copy-metadata";
 import { saveHistoryEntry } from "../utils/history";
+import normalizePath from "../../common/normalize-path";
 
 const batchUpscayl = async (event, payload: BatchUpscaylPayload) => {
   const mainWindow = getMainWindow();
@@ -32,9 +33,9 @@ const batchUpscayl = async (event, payload: BatchUpscaylPayload) => {
   const gpuId = payload.gpuId;
   const saveImageAs = payload.saveImageAs;
   // GET THE IMAGE DIRECTORY
-  let inputDir = decodeURIComponent(payload.batchFolderPath);
+  let inputDir = normalizePath(payload.batchFolderPath);
   // GET THE OUTPUT DIRECTORY
-  let outputFolderPath = decodeURIComponent(payload.outputPath);
+  let outputFolderPath = normalizePath(payload.outputPath);
   const outputFolderName = `upscayl_${saveImageAs}_${model}_${
     useCustomWidth ? `${customWidth}px` : `${scale}x`
   }`;
@@ -120,7 +121,7 @@ const batchUpscayl = async (event, payload: BatchUpscaylPayload) => {
             const originalFile = inputDir + slash + file;
             if (fs.existsSync(outFile) && fs.existsSync(originalFile)) {
               try {
-                await copyMetadata(inputDir, outFile);
+                await copyMetadata(originalFile, outFile);
                 logit("✅ Metadata copied to: ", outFile);
               } catch (error) {
                 logit("❌ Error copying metadata: ", error);

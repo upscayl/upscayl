@@ -12,6 +12,7 @@ import {
   rememberOutputFolderAtom,
   saveImageAsAtom,
   userStatsAtom,
+  viewTypeAtom,
 } from "./atoms/user-settings-atom";
 import useLogger from "./components/hooks/use-logger";
 import { toast } from "sonner";
@@ -72,6 +73,7 @@ const Home = () => {
   const setUserStats = useSetAtom(userStatsAtom);
   const addHistoryItem = useSetAtom(addHistoryItemAtom);
   const addHistoryItems = useSetAtom(addHistoryItemsAtom);
+  const setViewType = useSetAtom(viewTypeAtom);
 
   const selectImageHandler = async () => {
     resetImagePaths();
@@ -417,6 +419,7 @@ const Home = () => {
 
   // HANDLERS
   const resetImagePaths = () => {
+    setViewType("slider");
     logit("🔄 Resetting image paths");
     setDimensions({
       width: null,
@@ -438,10 +441,10 @@ const Home = () => {
   const isMac = window.electron.platform === "mac";
 
   return (
-    <div className={cn("flex h-screen w-screen flex-col overflow-hidden py-2")}>
+    <div className={cn("flex h-screen w-screen flex-col overflow-hidden pt-2")}>
       <Header
         version={version}
-        className={cn("pr-2", { "border-transparent pb-0 pl-18.5": isMac })}
+        className={cn("pr-2", { "border-transparent pb-0 pl-24": isMac })}
       >
         <CommandPalette
           onTabChange={setActiveTab}
@@ -449,10 +452,9 @@ const Home = () => {
           onSelectFolder={selectFolderHandler}
         />
       </Header>
-      <div className="flex size-full min-h-0 flex-row">
+      <div className="flex size-full min-h-0 flex-row gap-2">
         <Sidenav activeTab={activeTab} onTabChange={setActiveTab} />
-
-        <div className="size-full min-h-0 p-2 pr-2">
+        <div className="size-full min-h-0 p-2 pl-0">
           <div
             className={cn(
               "flex size-full gap-2",

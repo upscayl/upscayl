@@ -1,6 +1,5 @@
 import { useAtom, useAtomValue } from "jotai";
 import React, { useEffect, useState } from "react";
-import { themeChange } from "theme-change";
 import useLogger from "../../hooks/use-logger";
 import {
   savedOutputPathAtom,
@@ -21,7 +20,15 @@ import SelectModelDialog from "./select-model-dialog";
 import { ImageFormat } from "@/lib/valid-formats";
 import { Button } from "@/components/ui/button";
 import { motion, useAnimation, type Variants } from "motion/react";
-import { CloudUpload, ImageUpIcon, SparklesIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  CloudUpload,
+  FileImageIcon,
+  LayersIcon,
+  ImageUpIcon,
+  SparklesIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import {
   FoldersIcon,
   UploadIcon,
@@ -125,6 +132,7 @@ function UpscaylSteps({
   const t = useAtomValue(translationAtom);
   const uploadHover = useIconHover();
   const foldersHover = useIconHover();
+  const outputHover = useIconHover();
   const rocketControls = useAnimation();
   const [launching, setLaunching] = useState(false);
   const reduceAnimations = useAtomValue(reduceAnimationsAtom);
@@ -133,6 +141,18 @@ function UpscaylSteps({
   const setExportType = (format: ImageFormat) => {
     setSaveImageAs(format);
   };
+
+  const outputParts = outputPath?.split(/[\\/]/).filter(Boolean) ?? [];
+  const outputFolderName = outputParts.at(-1) ?? outputPath;
+  let outputHint = "";
+  if (outputPath && outputFolderName) {
+    outputHint = outputPath.slice(
+      0,
+      outputPath.lastIndexOf(outputFolderName) - 1,
+    );
+  } else if (!batchMode && !FEATURE_FLAGS.APP_STORE_BUILD) {
+    outputHint = t("Defaults to Image's path");
+  }
 
   const outputHandler = async () => {
     const path = await window.electron.invoke(ELECTRON_COMMANDS.SELECT_FOLDER);
@@ -152,10 +172,6 @@ function UpscaylSteps({
     const path = file ? window.electron.getPathForFile(file) : "";
     if (path) void importDroppedPath(path);
   };
-
-  useEffect(() => {
-    themeChange(false);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -201,7 +217,6 @@ function UpscaylSteps({
   //   doubleUpscayl,
   //   scale,
   // });
-
   return (
     <div className="animate-step-in animate flex h-full max-w-[320px] flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
       {/* STEP 1 */}
@@ -233,7 +248,7 @@ function UpscaylSteps({
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 isInputDragging
                   ? "border-primary bg-primary/5"
-                  : "border-border bg-muted/20 hover:border-primary/50 hover:bg-muted/40",
+                  : "border-border bg-muted/50 hover:border-primary/50 hover:bg-muted/80",
               )}
             >
               <GallerySend
@@ -322,34 +337,32 @@ function UpscaylSteps({
           </span>
           <h3 className="font-medium">{t("Select AI Model")}</h3>
         </div>
-        <div className="rounded-2xl border border-border/60 bg-background/40 p-2">
+        <div>
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3">
               <SelectModelDialog />
               {!batchMode && (
                 <FieldGroup>
                   <FieldLabel
                     htmlFor="double-upscayl-toggle"
-                    className="border-none bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground"
+                    className="border-foreground/10 bg-foreground/7 text-secondary-foreground shadow-sm hover:bg-foreground/10 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-[13px]"
                   >
                     <Field orientation="horizontal" className="items-start">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <FieldContent>
-                            <FieldTitle>{t("Double Upscayl")}</FieldTitle>
-                            <FieldDescription className="line-clamp-2 max-w-full leading-relaxed whitespace-normal">
-                              {t(
-                                "Enable this option to run upscayl twice on an image. Note that this may cause a significant increase in processing time and possibly performance issues for scales greater than 4X.",
-                              )}
-                            </FieldDescription>
-                          </FieldContent>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          {t(
-                            "Enable this option to run upscayl twice on an image. Note that this may cause a significant increase in processing time and possibly performance issues for scales greater than 4X.",
-                          )}
-                        </TooltipContent>
-                      </Tooltip>
+                      <FieldContent>
+                        <FieldTitle>
+                          <LayersIcon className="size-4 text-muted-foreground" />
+                          {t("Double Upscayl")}
+                        </FieldTitle>
+                        <FieldDescription className="max-w-full pl-6 text-xs leading-snug whitespace-normal">
+                          {t("Runs upscayl twice on your image.")}
+                        </FieldDescription>
+                        {doubleUpscayl && (
+                          <p className="flex items-start gap-2 pl-6 text-xs text-amber-400">
+                            <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0" />
+                            {t("Much slower, and may struggle above 4X.")}
+                          </p>
+                        )}
+                      </FieldContent>
                       <Switch
                         id="double-upscayl-toggle"
                         checked={doubleUpscayl}
@@ -363,13 +376,14 @@ function UpscaylSteps({
                 </FieldGroup>
               )}
             </div>
-            <div className="pb-2 [&_label]:pl-1.5 [&_p]:pl-1.5">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/7 p-3 shadow-sm [&_.step-heading]:pl-px [&>div]:mt-0">
               <SelectImageScale scale={scale} setScale={setScale} hideInfo />
             </div>
 
             {/* SAVE IMAGE AS */}
-            <div className="flex flex-col gap-2">
-              <span className="w-fit px-1.5 text-sm font-medium capitalize">
+            <div className="flex flex-col gap-2 rounded-2xl border border-foreground/10 bg-foreground/7 p-3 shadow-sm">
+              <span className="flex w-fit items-center gap-2 px-px text-sm font-medium capitalize">
+                <FileImageIcon className="size-4 text-muted-foreground" />
                 {t("SAVE IMAGE AS").toLowerCase()}
               </span>
 
@@ -385,12 +399,13 @@ function UpscaylSteps({
       </div>
 
       {/* STEP 3 */}
-      <div className="animate-step-in">
-        <div className="flex flex-col pb-2">
-          <div className="step-heading flex items-center gap-2">
-            <span className="flex items-center justify-center self-start rounded-lg bg-foreground/10 px-2 text-sm font-medium">
+      <div className="animate-step-in flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <div className="step-heading flex items-center gap-2 text-sm">
+            <span className="rounded-lg bg-foreground/10 px-2 leading-snug font-medium">
               {t("Step 3")}
             </span>
+            <h3 className="font-medium">{t("Set Output Folder")}</h3>
             {FEATURE_FLAGS.APP_STORE_BUILD && (
               <button
                 className="cursor-pointer"
@@ -416,22 +431,34 @@ function UpscaylSteps({
             </div>
           )}
         </div>
-        {!batchMode && !FEATURE_FLAGS.APP_STORE_BUILD && (
-          <p className="mb-2 text-sm">
-            {!batchMode
-              ? t("Defaults to Image's path")
-              : t("Defaults to  Folder's path")}
-          </p>
-        )}
-        <Button
-          variant="outline"
-          className="w-full justify-start rounded-xl"
-          data-tooltip-content={outputPath}
-          data-tooltip-id="tooltip"
-          onClick={outputHandler}
-        >
-          {t("Set Output Folder")}
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="secondary"
+              className="h-auto w-full min-w-0 justify-start gap-3 rounded-2xl p-2 pr-3 text-left shadow-sm"
+              onClick={outputHandler}
+              {...outputHover.hoverProps}
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground/10">
+                <FoldersIcon ref={outputHover.ref} className="size-4" />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="truncate font-semibold text-foreground">
+                  {outputFolderName || t("Choose Folder")}
+                </span>
+                {outputHint && (
+                  <span className="truncate text-xs font-normal text-muted-foreground">
+                    {outputHint}
+                  </span>
+                )}
+              </span>
+              <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+            </Button>
+          </TooltipTrigger>
+          {outputPath && (
+            <TooltipContent className="break-all">{outputPath}</TooltipContent>
+          )}
+        </Tooltip>
       </div>
       {/* STEP 4 */}
       <div className="animate-step-in flex h-full flex-col justify-end gap-2">

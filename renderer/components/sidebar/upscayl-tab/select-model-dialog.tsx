@@ -30,6 +30,8 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
+const MIN_DIALOG_SIZE = { width: 744, height: 432 };
+
 const SelectModelDialog = () => {
   const t = useTranslation();
   const [selectedModelId, setSelectedModelId] = useAtom(selectedModelIdAtom);
@@ -120,10 +122,11 @@ const SelectModelDialog = () => {
     <div className="flex flex-col gap-4">
       <Button
         variant="secondary"
-        className="h-auto min-h-12 min-w-0 justify-start rounded-xl px-3 py-2.5 text-left whitespace-normal shadow-sm"
+        className="h-auto min-h-12 min-w-0 justify-start gap-2 rounded-2xl border border-foreground/10 bg-foreground/7 px-3 py-3 text-left whitespace-normal shadow-sm hover:bg-foreground/10"
         size="lg"
         onClick={() => setModelDialogOpen(true)}
       >
+        <BrainIcon className="mt-0.5 size-4 shrink-0 self-start text-muted-foreground" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 whitespace-normal">
           <span className="font-semibold wrap-break-word text-foreground">
             {currentBuiltInModelId
@@ -142,7 +145,9 @@ const SelectModelDialog = () => {
       <Dialog open={open} onOpenChange={setModelDialogOpen}>
         <DialogContent
           showCloseButton={false}
-          className="min-w-186 gap-2 overflow-hidden px-0 pt-0"
+          className="flex max-h-[calc(100vh-2rem)] min-w-186 flex-col gap-2 overflow-hidden px-0 pt-0"
+          style={{ height: MIN_DIALOG_SIZE.height }}
+          resize={{ id: "model", minSize: MIN_DIALOG_SIZE }}
         >
           <div className="flex items-center gap-2 border-b p-0 px-3 pr-1.5">
             <SearchIcon className="size-4 shrink-0" />
@@ -170,7 +175,7 @@ const SelectModelDialog = () => {
             </Select>
           </div>
           {visibleModels.length > 0 ? (
-            <div className="grid h-82 min-h-0 grid-cols-[minmax(0,45fr)_1px_minmax(0,55fr)] gap-2 pr-0.5 pl-3">
+            <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,45fr)_1px_minmax(0,55fr)] grid-rows-[minmax(0,1fr)] gap-2 pr-0.5 pl-3">
               {/* Models list */}
               <ModelSelectionPanel
                 selectedModelId={draftModelId}
@@ -191,12 +196,12 @@ const SelectModelDialog = () => {
               />
             </div>
           ) : (
-            <div className="flex min-h-82 items-center justify-center text-muted-foreground">
+            <div className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
               No models match your search.
             </div>
           )}
 
-          <DialogFooter className="mt-0 inline-flex w-full items-center justify-between p-2 pt-0 pl-3 text-sm [&>div]:inline-flex [&>div]:gap-2">
+          <DialogFooter className="mt-0 inline-flex w-full items-center justify-between p-2 pt-0 pb-3 pl-4 text-sm [&>div]:inline-flex [&>div]:gap-2">
             <div className="mr-auto inline-flex items-center gap-1! font-medium">
               <BrainIcon className="size-4" />
               {selectedModelName}
@@ -211,7 +216,7 @@ const SelectModelDialog = () => {
               className="min-w-32"
               onClick={() => selectModel(draftModelId)}
             >
-              {t("Use Model")}
+              Use Model
             </Button>
           </DialogFooter>
         </DialogContent>

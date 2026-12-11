@@ -2,7 +2,7 @@ import { app, dialog } from "electron";
 import { copyFile, mkdir, rm, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { randomUUID } from "node:crypto";
-import { extname, isAbsolute, join, relative, resolve } from "node:path";
+import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { ELECTRON_COMMANDS } from "../../common/electron-commands";
 import {
   ExportRemoveBackgroundPayload,
@@ -43,8 +43,7 @@ const isRemoveBackgroundOutput = (filePath: string) => {
     rel.length > 0 &&
     !rel.startsWith("..") &&
     !isAbsolute(rel) &&
-    !rel.includes("/") &&
-    !rel.includes("\\")
+    !rel.includes(sep)
   );
 };
 

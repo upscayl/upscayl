@@ -1,10 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { useSetAtom } from "jotai";
 import dayjs from "dayjs";
-import {
-  FolderIcon,
-  ImageOffIcon,
-} from "lucide-react";
+import { FolderIcon, ImageOffIcon } from "lucide-react";
 import { EasingDefinition, motion } from "motion/react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import getFilenameFromPath from "@common/get-file-name";
@@ -69,7 +66,9 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
   }[item.kind];
 
   const details = (() => {
-    const model = item.settings.model;
+    // Remove-background entries have no model or scale.
+    const model = item.settings?.model;
+    if (!model) return [];
     const shortModel = model.replace(/-x?\d+(x|plus)?.*$/i, "") || model;
     return [
       shortModel.replace("-", " "),
@@ -270,7 +269,12 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent
             style={dialogStyle}
-            className={cn(isBatch && "shadow-2xl")}
+            resize={
+              isBatch
+                ? { id: "history-batch", minSize: { width: 480, height: 320 } }
+                : undefined
+            }
+            className={cn("max-h-screen", isBatch && "shadow-2xl")}
           >
             <div className="flex items-center justify-between gap-4 pr-8 pl-1">
               <div className={cn("min-w-0", !isBatch && "sr-only")}>
@@ -299,7 +303,7 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
 
             <div className={cn("min-h-0 flex-1", isBatch && "overflow-y-auto")}>
               {isBatch ? (
-                <ScrollArea className="max-h-[40vh]">
+                <ScrollArea className="max-h-[40vh] group-data-resized/dialog:h-full group-data-resized/dialog:max-h-none">
                   <div className="grid grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3">
                     {items.map((child) => (
                       <HistoryCard key={child.id} items={[child]} />
