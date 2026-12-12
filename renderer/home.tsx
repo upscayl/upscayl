@@ -444,7 +444,7 @@ const Home = () => {
         window.electron.platform === "mac" && "pt-6",
       )}
     >
-      <div className="flex size-full min-h-0 flex-row">
+      <div className="flex size-full min-h-0 flex-row gap-2">
         <Sidenav activeTab={activeTab} onTabChange={setActiveTab}>
           <CommandPalette
             onTabChange={setActiveTab}
@@ -452,7 +452,7 @@ const Home = () => {
             onSelectFolder={selectFolderHandler}
           />
         </Sidenav>
-        <div className="size-full min-h-0 p-2">
+        <div className="size-full min-h-0 p-2 pl-0">
           <div
             className={cn(
               "flex size-full gap-2",

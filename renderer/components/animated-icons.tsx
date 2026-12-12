@@ -20,6 +20,7 @@ import {
   CpuIcon as StaticCpuIcon,
   EraserIcon as StaticEraserIcon,
   ExternalLinkIcon as StaticExternalLinkIcon,
+  FileImageIcon as StaticFileImageIcon,
   FolderSearchIcon as StaticFolderSearchIcon,
   HistoryIcon as StaticHistoryIcon,
   HomeIcon as StaticHomeIcon,
@@ -32,6 +33,7 @@ import {
   ScrollTextIcon as StaticScrollTextIcon,
   SearchIcon as StaticSearchIcon,
   SettingsIcon as StaticSettingsIcon,
+  ShieldCheckIcon as StaticShieldCheckIcon,
   SparklesIcon as StaticSparklesIcon,
   Trash2Icon as StaticTrash2Icon,
   UploadIcon as StaticUploadIcon,
@@ -1355,4 +1357,15 @@ export const RotateCcwIcon = createLucideAnimatedIcon(
   "RotateCcwIcon",
   LucideRotateCcw,
   toolbarVariants({ rotate: [0, -360] }, 0.6),
+);
+
+export const FileImageIcon = createLucideAnimatedIcon(
+  "FileImageIcon",
+  StaticFileImageIcon,
+  toolbarVariants({ y: [0, -2, 0] }, 0.5),
+);
+export const ShieldCheckIcon = createLucideAnimatedIcon(
+  "ShieldCheckIcon",
+  StaticShieldCheckIcon,
+  toolbarVariants({ scale: [1, 1.15, 1] }, 0.5),
 );

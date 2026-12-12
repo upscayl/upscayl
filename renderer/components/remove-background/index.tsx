@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  FileImageIcon as AnimatedFileImageIcon,
+  ShieldCheckIcon as AnimatedShieldCheckIcon,
+  SparklesIcon as AnimatedSparklesIcon,
+  useIconHover,
+} from "@/components/animated-icons";
 import { toast } from "sonner";
 import {
   AlertCircleIcon,
   CheckCircle2Icon,
   DownloadIcon,
   EyeIcon,
-  FileImageIcon,
   ImageOffIcon,
   LoaderCircleIcon,
+  PlusIcon,
   RefreshCwIcon,
-  ShieldCheckIcon,
   SparklesIcon,
   UploadIcon,
   XIcon,
@@ -40,6 +45,22 @@ type RemoveBackgroundStage = "decode" | "inference" | "encode";
 
 const stageOrder: RemoveBackgroundStage[] = ["decode", "inference", "encode"];
 
+const GLASS_SURFACE =
+  "border border-foreground/10 bg-gradient-to-b from-foreground/[0.06] to-foreground/[0.02] shadow-sm shadow-foreground/5 backdrop-blur-xl";
+
+const GLASS_CHIP =
+  "rounded-2xl border border-foreground/15 bg-gradient-to-b from-foreground/[0.12] to-foreground/[0.04] shadow-sm";
+
+const DotPattern = ({ className }: { className?: string }) => (
+  <div
+    aria-hidden="true"
+    className={cn(
+      "pointer-events-none absolute [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:14px_14px] text-foreground/10 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]",
+      className,
+    )}
+  />
+);
+
 const formatBytes = (bytes: number | null) => {
   if (!bytes || bytes < 1) return "";
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -66,6 +87,29 @@ const RemoveBackground = ({
   upscaylBusy = false,
   onStatusChange,
 }: RemoveBackgroundProps) => {
+  const dropFileRef = useRef<HTMLDivElement>(null);
+  const lookAtPointer = (x: number, y: number) => {
+    const el = dropFileRef.current;
+    if (!el) return;
+    const box = el.getBoundingClientRect();
+    const dx = x - (box.left + box.width / 2);
+    const dy = y - (box.top + box.height / 2);
+    const distance = Math.hypot(dx, dy) || 1;
+    const reach = Math.min(distance / 60, 1) * 4;
+    el.style.setProperty("--look-x", `${(dx / distance) * reach}px`);
+    el.style.setProperty("--look-y", `${(dy / distance) * reach}px`);
+    const open = Math.max(0, 1 - distance / 220);
+    el.style.setProperty("--mouth-open", open.toFixed(3));
+  };
+  const resetLook = () => {
+    const el = dropFileRef.current;
+    if (!el) return;
+    for (const name of ["--look-x", "--look-y", "--mouth-open"]) {
+      el.style.removeProperty(name);
+    }
+  };
+  // One hover hook per feature tile; keep in sync with the tile list below.
+  const tileHovers = [useIconHover(), useIconHover(), useIconHover()];
   const t = useTranslation();
   const [status, setStatus] = useState<RemoveBackgroundStatus>("empty");
   const [inputPath, setInputPath] = useState("");
@@ -161,6 +205,7 @@ const RemoveBackground = ({
   const handleDrop = async (event: React.DragEvent<HTMLButtonElement>) => {
     event.preventDefault();
     setIsDragging(false);
+    resetLook();
     const file = event.dataTransfer.files[0];
     const path = file ? window.electron.getPathForFile(file) : "";
     if (!path) return;
@@ -302,126 +347,200 @@ const RemoveBackground = ({
 
   return (
     <section className="flex size-full min-h-0 flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel">
-      <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border/70 px-5 py-4 sm:px-6">
-        <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+      <header className="flex shrink-0 items-center justify-between gap-4 px-5 pt-5 pb-2 sm:px-6">
+        <div className="flex items-center gap-3">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-foreground/10 bg-foreground/10 shadow-sm backdrop-blur-xl">
             <ImageOffIcon className="size-5" aria-hidden="true" />
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold tracking-tight">
-                {t("Remove Background")}
-              </h2>
-              <Badge
-                variant="secondary"
-                className="border border-border/70 bg-background/50"
-              >
-                {t("Local & private")}
-              </Badge>
-            </div>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {t("Create a clean transparent PNG on your computer.")}
-            </p>
-          </div>
+          <h2 className="text-lg font-semibold tracking-tight">
+            {t("Remove Background")}
+          </h2>
         </div>
         {status !== "empty" && (
           <Button
-            variant="ghost"
-            size="sm"
+            variant="outline"
             onClick={reset}
             disabled={status === "processing"}
-            aria-label={t("Start over")}
           >
             <RefreshCwIcon aria-hidden="true" />
-            <span className="hidden sm:inline">{t("Start over")}</span>
+            {t("Start over")}
           </Button>
         )}
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
         {status === "empty" ? (
-          <div className="mx-auto flex h-full max-w-4xl flex-col justify-center gap-8 py-6">
-            <div className="max-w-2xl">
-              <p className="mb-3 text-sm font-medium text-primary">
-                {t("A faster clean-up workflow")}
-              </p>
-              <h3 className="max-w-xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-                {t("Make the subject stand out.")}
-              </h3>
-              <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
-                {t(
-                  "Drop in a photo and let WithoutBG remove the background locally. Your image stays on this computer, and the result keeps its original dimensions.",
-                )}
-              </p>
-            </div>
-
+          <div className="mx-auto flex h-full max-w-5xl flex-col justify-center gap-3 py-2">
             <button
               type="button"
               onClick={() => void browseForImage()}
+              aria-label={t("Drop an image")}
               onDragEnter={(event) => {
                 event.preventDefault();
                 setIsDragging(true);
               }}
-              onDragOver={(event) => event.preventDefault()}
+              onDragOver={(event) => {
+                event.preventDefault();
+                lookAtPointer(event.clientX, event.clientY);
+              }}
               onDragLeave={(event) => {
                 event.preventDefault();
+                // Ignore leaves into child elements; only reset when the pointer exits the zone.
+                if (event.currentTarget.contains(event.relatedTarget as Node)) return;
                 setIsDragging(false);
+                resetLook();
               }}
               onDrop={(event) => void handleDrop(event)}
               className={cn(
-                "group flex min-h-64 flex-col items-center justify-center rounded-3xl border-2 border-dashed px-6 text-center transition-all duration-200",
+                "group relative flex min-h-80 items-center justify-between overflow-hidden rounded-3xl px-8 text-left transition-all duration-200 sm:px-12 [&_*]:pointer-events-none",
+                GLASS_SURFACE,
                 isDragging
-                  ? "scale-[1.01] border-primary bg-primary/10 shadow-lg shadow-primary/10"
-                  : "border-border bg-background/30 hover:border-primary/60 hover:bg-primary/5",
+                  ? "is-dragging scale-[1.01] border-primary/60 bg-primary/5"
+                  : "hover:border-foreground/20",
               )}
             >
-              <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-transform duration-200 group-hover:-translate-y-1">
-                <UploadIcon
-                  className="size-7"
-                  strokeWidth={1.8}
+              <DotPattern className="right-0 bottom-0 h-3/4 w-1/2" />
+              {isDragging && (
+                <span
                   aria-hidden="true"
+                  className="drop-ring absolute inset-2 rounded-[1.25rem] border-2 border-dashed border-primary/50"
                 />
+              )}
+              <div className="relative max-w-sm">
+                <span className="block text-2xl font-semibold tracking-tight sm:text-3xl">
+                  {isDragging ? t("Drop an image here") : t("Drop an image")}
+                </span>
+                <span className="mt-2 block text-sm text-muted-foreground">
+                  {t("or click to browse from your computer")}
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground/70">
+                  PNG · JPG · JPEG · WEBP
+                </span>
               </div>
-              <span className="text-base font-semibold">
-                {t("Drop an image here")}
-              </span>
-              <span className="mt-1 text-sm text-muted-foreground">
-                {t("or click to browse from your computer")}
-              </span>
-              <span className="mt-4 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                PNG · JPG · JPEG · WEBP
-              </span>
+
+              <div className="relative mr-16 hidden sm:block">
+                <div ref={dropFileRef} className="drop-file relative h-[136px] w-24 drop-shadow-sm transition-transform duration-200 group-hover:-translate-y-1">
+                  <svg
+                    viewBox="0 0 96 136"
+                    className="absolute inset-0 size-full"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M16 0H64L96 32V120A16 16 0 0 1 80 136H16A16 16 0 0 1 0 120V16A16 16 0 0 1 16 0Z"
+                      className="file-sheet fill-foreground/10 stroke-foreground/15"
+                      strokeWidth="1.5"
+                    />
+                    <path
+                      d="M64 0V22A10 10 0 0 0 74 32H96"
+                      className="file-fold fill-foreground/10 stroke-foreground/15"
+                      strokeWidth="1.5"
+                      strokeLinejoin="round"
+                    />
+                    <g className="drop-face">
+                      <g className="drop-face-eye">
+                        {[32, 64].map((cx) => (
+                          <g key={cx}>
+                            <circle
+                              cx={cx}
+                              cy="68"
+                              r="10"
+                              className="fill-white stroke-foreground/70"
+                              strokeWidth="1.5"
+                            />
+                            <g className="drop-face-look">
+                              <circle cx={cx} cy="68" r="5.5" className="fill-neutral-900" />
+                              <circle cx={cx + 2} cy="65.5" r="1.6" className="fill-white" />
+                            </g>
+                          </g>
+                        ))}
+                      </g>
+                      <g className="drop-face-mouth-open">
+                        <g className="drop-face-mouth">
+                          <path
+                            d="M38 90h20a10 10 0 0 1-20 0z"
+                            className="fill-neutral-900 stroke-neutral-900"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                          />
+                          <path d="M43 96.5a5 3.5 0 0 1 10 0a10 10 0 0 1-10 0z" className="fill-pink-400" />
+                        </g>
+                      </g>
+                    </g>
+                  </svg>
+                  <PlusIcon
+                    className="drop-plus absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-150"
+                    aria-hidden="true"
+                  />
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="absolute top-[50%] left-[58%] z-10 size-7 translate-x-20 translate-y-20 opacity-0 drop-shadow-sm transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="size-7 overflow-visible"
+                  >
+                    <path
+                      className="cursor-press fill-background"
+                      d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
+                    />
+                    {["M14 4.1 12 6", "m5.1 8-2.9-.8", "m6 12-1.9 2", "M7.2 2.2 8 5.1"].map(
+                      (d) => (
+                        <path key={d} className="cursor-ray" d={d} pathLength={1} />
+                      ),
+                    )}
+                  </svg>
+                </span>
+                <span className="absolute top-[70%] left-[70%] z-10 scale-90 rounded-md opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 group-hover:delay-700 border border-foreground/15 bg-foreground/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap backdrop-blur motion-reduce:transition-none">
+                  {t("Drag & drop")}
+                </span>
+              </div>
             </button>
 
             <div className="grid gap-3 sm:grid-cols-3">
               {[
-                [
-                  ShieldCheckIcon,
-                  t("Private by design"),
-                  t("Processing stays offline on your device."),
-                ],
-                [
-                  SparklesIcon,
-                  t("Fine detail preserved"),
-                  t("Soft edges and hair stay natural."),
-                ],
-                [
-                  FileImageIcon,
-                  t("Ready to use"),
-                  t("Export a transparent PNG in one click."),
-                ],
-              ].map(([Icon, title, description]) => (
+                [AnimatedShieldCheckIcon, t("Private by design")],
+                [AnimatedSparklesIcon, t("Fine detail preserved")],
+                [AnimatedFileImageIcon, t("Transparent PNG export")],
+              ].map(([Icon, title], index) => (
                 <div
                   key={title as string}
-                  className="rounded-2xl border border-border/70 bg-background/30 p-4"
+                  {...tileHovers[index].hoverProps}
+                  className={cn(
+                    "group/tile relative flex h-56 flex-col overflow-hidden rounded-3xl transition-colors duration-300 hover:border-foreground/20",
+                    GLASS_SURFACE,
+                  )}
                 >
-                  <Icon
-                    className="mb-3 size-4 text-primary"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm font-semibold">{title as string}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    {description as string}
+                  <DotPattern className="halftone-drift inset-0 [background-size:22px_22px]" />
+                  <div className="relative flex flex-1 items-center justify-center">
+                    {index === 1 && (
+                      <>
+                        <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:-translate-x-2" />
+                        <span className="h-px w-4 origin-right bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
+                      </>
+                    )}
+                    <div
+                      className={cn(
+                        "flex size-16 items-center justify-center transition-transform duration-300 ease-out group-hover/tile:-translate-y-1 motion-reduce:transition-none",
+                        GLASS_CHIP,
+                      )}
+                    >
+                      <Icon ref={tileHovers[index].ref} className="size-5" aria-hidden="true" />
+                    </div>
+                    {index === 1 && (
+                      <>
+                        <span className="h-px w-4 origin-left bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
+                        <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:translate-x-2" />
+                      </>
+                    )}
+                  </div>
+                  <p className="relative pb-4 text-center text-xs text-muted-foreground">
+                    {title as string}
                   </p>
                 </div>
               ))}
@@ -459,8 +578,8 @@ const RemoveBackground = ({
             </div>
 
             <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-              <div className="flex min-h-96 min-w-0 flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-sm">
-                <div className="transparency-grid relative min-h-0 flex-1 overflow-hidden">
+              <div className="relative mb-4 flex min-h-96 min-w-0 flex-col rounded-3xl border border-border/70 bg-card shadow-sm">
+                <div className="transparency-grid relative min-h-0 flex-1 overflow-hidden rounded-3xl">
                   {previewPath && (
                     <img
                       src={imageUrl(previewPath)}
@@ -516,23 +635,12 @@ const RemoveBackground = ({
                     </div>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-4 py-3 text-xs text-muted-foreground sm:px-5">
-                  <span>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex translate-y-1/2 flex-wrap items-center justify-center gap-3 px-4 text-xs text-muted-foreground [&>*]:pointer-events-auto">
+                  <span className="rounded-full border border-foreground/15 bg-card px-3 py-1 font-medium text-foreground/80 shadow-sm backdrop-blur">
                     {status === "complete" && !showOriginal
                       ? t("Transparent preview")
                       : t("Original preview")}
                   </span>
-                  {status === "complete" && (
-                    <button
-                      type="button"
-                      className="font-medium text-primary underline-offset-4 hover:underline"
-                      onClick={() => setShowOriginal((current) => !current)}
-                    >
-                      {showOriginal
-                        ? t("View cutout")
-                        : t("Compare with original")}
-                    </button>
-                  )}
                 </div>
               </div>
 
