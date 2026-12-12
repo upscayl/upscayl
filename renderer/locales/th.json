@@ -335,5 +335,19 @@
   "Full screen": "เต็มหน้าจอ",
   "Exit full screen": "ออกจากโหมดเต็มหน้าจอ",
   "Runs upscayl twice on your image.": "ประมวลผลภาพของคุณด้วย Upscayl สองครั้ง",
-  "Much slower, and may struggle above 4X.": "ช้าลงมาก และอาจมีปัญหาเมื่อเกิน 4X"
+  "Much slower, and may struggle above 4X.": "ช้าลงมาก และอาจมีปัญหาเมื่อเกิน 4X",
+  "Recent": "ล่าสุด",
+  "Send a cutout to Upscayl to make it bigger.": "ส่งภาพที่ตัดแล้วไปที่ Upscayl เพื่อขยายให้ใหญ่ขึ้น",
+  "Use “Show original” to compare before and after.": "ใช้ “แสดงต้นฉบับ” เพื่อเปรียบเทียบก่อนและหลัง",
+  "Cutouts are saved as transparent PNG files.": "ภาพที่ตัดจะถูกบันทึกเป็นไฟล์ PNG แบบโปร่งใส",
+  "Drop one image at a time. Folders are not supported.": "วางรูปทีละภาพ ไม่รองรับโฟลเดอร์",
+  "Background": "พื้นหลัง",
+  "Shadow": "เงา",
+  "Opacity": "ความทึบ",
+  "Blur": "ความเบลอ",
+  "Offset": "ระยะเยื้อง",
+  "Quality": "คุณภาพ",
+  "Transparent": "โปร่งใส",
+  "White": "ขาว",
+  "Export": "ส่งออก"
 }

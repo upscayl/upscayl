@@ -335,5 +335,19 @@
   "Full screen": "全画面表示",
   "Exit full screen": "全画面表示を終了",
   "Runs upscayl twice on your image.": "画像にUpscaylを2回実行します。",
-  "Much slower, and may struggle above 4X.": "かなり遅くなり、4Xを超えると負荷が高くなる場合があります。"
+  "Much slower, and may struggle above 4X.": "かなり遅くなり、4Xを超えると負荷が高くなる場合があります。",
+  "Recent": "最近",
+  "Send a cutout to Upscayl to make it bigger.": "切り抜きを Upscayl に送って拡大できます。",
+  "Use “Show original” to compare before and after.": "「元の画像を表示」で、処理の前後を比べられます。",
+  "Cutouts are saved as transparent PNG files.": "切り抜きは透明な PNG ファイルとして保存されます。",
+  "Drop one image at a time. Folders are not supported.": "画像は一度に1枚だけドロップしてください。フォルダーには対応していません。",
+  "Background": "背景",
+  "Shadow": "影",
+  "Opacity": "不透明度",
+  "Blur": "ぼかし",
+  "Offset": "オフセット",
+  "Quality": "品質",
+  "Transparent": "透明",
+  "White": "白",
+  "Export": "書き出し"
 }

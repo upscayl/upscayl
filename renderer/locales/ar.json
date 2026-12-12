@@ -335,5 +335,19 @@
   "Full screen": "ملء الشاشة",
   "Exit full screen": "إنهاء ملء الشاشة",
   "Runs upscayl twice on your image.": "يشغّل Upscayl مرتين على صورتك.",
-  "Much slower, and may struggle above 4X.": "أبطأ بكثير، وقد يواجه صعوبة فوق 4X."
+  "Much slower, and may struggle above 4X.": "أبطأ بكثير، وقد يواجه صعوبة فوق 4X.",
+  "Recent": "الأخيرة",
+  "Send a cutout to Upscayl to make it bigger.": "أرسل القصاصة إلى Upscayl لتكبيرها.",
+  "Use “Show original” to compare before and after.": "استخدم «عرض الأصل» للمقارنة قبل وبعد.",
+  "Cutouts are saved as transparent PNG files.": "تُحفظ القصاصات كملفات PNG شفافة.",
+  "Drop one image at a time. Folders are not supported.": "أسقط صورة واحدة في كل مرة. المجلدات غير مدعومة.",
+  "Background": "الخلفية",
+  "Shadow": "الظل",
+  "Opacity": "العتامة",
+  "Blur": "التمويه",
+  "Offset": "الإزاحة",
+  "Quality": "الجودة",
+  "Transparent": "شفاف",
+  "White": "أبيض",
+  "Export": "تصدير"
 }

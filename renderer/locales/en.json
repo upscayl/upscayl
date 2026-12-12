@@ -335,5 +335,19 @@
   "Full screen": "Full screen",
   "Exit full screen": "Exit full screen",
   "Runs upscayl twice on your image.": "Runs upscayl twice on your image.",
-  "Much slower, and may struggle above 4X.": "Much slower, and may struggle above 4X."
+  "Much slower, and may struggle above 4X.": "Much slower, and may struggle above 4X.",
+  "Recent": "Recent",
+  "Send a cutout to Upscayl to make it bigger.": "Send a cutout to Upscayl to make it bigger.",
+  "Use “Show original” to compare before and after.": "Use “Show original” to compare before and after.",
+  "Cutouts are saved as transparent PNG files.": "Cutouts are saved as transparent PNG files.",
+  "Drop one image at a time. Folders are not supported.": "Drop one image at a time. Folders are not supported.",
+  "Background": "Background",
+  "Shadow": "Shadow",
+  "Opacity": "Opacity",
+  "Blur": "Blur",
+  "Offset": "Offset",
+  "Quality": "Quality",
+  "Transparent": "Transparent",
+  "White": "White",
+  "Export": "Export"
 }

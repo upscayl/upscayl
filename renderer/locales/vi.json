@@ -335,5 +335,19 @@
   "Full screen": "Toàn màn hình",
   "Exit full screen": "Thoát toàn màn hình",
   "Runs upscayl twice on your image.": "Chạy Upscayl hai lần trên ảnh của bạn.",
-  "Much slower, and may struggle above 4X.": "Chậm hơn nhiều và có thể gặp khó khăn trên 4X."
+  "Much slower, and may struggle above 4X.": "Chậm hơn nhiều và có thể gặp khó khăn trên 4X.",
+  "Recent": "Gần đây",
+  "Send a cutout to Upscayl to make it bigger.": "Gửi ảnh đã tách nền sang Upscayl để phóng to.",
+  "Use “Show original” to compare before and after.": "Dùng “Hiện ảnh gốc” để so sánh trước và sau.",
+  "Cutouts are saved as transparent PNG files.": "Ảnh đã tách nền được lưu dưới dạng tệp PNG trong suốt.",
+  "Drop one image at a time. Folders are not supported.": "Mỗi lần chỉ thả một ảnh. Thư mục không được hỗ trợ.",
+  "Background": "Nền",
+  "Shadow": "Bóng đổ",
+  "Opacity": "Độ mờ đục",
+  "Blur": "Làm mờ",
+  "Offset": "Độ lệch",
+  "Quality": "Chất lượng",
+  "Transparent": "Trong suốt",
+  "White": "Trắng",
+  "Export": "Xuất"
 }

@@ -335,5 +335,19 @@
   "Full screen": "Pantalla completa",
   "Exit full screen": "Ix de la pantalla completa",
   "Runs upscayl twice on your image.": "Executa Upscayl dues vegades en la teua imatge.",
-  "Much slower, and may struggle above 4X.": "Molt més lent, i pot tindre problemes per damunt de 4X."
+  "Much slower, and may struggle above 4X.": "Molt més lent, i pot tindre problemes per damunt de 4X.",
+  "Recent": "Recents",
+  "Send a cutout to Upscayl to make it bigger.": "Envia el retall a Upscayl per fer-lo més gran.",
+  "Use “Show original” to compare before and after.": "Usa «Mostra l'original» per comparar abans i després.",
+  "Cutouts are saved as transparent PNG files.": "Els retalls es guarden com a fitxers PNG transparents.",
+  "Drop one image at a time. Folders are not supported.": "Deixa anar una imatge cada vegada. Les carpetes no són compatibles.",
+  "Background": "Fons",
+  "Shadow": "Ombra",
+  "Opacity": "Opacitat",
+  "Blur": "Desenfocament",
+  "Offset": "Desplaçament",
+  "Quality": "Qualitat",
+  "Transparent": "Transparent",
+  "White": "Blanc",
+  "Export": "Exporta"
 }

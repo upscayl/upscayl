@@ -335,5 +335,19 @@
   "Full screen": "Plein écran",
   "Exit full screen": "Quitter le plein écran",
   "Runs upscayl twice on your image.": "Exécute Upscayl deux fois sur votre image.",
-  "Much slower, and may struggle above 4X.": "Bien plus lent, et peut peiner au-delà de 4X."
+  "Much slower, and may struggle above 4X.": "Bien plus lent, et peut peiner au-delà de 4X.",
+  "Recent": "Récents",
+  "Send a cutout to Upscayl to make it bigger.": "Envoyez la découpe vers Upscayl pour l'agrandir.",
+  "Use “Show original” to compare before and after.": "Utilisez « Afficher l'original » pour comparer avant et après.",
+  "Cutouts are saved as transparent PNG files.": "Les découpes sont enregistrées en fichiers PNG transparents.",
+  "Drop one image at a time. Folders are not supported.": "Déposez une seule image à la fois. Les dossiers ne sont pas pris en charge.",
+  "Background": "Arrière-plan",
+  "Shadow": "Ombre",
+  "Opacity": "Opacité",
+  "Blur": "Flou",
+  "Offset": "Décalage",
+  "Quality": "Qualité",
+  "Transparent": "Transparent",
+  "White": "Blanc",
+  "Export": "Exporter"
 }

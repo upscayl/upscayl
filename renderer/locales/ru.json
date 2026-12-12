@@ -335,5 +335,19 @@
   "Full screen": "Во весь экран",
   "Exit full screen": "Выйти из полноэкранного режима",
   "Runs upscayl twice on your image.": "Запускает Upscayl на изображении дважды.",
-  "Much slower, and may struggle above 4X.": "Намного медленнее, а выше 4X возможны проблемы."
+  "Much slower, and may struggle above 4X.": "Намного медленнее, а выше 4X возможны проблемы.",
+  "Recent": "Недавние",
+  "Send a cutout to Upscayl to make it bigger.": "Отправьте вырезанное изображение в Upscayl, чтобы увеличить его.",
+  "Use “Show original” to compare before and after.": "Нажмите «Показать оригинал», чтобы сравнить до и после.",
+  "Cutouts are saved as transparent PNG files.": "Вырезанные изображения сохраняются как прозрачные PNG-файлы.",
+  "Drop one image at a time. Folders are not supported.": "Перетаскивайте по одному изображению. Папки не поддерживаются.",
+  "Background": "Фон",
+  "Shadow": "Тень",
+  "Opacity": "Непрозрачность",
+  "Blur": "Размытие",
+  "Offset": "Смещение",
+  "Quality": "Качество",
+  "Transparent": "Прозрачный",
+  "White": "Белый",
+  "Export": "Экспорт"
 }

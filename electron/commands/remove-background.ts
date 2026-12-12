@@ -1,5 +1,5 @@
 import { app, dialog } from "electron";
-import { copyFile, mkdir, rm, stat } from "node:fs/promises";
+import { copyFile, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { randomUUID } from "node:crypto";
 import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -207,15 +207,20 @@ export const exportRemoveBackground = async (
     );
   }
 
+  const format =
+    payload.format === "jpg" || payload.format === "webp"
+      ? payload.format
+      : "png";
   const mainWindow = getMainWindow();
   const defaultName =
     typeof payload.defaultName === "string" && payload.defaultName.length > 0
-      ? payload.defaultName.replace(/\.[^/.]+$/, "") + "-no-background.png"
-      : "image-no-background.png";
+      ? payload.defaultName.replace(/\.[^/.]+$/, "") +
+        `-no-background.${format}`
+      : `image-no-background.${format}`;
   const saveOptions = {
     title: "Export image",
     defaultPath: join(app.getPath("downloads"), defaultName),
-    filters: [{ name: "PNG image", extensions: ["png"] }],
+    filters: [{ name: `${format.toUpperCase()} image`, extensions: [format] }],
     showOverwriteConfirmation: true,
   };
   const result = mainWindow
@@ -225,10 +230,14 @@ export const exportRemoveBackground = async (
   if (result.canceled || !result.filePath) return null;
 
   const targetPath =
-    extname(result.filePath).toLowerCase() === ".png"
+    extname(result.filePath).toLowerCase() === `.${format}`
       ? result.filePath
-      : `${result.filePath}.png`;
-  await copyFile(sourcePath, targetPath);
+      : `${result.filePath}.${format}`;
+  if (payload.data) {
+    await writeFile(targetPath, Buffer.from(payload.data));
+  } else {
+    await copyFile(sourcePath, targetPath);
+  }
   return targetPath;
 };
 

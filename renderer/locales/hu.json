@@ -335,5 +335,19 @@
   "Full screen": "Teljes képernyő",
   "Exit full screen": "Kilépés a teljes képernyőből",
   "Runs upscayl twice on your image.": "Kétszer futtatja az Upscaylt a képen.",
-  "Much slower, and may struggle above 4X.": "Jóval lassabb, és 4X felett akadozhat."
+  "Much slower, and may struggle above 4X.": "Jóval lassabb, és 4X felett akadozhat.",
+  "Recent": "Legutóbbiak",
+  "Send a cutout to Upscayl to make it bigger.": "Küldd a kivágást az Upscayl-be, hogy nagyobb legyen.",
+  "Use “Show original” to compare before and after.": "A „Eredeti megjelenítése” gombbal összehasonlíthatod az előtte és utána állapotot.",
+  "Cutouts are saved as transparent PNG files.": "A kivágások átlátszó PNG fájlként mentődnek.",
+  "Drop one image at a time. Folders are not supported.": "Egyszerre csak egy képet húzz ide. A mappák nem támogatottak.",
+  "Background": "Háttér",
+  "Shadow": "Árnyék",
+  "Opacity": "Átlátszatlanság",
+  "Blur": "Elmosás",
+  "Offset": "Eltolás",
+  "Quality": "Minőség",
+  "Transparent": "Átlátszó",
+  "White": "Fehér",
+  "Export": "Exportálás"
 }

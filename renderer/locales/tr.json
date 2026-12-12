@@ -335,5 +335,19 @@
   "Full screen": "Tam ekran",
   "Exit full screen": "Tam ekrandan çık",
   "Runs upscayl twice on your image.": "Görselinizde Upscayl'ı iki kez çalıştırır.",
-  "Much slower, and may struggle above 4X.": "Çok daha yavaş çalışır ve 4X üzerinde zorlanabilir."
+  "Much slower, and may struggle above 4X.": "Çok daha yavaş çalışır ve 4X üzerinde zorlanabilir.",
+  "Recent": "Son kullanılanlar",
+  "Send a cutout to Upscayl to make it bigger.": "Kesiti büyütmek için Upscayl'a gönderin.",
+  "Use “Show original” to compare before and after.": "Önce ve sonrayı karşılaştırmak için “Orijinali göster” seçeneğini kullanın.",
+  "Cutouts are saved as transparent PNG files.": "Kesitler şeffaf PNG dosyaları olarak kaydedilir.",
+  "Drop one image at a time. Folders are not supported.": "Her seferinde tek bir görsel bırakın. Klasörler desteklenmez.",
+  "Background": "Arka plan",
+  "Shadow": "Gölge",
+  "Opacity": "Opaklık",
+  "Blur": "Bulanıklık",
+  "Offset": "Kaydırma",
+  "Quality": "Kalite",
+  "Transparent": "Saydam",
+  "White": "Beyaz",
+  "Export": "Dışa aktar"
 }

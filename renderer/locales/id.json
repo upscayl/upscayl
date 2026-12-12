@@ -335,5 +335,19 @@
   "Full screen": "Layar penuh",
   "Exit full screen": "Keluar dari layar penuh",
   "Runs upscayl twice on your image.": "Menjalankan Upscayl dua kali pada gambar Anda.",
-  "Much slower, and may struggle above 4X.": "Jauh lebih lambat, dan bisa kesulitan di atas 4X."
+  "Much slower, and may struggle above 4X.": "Jauh lebih lambat, dan bisa kesulitan di atas 4X.",
+  "Recent": "Terbaru",
+  "Send a cutout to Upscayl to make it bigger.": "Kirim hasil potongan ke Upscayl untuk memperbesarnya.",
+  "Use “Show original” to compare before and after.": "Gunakan “Tampilkan asli” untuk membandingkan sebelum dan sesudah.",
+  "Cutouts are saved as transparent PNG files.": "Hasil potongan disimpan sebagai file PNG transparan.",
+  "Drop one image at a time. Folders are not supported.": "Letakkan satu gambar sekali saja. Folder tidak didukung.",
+  "Background": "Latar belakang",
+  "Shadow": "Bayangan",
+  "Opacity": "Opasitas",
+  "Blur": "Buram",
+  "Offset": "Offset",
+  "Quality": "Kualitas",
+  "Transparent": "Transparan",
+  "White": "Putih",
+  "Export": "Ekspor"
 }

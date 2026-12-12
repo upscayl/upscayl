@@ -335,5 +335,19 @@
   "Full screen": "全屏",
   "Exit full screen": "退出全屏",
   "Runs upscayl twice on your image.": "对图片运行两次 Upscayl。",
-  "Much slower, and may struggle above 4X.": "速度会慢很多，超过 4X 时可能吃力。"
+  "Much slower, and may struggle above 4X.": "速度会慢很多，超过 4X 时可能吃力。",
+  "Recent": "最近",
+  "Send a cutout to Upscayl to make it bigger.": "把抠图发送到 Upscayl 即可放大。",
+  "Use “Show original” to compare before and after.": "使用“显示原图”来对比处理前后的效果。",
+  "Cutouts are saved as transparent PNG files.": "抠图会保存为透明的 PNG 文件。",
+  "Drop one image at a time. Folders are not supported.": "一次只能拖入一张图片，不支持文件夹。",
+  "Background": "背景",
+  "Shadow": "阴影",
+  "Opacity": "不透明度",
+  "Blur": "模糊",
+  "Offset": "偏移",
+  "Quality": "质量",
+  "Transparent": "透明",
+  "White": "白色",
+  "Export": "导出"
 }

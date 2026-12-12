@@ -1,19 +1,24 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { historyAtom, loadHistoryItems } from "@/atoms/history-atom";
 import {
-  FileImageIcon as AnimatedFileImageIcon,
-  ShieldCheckIcon as AnimatedShieldCheckIcon,
-  SparklesIcon as AnimatedSparklesIcon,
-  useIconHover,
-} from "@/components/animated-icons";
+  removeBgSettingsAtom,
+  type RemoveBgBackground,
+  type RemoveBgFormat,
+  type RemoveBgSettings,
+} from "@/atoms/remove-bg-settings-atom";
+import { canvasToBuffer, composeCutout, loadBitmap } from "./compose";
 import { toast } from "sonner";
 import {
   AlertCircleIcon,
   CheckCircle2Icon,
   DownloadIcon,
-  EyeIcon,
+  ImageIcon,
   ImageOffIcon,
+  LayersIcon,
+  LightbulbIcon,
   LoaderCircleIcon,
   PlusIcon,
   RefreshCwIcon,
@@ -32,7 +37,10 @@ import { sanitizePath } from "@common/sanitize-path";
 import getFilenameFromPath from "@common/get-file-name";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import ToolbarHint from "../main-content/toolbar-hint";
 import useTranslation from "../hooks/use-translation";
 
 export type RemoveBackgroundStatus =
@@ -43,19 +51,23 @@ export type RemoveBackgroundStatus =
   | "error";
 type RemoveBackgroundStage = "decode" | "inference" | "encode";
 
+const TIPS = [
+  "Send a cutout to Upscayl to make it bigger.",
+  "Use “Show original” to compare before and after.",
+  "Cutouts are saved as transparent PNG files.",
+  "Drop one image at a time. Folders are not supported.",
+];
+
 const stageOrder: RemoveBackgroundStage[] = ["decode", "inference", "encode"];
 
 const GLASS_SURFACE =
   "border border-foreground/10 bg-gradient-to-b from-foreground/[0.06] to-foreground/[0.02] shadow-sm shadow-foreground/5 backdrop-blur-xl";
 
-const GLASS_CHIP =
-  "rounded-2xl border border-foreground/15 bg-gradient-to-b from-foreground/[0.12] to-foreground/[0.04] shadow-sm";
-
 const DotPattern = ({ className }: { className?: string }) => (
   <div
     aria-hidden="true"
     className={cn(
-      "pointer-events-none absolute [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:14px_14px] text-foreground/10 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]",
+      "pointer-events-none absolute [background-image:radial-gradient(currentColor_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)] [background-size:14px_14px] text-foreground/10",
       className,
     )}
   />
@@ -109,7 +121,38 @@ const RemoveBackground = ({
     }
   };
   // One hover hook per feature tile; keep in sync with the tile list below.
-  const tileHovers = [useIconHover(), useIconHover(), useIconHover()];
+  const [tip] = useState(() => TIPS[Math.floor(Math.random() * TIPS.length)]);
+  const history = useAtomValue(historyAtom);
+  const loadHistory = useSetAtom(loadHistoryItems);
+  const recent = useMemo(
+    () =>
+      history
+        .filter(
+          (entry) => entry.kind === "remove-background" && entry.outputPath,
+        )
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, 6),
+    [history],
+  );
+
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
+
+  const openRecent = (entry: (typeof recent)[number]) => {
+    latestImportPath.current = entry.inputPath;
+    setInputPath(entry.inputPath);
+    setResultPath(entry.outputPath);
+    setDimensions({
+      width: entry.settings.width ?? 0,
+      height: entry.settings.height ?? 0,
+    });
+    setFileSize(null);
+    setStage(null);
+    setError("");
+    setShowOriginal(false);
+    setStatus("complete");
+  };
   const t = useTranslation();
   const [status, setStatus] = useState<RemoveBackgroundStatus>("empty");
   const [inputPath, setInputPath] = useState("");
@@ -128,13 +171,6 @@ const RemoveBackground = ({
     () => getFilenameFromPath(inputPath) || t("No image selected"),
     [inputPath, t],
   );
-  const previewPath =
-    status === "complete" && !showOriginal ? resultPath : inputPath;
-  const previewAlt =
-    status === "complete" && !showOriginal
-      ? t("Background removed preview")
-      : t("Original image preview");
-
   // Returns true when the image was accepted and is ready to process.
   const importImage = async (path: string): Promise<boolean> => {
     if (!path) return false;
@@ -272,16 +308,31 @@ const RemoveBackground = ({
   const exportImage = async () => {
     if (!resultPath) return;
     try {
+      const unchanged =
+        settings.format === "png" &&
+        settings.background === "transparent" &&
+        !settings.shadow;
+      let data: ArrayBuffer | undefined;
+      if (!unchanged) {
+        if (!cutoutBitmap) return;
+        data = await canvasToBuffer(
+          composeCutout(cutoutBitmap, settings, { format: settings.format }),
+          settings.format,
+          settings.quality,
+        );
+      }
       const exportPath = await window.electron.invoke(
         ELECTRON_COMMANDS.EXPORT_REMOVE_BACKGROUND,
         {
           sourcePath: resultPath,
           defaultName: filename,
+          format: settings.format,
+          data,
         },
       );
       if (exportPath) {
         toast(t("Image exported"), {
-          description: t("Saved as a transparent PNG."),
+          description: getFilenameFromPath(String(exportPath)),
         });
       }
     } catch (exportError) {
@@ -345,517 +396,709 @@ const RemoveBackground = ({
     };
   }, [t]);
 
-  return (
-    <section className="flex size-full min-h-0 flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel">
-      <header className="flex shrink-0 items-center justify-between gap-4 px-5 pt-5 pb-2 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-foreground/10 bg-foreground/10 shadow-sm backdrop-blur-xl">
-            <ImageOffIcon className="size-5" aria-hidden="true" />
-          </div>
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t("Remove Background")}
-          </h2>
-        </div>
-        {status !== "empty" && (
-          <Button
-            variant="outline"
-            onClick={reset}
-            disabled={status === "processing"}
-          >
-            <RefreshCwIcon aria-hidden="true" />
-            {t("Start over")}
-          </Button>
+  const [settings, setSettings] = useAtom(removeBgSettingsAtom);
+  const update = (patch: Partial<RemoveBgSettings>) =>
+    setSettings((current) => ({ ...current, ...patch }));
+  const [cutoutBitmap, setCutoutBitmap] = useState<ImageBitmap | null>(null);
+  const [originalBitmap, setOriginalBitmap] = useState<ImageBitmap | null>(
+    null,
+  );
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!resultPath) {
+      setCutoutBitmap(null);
+      return;
+    }
+    loadBitmap(imageUrl(resultPath))
+      .then((bitmap) => !cancelled && setCutoutBitmap(bitmap))
+      .catch(() => !cancelled && setCutoutBitmap(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [resultPath]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!inputPath) {
+      setOriginalBitmap(null);
+      return;
+    }
+    loadBitmap(imageUrl(inputPath))
+      .then((bitmap) => {
+        if (cancelled) return;
+        setOriginalBitmap(bitmap);
+        if (status !== "complete") {
+          setDimensions({ width: bitmap.width, height: bitmap.height });
+        }
+      })
+      .catch(() => !cancelled && setOriginalBitmap(null));
+    return () => {
+      cancelled = true;
+    };
+    // The size is only read when a new image arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inputPath]);
+
+  const showingCutout =
+    status === "complete" && !showOriginal && cutoutBitmap !== null;
+  const previewBitmap = showingCutout ? cutoutBitmap : originalBitmap;
+
+  useEffect(() => {
+    const canvas = previewCanvasRef.current;
+    if (!canvas || !previewBitmap) return;
+    const composed = composeCutout(
+      previewBitmap,
+      showingCutout
+        ? settings
+        : { ...settings, background: "transparent", shadow: false },
+      { maxSide: 1600 },
+    );
+    canvas.width = composed.width;
+    canvas.height = composed.height;
+    canvas.getContext("2d")?.drawImage(composed, 0, 0);
+  }, [previewBitmap, showingCutout, settings, status]);
+
+  const glassPointer = {
+    onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      const style = event.currentTarget.style;
+      style.setProperty("--glass-x", `${event.clientX - bounds.left}px`);
+      style.setProperty("--glass-y", `${event.clientY - bounds.top}px`);
+      style.setProperty("--tilt-x", `${y * -8}deg`);
+      style.setProperty("--tilt-y", `${x * 10}deg`);
+      style.setProperty("--skew-x", `${x * -1.5}deg`);
+    },
+    onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
+      const style = event.currentTarget.style;
+      style.setProperty("--glass-x", "50%");
+      style.setProperty("--glass-y", "50%");
+      style.setProperty("--tilt-x", "0deg");
+      style.setProperty("--tilt-y", "0deg");
+      style.setProperty("--skew-x", "0deg");
+    },
+  };
+
+  const stepHeading = (label: string, title: string) => (
+    <div className="step-heading flex items-center gap-2 text-sm">
+      <span className="rounded-lg bg-foreground/10 px-2 leading-snug font-medium">
+        {label}
+      </span>
+      <h3 className="font-medium">{title}</h3>
+    </div>
+  );
+
+  const card = "rounded-2xl border border-foreground/6 bg-foreground/1 p-3";
+
+  const swatches: {
+    value: RemoveBgBackground;
+    label: string;
+    className: string;
+  }[] = [
+    {
+      value: "transparent",
+      label: t("Transparent"),
+      className: "transparency-grid",
+    },
+    { value: "white", label: t("White"), className: "bg-white" },
+    { value: "light", label: t("Light"), className: "bg-neutral-200" },
+    { value: "dark", label: t("Dark"), className: "bg-neutral-800" },
+  ];
+
+  const sliderRow = (
+    label: string,
+    value: number,
+    onChange: (value: number) => void,
+    max = 100,
+  ) => (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between text-xs">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="font-medium tabular-nums">{value}</span>
+      </div>
+      <Slider
+        value={[value]}
+        min={0}
+        max={max}
+        step={1}
+        onValueChange={([next]) => onChange(next)}
+      />
+    </div>
+  );
+
+  const hasImage = status !== "empty";
+  const emptyMain = (
+    <div className="flex size-full flex-col justify-center gap-3 overflow-y-auto p-4 sm:p-6">
+      <button
+        type="button"
+        onClick={() => void browseForImage()}
+        aria-label={t("Drop an image")}
+        onDragEnter={(event) => {
+          event.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragOver={(event) => {
+          event.preventDefault();
+          lookAtPointer(event.clientX, event.clientY);
+        }}
+        onDragLeave={(event) => {
+          event.preventDefault();
+          // Ignore leaves into child elements; only reset when the pointer exits the zone.
+          if (event.currentTarget.contains(event.relatedTarget as Node)) return;
+          setIsDragging(false);
+          resetLook();
+        }}
+        onDrop={(event) => void handleDrop(event)}
+        className={cn(
+          "group relative flex min-h-80 items-center justify-between overflow-hidden rounded-3xl px-8 text-left transition-all duration-200 sm:px-12 [&_*]:pointer-events-none",
+          GLASS_SURFACE,
+          isDragging
+            ? "is-dragging scale-[1.01] border-primary/60 bg-primary/5"
+            : "hover:border-foreground/20",
         )}
-      </header>
+      >
+        <DotPattern className="right-0 bottom-0 h-3/4 w-1/2" />
+        {isDragging && (
+          <span
+            aria-hidden="true"
+            className="drop-ring absolute inset-2 rounded-[1.25rem] border-2 border-dashed border-primary/50"
+          />
+        )}
+        <div className="relative max-w-sm">
+          <span className="block text-2xl font-semibold tracking-tight sm:text-3xl">
+            {isDragging ? t("Drop an image here") : t("Drop an image")}
+          </span>
+          <span className="mt-2 block text-sm text-muted-foreground">
+            {t("or click to browse from your computer")}
+          </span>
+          <span className="mt-1 block text-xs text-muted-foreground/70">
+            PNG · JPG · JPEG · WEBP
+          </span>
+        </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-        {status === "empty" ? (
-          <div className="mx-auto flex h-full max-w-5xl flex-col justify-center gap-3 py-2">
-            <button
-              type="button"
-              onClick={() => void browseForImage()}
-              aria-label={t("Drop an image")}
-              onDragEnter={(event) => {
-                event.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragOver={(event) => {
-                event.preventDefault();
-                lookAtPointer(event.clientX, event.clientY);
-              }}
-              onDragLeave={(event) => {
-                event.preventDefault();
-                // Ignore leaves into child elements; only reset when the pointer exits the zone.
-                if (event.currentTarget.contains(event.relatedTarget as Node)) return;
-                setIsDragging(false);
-                resetLook();
-              }}
-              onDrop={(event) => void handleDrop(event)}
-              className={cn(
-                "group relative flex min-h-80 items-center justify-between overflow-hidden rounded-3xl px-8 text-left transition-all duration-200 sm:px-12 [&_*]:pointer-events-none",
-                GLASS_SURFACE,
-                isDragging
-                  ? "is-dragging scale-[1.01] border-primary/60 bg-primary/5"
-                  : "hover:border-foreground/20",
-              )}
+        <div className="relative mr-16 hidden sm:block">
+          <div
+            ref={dropFileRef}
+            className="drop-file relative h-[136px] w-24 drop-shadow-sm transition-transform duration-200 group-hover:-translate-y-1"
+          >
+            <svg
+              viewBox="0 0 96 136"
+              className="absolute inset-0 size-full"
+              aria-hidden="true"
             >
-              <DotPattern className="right-0 bottom-0 h-3/4 w-1/2" />
-              {isDragging && (
-                <span
-                  aria-hidden="true"
-                  className="drop-ring absolute inset-2 rounded-[1.25rem] border-2 border-dashed border-primary/50"
-                />
-              )}
-              <div className="relative max-w-sm">
-                <span className="block text-2xl font-semibold tracking-tight sm:text-3xl">
-                  {isDragging ? t("Drop an image here") : t("Drop an image")}
-                </span>
-                <span className="mt-2 block text-sm text-muted-foreground">
-                  {t("or click to browse from your computer")}
-                </span>
-                <span className="mt-1 block text-xs text-muted-foreground/70">
-                  PNG · JPG · JPEG · WEBP
-                </span>
-              </div>
-
-              <div className="relative mr-16 hidden sm:block">
-                <div ref={dropFileRef} className="drop-file relative h-[136px] w-24 drop-shadow-sm transition-transform duration-200 group-hover:-translate-y-1">
-                  <svg
-                    viewBox="0 0 96 136"
-                    className="absolute inset-0 size-full"
-                    aria-hidden="true"
-                  >
+              <path
+                d="M16 0H64L96 32V120A16 16 0 0 1 80 136H16A16 16 0 0 1 0 120V16A16 16 0 0 1 16 0Z"
+                className="file-sheet fill-foreground/10 stroke-foreground/15"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M64 0V22A10 10 0 0 0 74 32H96"
+                className="file-fold fill-foreground/10 stroke-foreground/15"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <g className="drop-face">
+                <g className="drop-face-eye">
+                  {[32, 64].map((cx) => (
+                    <g key={cx}>
+                      <circle
+                        cx={cx}
+                        cy="68"
+                        r="10"
+                        className="fill-white stroke-foreground/70"
+                        strokeWidth="1.5"
+                      />
+                      <g className="drop-face-look">
+                        <circle
+                          cx={cx}
+                          cy="68"
+                          r="5.5"
+                          className="fill-neutral-900"
+                        />
+                        <circle
+                          cx={cx + 2}
+                          cy="65.5"
+                          r="1.6"
+                          className="fill-white"
+                        />
+                      </g>
+                    </g>
+                  ))}
+                </g>
+                <g className="drop-face-mouth-open">
+                  <g className="drop-face-mouth">
                     <path
-                      d="M16 0H64L96 32V120A16 16 0 0 1 80 136H16A16 16 0 0 1 0 120V16A16 16 0 0 1 16 0Z"
-                      className="file-sheet fill-foreground/10 stroke-foreground/15"
-                      strokeWidth="1.5"
-                    />
-                    <path
-                      d="M64 0V22A10 10 0 0 0 74 32H96"
-                      className="file-fold fill-foreground/10 stroke-foreground/15"
+                      d="M38 90h20a10 10 0 0 1-20 0z"
+                      className="fill-neutral-900 stroke-neutral-900"
                       strokeWidth="1.5"
                       strokeLinejoin="round"
                     />
-                    <g className="drop-face">
-                      <g className="drop-face-eye">
-                        {[32, 64].map((cx) => (
-                          <g key={cx}>
-                            <circle
-                              cx={cx}
-                              cy="68"
-                              r="10"
-                              className="fill-white stroke-foreground/70"
-                              strokeWidth="1.5"
-                            />
-                            <g className="drop-face-look">
-                              <circle cx={cx} cy="68" r="5.5" className="fill-neutral-900" />
-                              <circle cx={cx + 2} cy="65.5" r="1.6" className="fill-white" />
-                            </g>
-                          </g>
-                        ))}
-                      </g>
-                      <g className="drop-face-mouth-open">
-                        <g className="drop-face-mouth">
-                          <path
-                            d="M38 90h20a10 10 0 0 1-20 0z"
-                            className="fill-neutral-900 stroke-neutral-900"
-                            strokeWidth="1.5"
-                            strokeLinejoin="round"
-                          />
-                          <path d="M43 96.5a5 3.5 0 0 1 10 0a10 10 0 0 1-10 0z" className="fill-pink-400" />
-                        </g>
-                      </g>
-                    </g>
-                  </svg>
-                  <PlusIcon
-                    className="drop-plus absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-150"
+                    <path
+                      d="M43 96.5a5 3.5 0 0 1 10 0a10 10 0 0 1-10 0z"
+                      className="fill-pink-400"
+                    />
+                  </g>
+                </g>
+              </g>
+            </svg>
+            <PlusIcon
+              className="drop-plus absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-150"
+              aria-hidden="true"
+            />
+          </div>
+          <span
+            aria-hidden="true"
+            className="absolute top-[50%] left-[58%] z-10 size-7 translate-x-20 translate-y-20 opacity-0 drop-shadow-sm transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-7 overflow-visible"
+            >
+              <path
+                className="cursor-press fill-background"
+                d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
+              />
+              {[
+                "M14 4.1 12 6",
+                "m5.1 8-2.9-.8",
+                "m6 12-1.9 2",
+                "M7.2 2.2 8 5.1",
+              ].map((d) => (
+                <path key={d} className="cursor-ray" d={d} pathLength={1} />
+              ))}
+            </svg>
+          </span>
+          <span className="absolute top-[70%] left-[70%] z-10 scale-90 rounded-md border border-foreground/15 bg-foreground/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap opacity-0 backdrop-blur transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 group-hover:delay-700 motion-reduce:transition-none">
+            {t("Drag & drop")}
+          </span>
+        </div>
+      </button>
+
+      {recent.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs font-medium text-muted-foreground">
+            {t("Recent")}
+          </p>
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {recent.map((entry) => (
+              <li key={entry.id}>
+                <button
+                  type="button"
+                  onClick={() => openRecent(entry)}
+                  title={getFilenameFromPath(entry.inputPath)}
+                  className="group/recent aspect-square w-full overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/5 outline-none hover:border-foreground/25 focus-visible:ring-2"
+                >
+                  <img
+                    src={imageUrl(entry.thumbPath || entry.outputPath)}
+                    alt={getFilenameFromPath(entry.inputPath)}
+                    className="size-full object-contain p-1 transition-transform duration-200 group-hover/recent:scale-105"
+                    draggable={false}
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <LightbulbIcon className="size-3.5" aria-hidden="true" />
+        {t(tip)}
+      </p>
+    </div>
+  );
+
+  return (
+    <div className="flex size-full min-h-0 gap-2">
+      <aside className="relative flex w-80 min-w-xs shrink-0 flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel">
+        <div className="animate-step-in flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
+          <div className="flex flex-col gap-3">
+            {stepHeading(t("Step 1"), t("Select Image"))}
+            {hasImage ? (
+              <div
+                className={cn(
+                  card,
+                  "flex items-center gap-3 border-foreground/10 bg-white p-2 pr-3 shadow-sm dark:border-foreground/15 dark:bg-foreground/8",
+                )}
+              >
+                <img
+                  src={imageUrl(inputPath)}
+                  alt=""
+                  draggable={false}
+                  className="size-12 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{filename}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {dimensions.width > 0 && dimensions.height > 0
+                      ? `${dimensions.width} × ${dimensions.height}`
+                      : t("Image dimensions loading…")}
+                    {fileSize ? ` · ${formatBytes(fileSize)}` : ""}
+                  </p>
+                </div>
+                <ToolbarHint label={t("Choose a different image")}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t("Choose a different image")}
+                    disabled={status === "processing"}
+                    onClick={() => void browseForImage()}
+                  >
+                    <UploadIcon aria-hidden="true" />
+                  </Button>
+                </ToolbarHint>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void browseForImage()}
+                className="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-border bg-muted/50 px-5 text-center transition-all duration-200 hover:border-primary/50 hover:bg-muted/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <UploadIcon className="size-6 text-muted-foreground" />
+                <span className="text-sm font-medium">
+                  {t("Drop an image")}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {t("or click to browse")}
+                </span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {stepHeading(t("Step 2"), t("Background"))}
+            <div className={cn(card, "flex flex-col gap-3")}>
+              <div className="flex items-center gap-2">
+                {swatches.map((swatch) => (
+                  <ToolbarHint key={swatch.value} label={swatch.label}>
+                    <button
+                      type="button"
+                      aria-label={swatch.label}
+                      aria-pressed={settings.background === swatch.value}
+                      onClick={() => update({ background: swatch.value })}
+                      className={cn(
+                        "size-8 rounded-full border border-foreground/20 transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        swatch.className,
+                        settings.background === swatch.value &&
+                          "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                      )}
+                    />
+                  </ToolbarHint>
+                ))}
+                <ToolbarHint label={t("Custom")}>
+                  <label
+                    className={cn(
+                      "relative size-8 cursor-pointer overflow-hidden rounded-full border border-foreground/20 bg-[conic-gradient(red,yellow,lime,aqua,blue,magenta,red)]",
+                      settings.background === "custom" &&
+                        "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                    )}
+                  >
+                    <input
+                      type="color"
+                      aria-label={t("Custom")}
+                      value={settings.customColor}
+                      onChange={(event) =>
+                        update({
+                          background: "custom",
+                          customColor: event.target.value,
+                        })
+                      }
+                      className="absolute inset-0 size-full cursor-pointer opacity-0"
+                    />
+                  </label>
+                </ToolbarHint>
+              </div>
+            </div>
+            <div className={cn(card, "flex flex-col gap-3")}>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="remove-bg-shadow"
+                  className="flex items-center gap-2 text-sm font-medium"
+                >
+                  <LayersIcon className="size-4 text-muted-foreground" />
+                  {t("Shadow")}
+                </label>
+                <Switch
+                  id="remove-bg-shadow"
+                  checked={settings.shadow}
+                  onCheckedChange={(shadow) => update({ shadow })}
+                />
+              </div>
+              {settings.shadow && (
+                <>
+                  {sliderRow(
+                    t("Opacity"),
+                    settings.shadowOpacity,
+                    (shadowOpacity) => update({ shadowOpacity }),
+                  )}
+                  {sliderRow(t("Blur"), settings.shadowBlur, (shadowBlur) =>
+                    update({ shadowBlur }),
+                  )}
+                  {sliderRow(
+                    t("Offset"),
+                    settings.shadowOffset,
+                    (shadowOffset) => update({ shadowOffset }),
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {stepHeading(t("Step 3"), t("Export"))}
+            <div
+              className={cn(
+                card,
+                "flex flex-col gap-3 [&_button[data-variant=outline]]:border-foreground/10 [&_button[data-variant=outline]]:bg-white [&_button[data-variant=outline]]:shadow-sm dark:[&_button[data-variant=outline]]:border-foreground/15 dark:[&_button[data-variant=outline]]:bg-foreground/8",
+              )}
+            >
+              <div className="flex gap-2">
+                {(["png", "jpg", "webp"] as RemoveBgFormat[]).map((format) => (
+                  <Button
+                    key={format}
+                    variant={settings.format === format ? "default" : "outline"}
+                    size="sm"
+                    className="flex-1 rounded-full uppercase"
+                    aria-pressed={settings.format === format}
+                    onClick={() => update({ format })}
+                  >
+                    {format}
+                  </Button>
+                ))}
+              </div>
+              {settings.format !== "png" &&
+                sliderRow(t("Quality"), settings.quality, (quality) =>
+                  update({ quality: Math.max(1, quality) }),
+                )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 flex-col gap-2 px-3 pt-1 pb-3">
+          {status === "processing" ? (
+            <>
+              <div className="flex flex-col gap-2 px-1 pb-1">
+                {stageOrder.map((stageName, index) => {
+                  const currentIndex = stage ? stageOrder.indexOf(stage) : 0;
+                  const isDone = index < currentIndex;
+                  const isCurrent = stageName === stage;
+                  const label =
+                    stageName === "decode"
+                      ? t("Preparing image")
+                      : stageName === "inference"
+                        ? t("Removing background")
+                        : t("Finishing PNG");
+                  return (
+                    <div
+                      key={stageName}
+                      className={cn(
+                        "flex items-center gap-2 text-sm",
+                        !isDone && !isCurrent && "text-muted-foreground",
+                      )}
+                    >
+                      {isDone ? (
+                        <CheckCircle2Icon
+                          className="size-4 text-primary"
+                          aria-hidden="true"
+                        />
+                      ) : isCurrent ? (
+                        <LoaderCircleIcon
+                          className="size-4 animate-spin text-primary"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <span className="flex size-4 items-center justify-center text-xs">
+                          {index + 1}
+                        </span>
+                      )}
+                      {label}
+                    </div>
+                  );
+                })}
+              </div>
+              <Button
+                variant="outline"
+                className="h-11 w-full rounded-2xl"
+                onClick={cancelProcessing}
+              >
+                <XIcon aria-hidden="true" />
+                {t("Cancel")}
+              </Button>
+            </>
+          ) : status === "complete" ? (
+            <>
+              <Button
+                className="upscayl-button"
+                onClick={() => void exportImage()}
+                {...glassPointer}
+              >
+                <DownloadIcon aria-hidden="true" />
+                <span>{t("Export")}</span>
+              </Button>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  className="rounded-2xl"
+                  onClick={() => void replaceImage()}
+                >
+                  <RefreshCwIcon aria-hidden="true" />
+                  {t("Replace image")}
+                </Button>
+                {onSendToUpscayl && (
+                  <Button
+                    variant="outline"
+                    className="rounded-2xl"
+                    disabled={upscaylBusy}
+                    title={
+                      upscaylBusy
+                        ? t("Finish the current job first")
+                        : undefined
+                    }
+                    onClick={() => onSendToUpscayl(resultPath)}
+                  >
+                    <SparklesIcon aria-hidden="true" />
+                    {t("Send to Upscayl")}
+                  </Button>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              {status === "error" && (
+                <p className="flex items-start gap-2 px-1 text-xs text-destructive">
+                  <AlertCircleIcon className="mt-0.5 size-3.5 shrink-0" />
+                  {error}
+                </p>
+              )}
+              <Button
+                className="upscayl-button"
+                disabled={!inputPath}
+                onClick={() => startProcessing()}
+                {...glassPointer}
+              >
+                <SparklesIcon aria-hidden="true" />
+                <span>
+                  {status === "error" ? t("Try again") : t("Remove background")}
+                </span>
+              </Button>
+            </>
+          )}
+        </div>
+      </aside>
+
+      <section className="relative min-w-0 flex-1 overflow-hidden rounded-4xl border bg-card">
+        {status === "empty" ? (
+          emptyMain
+        ) : (
+          <>
+            <div className="absolute inset-0 flex items-center justify-center p-8 pb-24">
+              <canvas
+                ref={previewCanvasRef}
+                role="img"
+                aria-label={
+                  showingCutout
+                    ? t("Background removed preview")
+                    : t("Original image preview")
+                }
+                className={cn(
+                  "transparency-grid max-h-full max-w-full rounded-2xl shadow-sm",
+                  !previewBitmap && "invisible",
+                )}
+              />
+            </div>
+
+            {status === "processing" && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/65 p-6 text-center backdrop-blur-[2px]">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
+                  <LoaderCircleIcon
+                    className="size-6 animate-spin"
                     aria-hidden="true"
                   />
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="absolute top-[50%] left-[58%] z-10 size-7 translate-x-20 translate-y-20 opacity-0 drop-shadow-sm transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="size-7 overflow-visible"
-                  >
-                    <path
-                      className="cursor-press fill-background"
-                      d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
-                    />
-                    {["M14 4.1 12 6", "m5.1 8-2.9-.8", "m6 12-1.9 2", "M7.2 2.2 8 5.1"].map(
-                      (d) => (
-                        <path key={d} className="cursor-ray" d={d} pathLength={1} />
-                      ),
-                    )}
-                  </svg>
-                </span>
-                <span className="absolute top-[70%] left-[70%] z-10 scale-90 rounded-md opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 group-hover:delay-700 border border-foreground/15 bg-foreground/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap backdrop-blur motion-reduce:transition-none">
-                  {t("Drag & drop")}
-                </span>
-              </div>
-            </button>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              {[
-                [AnimatedShieldCheckIcon, t("Private by design")],
-                [AnimatedSparklesIcon, t("Fine detail preserved")],
-                [AnimatedFileImageIcon, t("Transparent PNG export")],
-              ].map(([Icon, title], index) => (
-                <div
-                  key={title as string}
-                  {...tileHovers[index].hoverProps}
-                  className={cn(
-                    "group/tile relative flex h-56 flex-col overflow-hidden rounded-3xl transition-colors duration-300 hover:border-foreground/20",
-                    GLASS_SURFACE,
-                  )}
-                >
-                  <DotPattern className="halftone-drift inset-0 [background-size:22px_22px]" />
-                  <div className="relative flex flex-1 items-center justify-center">
-                    {index === 1 && (
-                      <>
-                        <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:-translate-x-2" />
-                        <span className="h-px w-4 origin-right bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
-                      </>
-                    )}
-                    <div
-                      className={cn(
-                        "flex size-16 items-center justify-center transition-transform duration-300 ease-out group-hover/tile:-translate-y-1 motion-reduce:transition-none",
-                        GLASS_CHIP,
-                      )}
-                    >
-                      <Icon ref={tileHovers[index].ref} className="size-5" aria-hidden="true" />
-                    </div>
-                    {index === 1 && (
-                      <>
-                        <span className="h-px w-4 origin-left bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
-                        <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:translate-x-2" />
-                      </>
-                    )}
-                  </div>
-                  <p className="relative pb-4 text-center text-xs text-muted-foreground">
-                    {title as string}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="mx-auto flex h-full max-w-6xl flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{filename}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {dimensions.width > 0 && dimensions.height > 0
-                    ? `${dimensions.width} × ${dimensions.height}`
-                    : t("Image dimensions loading…")}
-                  {fileSize ? ` · ${formatBytes(fileSize)}` : ""}
+                <p className="mt-4 text-base font-semibold">
+                  {t("Removing the background…")}
                 </p>
               </div>
-              {status === "complete" && (
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowOriginal((current) => !current)}
-                    aria-pressed={showOriginal}
-                  >
-                    <EyeIcon aria-hidden="true" />
-                    {showOriginal ? t("Show cutout") : t("Show original")}
-                  </Button>
-                  <Badge className="border border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                    <CheckCircle2Icon aria-hidden="true" />
-                    {t("Background removed")}
-                  </Badge>
-                </div>
-              )}
-            </div>
+            )}
 
-            <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-              <div className="relative mb-4 flex min-h-96 min-w-0 flex-col rounded-3xl border border-border/70 bg-card shadow-sm">
-                <div className="transparency-grid relative min-h-0 flex-1 overflow-hidden rounded-3xl">
-                  {previewPath && (
-                    <img
-                      src={imageUrl(previewPath)}
-                      alt={previewAlt}
-                      draggable="false"
-                      onLoad={(event) => {
-                        if (status !== "complete" || !showOriginal) {
-                          setDimensions({
-                            width: event.currentTarget.naturalWidth,
-                            height: event.currentTarget.naturalHeight,
-                          });
-                        }
-                      }}
-                      className="absolute inset-0 size-full object-contain p-6 sm:p-10"
-                    />
-                  )}
-
-                  {status === "processing" && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/65 p-6 text-center backdrop-blur-[2px]">
-                      <div className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-                        <LoaderCircleIcon
-                          className="size-6 animate-spin"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <p className="mt-4 text-base font-semibold">
-                        {t("Removing the background…")}
-                      </p>
-                      <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-                        {t(
-                          "This happens locally. You can keep an eye on each step below.",
-                        )}
-                      </p>
-                    </div>
-                  )}
-
-                  {status === "error" && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-background/80 p-6 backdrop-blur-[2px]">
-                      <div className="max-w-md text-center">
-                        <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-                          <AlertCircleIcon
-                            className="size-6"
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <p className="mt-4 text-base font-semibold">
-                          {t("We couldn't remove that background")}
-                        </p>
-                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                          {error}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex translate-y-1/2 flex-wrap items-center justify-center gap-3 px-4 text-xs text-muted-foreground [&>*]:pointer-events-auto">
-                  <span className="rounded-full border border-foreground/15 bg-card px-3 py-1 font-medium text-foreground/80 shadow-sm backdrop-blur">
-                    {status === "complete" && !showOriginal
-                      ? t("Transparent preview")
-                      : t("Original preview")}
-                  </span>
+            {status === "error" && (
+              <div className="absolute inset-0 flex items-center justify-center bg-background/80 p-6 backdrop-blur-[2px]">
+                <div className="max-w-md text-center">
+                  <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+                    <AlertCircleIcon className="size-6" aria-hidden="true" />
+                  </div>
+                  <p className="mt-4 text-base font-semibold">
+                    {t("We couldn't remove that background")}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {error}
+                  </p>
                 </div>
               </div>
+            )}
 
-              <aside className="flex flex-col gap-3">
-                {status === "processing" ? (
-                  <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
-                    <p className="text-sm font-semibold">
-                      {t("Processing locally")}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      {t(
-                        "WithoutBG is working through the image. Larger photos can take a little longer.",
-                      )}
-                    </p>
-                    <div className="mt-5 space-y-3">
-                      {stageOrder.map((stageName, index) => {
-                        const currentIndex = stage
-                          ? stageOrder.indexOf(stage)
-                          : 0;
-                        const isDone = index < currentIndex;
-                        const isCurrent = stageName === stage;
-                        const label =
-                          stageName === "decode"
-                            ? t("Preparing image")
-                            : stageName === "inference"
-                              ? t("Removing background")
-                              : t("Finishing PNG");
-                        return (
-                          <div
-                            key={stageName}
-                            className="flex items-center gap-3 text-sm"
-                          >
-                            <div
-                              className={cn(
-                                "flex size-7 items-center justify-center rounded-full border",
-                                isDone || isCurrent
-                                  ? "border-primary bg-primary/10 text-primary"
-                                  : "border-border text-muted-foreground",
-                              )}
-                            >
-                              {isDone ? (
-                                <CheckCircle2Icon
-                                  className="size-4"
-                                  aria-hidden="true"
-                                />
-                              ) : isCurrent ? (
-                                <LoaderCircleIcon
-                                  className="size-4 animate-spin"
-                                  aria-hidden="true"
-                                />
-                              ) : (
-                                <span className="text-xs">{index + 1}</span>
-                              )}
-                            </div>
-                            <span
-                              className={cn(
-                                isCurrent
-                                  ? "font-medium"
-                                  : "text-muted-foreground",
-                              )}
-                            >
-                              {label}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <Button
-                      variant="outline"
-                      className="mt-6 w-full"
-                      onClick={cancelProcessing}
-                    >
-                      <XIcon aria-hidden="true" />
-                      {t("Cancel")}
-                    </Button>
-                  </div>
-                ) : status === "complete" ? (
-                  <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
-                    <p className="text-sm font-semibold">
-                      {t("Your cutout is ready")}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      {t(
-                        "The original dimensions are preserved and the background is transparent.",
-                      )}
-                    </p>
-                    <div className="mt-5 grid gap-2">
+            <div className="absolute right-0 bottom-0 left-0 z-20 flex items-center pb-8">
+              <div
+                data-slot="viewport-toolbar"
+                className="mx-auto inline-flex items-center gap-2 rounded-4xl border bg-popover/75 p-2 shadow-lg backdrop-blur-xl"
+              >
+                <div className="flex items-center gap-0.5 rounded-full border bg-background/40 p-0.5">
+                  {[
+                    {
+                      shown: !showOriginal,
+                      label: t("Show cutout"),
+                      Icon: ImageOffIcon,
+                      onClick: () => setShowOriginal(false),
+                    },
+                    {
+                      shown: showOriginal,
+                      label: t("Show original"),
+                      Icon: ImageIcon,
+                      onClick: () => setShowOriginal(true),
+                    },
+                  ].map(({ shown, label, Icon, onClick }) => (
+                    <ToolbarHint key={label} label={label}>
                       <Button
-                        className="h-11 w-full"
-                        onClick={() => void exportImage()}
+                        aria-label={label}
+                        aria-pressed={shown}
+                        disabled={status !== "complete"}
+                        variant={shown ? "default" : "ghost"}
+                        size="icon-sm"
+                        onClick={onClick}
                       >
-                        <DownloadIcon aria-hidden="true" />
-                        {t("Export transparent PNG")}
+                        <Icon className="size-4" />
                       </Button>
-                      <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => void replaceImage()}
-                      >
-                        <RefreshCwIcon aria-hidden="true" />
-                        {t("Replace image")}
-                      </Button>
-                      {onSendToUpscayl && (
-                        <Button
-                          variant="outline"
-                          className="w-full"
-                          disabled={upscaylBusy}
-                          title={
-                            upscaylBusy
-                              ? t("Finish the current job first")
-                              : undefined
-                          }
-                          onClick={() => onSendToUpscayl(resultPath)}
-                        >
-                          <SparklesIcon aria-hidden="true" />
-                          {t("Send to Upscayl")}
-                        </Button>
-                      )}
-                    </div>
-                    <div className="mt-5 rounded-2xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
-                      <span className="font-medium text-foreground">
-                        {t("Tip:")}
-                      </span>{" "}
-                      {t(
-                        "Use the checkerboard to confirm transparency before exporting.",
-                      )}
-                    </div>
-                  </div>
-                ) : status === "error" ? (
-                  <div className="rounded-3xl border border-destructive/20 bg-destructive/5 p-5">
-                    <p className="text-sm font-semibold text-destructive">
-                      {t("Something went wrong")}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      {error}
-                    </p>
-                    <div className="mt-5 grid gap-2">
-                      <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => startProcessing()}
-                        disabled={!inputPath}
-                      >
-                        <RefreshCwIcon aria-hidden="true" />
-                        {t("Try again")}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        className="w-full"
-                        onClick={reset}
-                      >
-                        {t("Choose another image")}
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
-                    <p className="text-sm font-semibold">
-                      {t("Ready when you are")}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      {t("Processing stays offline on your device.")}
-                    </p>
-                    <Button
-                      className="mt-5 h-11 w-full"
-                      onClick={() => startProcessing()}
-                    >
-                      <SparklesIcon aria-hidden="true" />
-                      {t("Remove background")}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="mt-2 w-full"
-                      onClick={() => void browseForImage()}
-                    >
-                      <UploadIcon aria-hidden="true" />
-                      {t("Choose a different image")}
-                    </Button>
-                  </div>
-                )}
-
-                <div className="rounded-3xl border border-border/70 bg-background/25 p-4">
-                  <p className="text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-                    {t("What stays the same")}
-                  </p>
-                  <div className="mt-3 space-y-2 text-xs text-muted-foreground">
-                    <p className="flex items-center gap-2">
-                      <CheckCircle2Icon
-                        className="size-3.5 text-primary"
-                        aria-hidden="true"
-                      />
-                      {t("Original pixel dimensions")}
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <CheckCircle2Icon
-                        className="size-3.5 text-primary"
-                        aria-hidden="true"
-                      />
-                      {t("Soft edges and fine detail")}
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <CheckCircle2Icon
-                        className="size-3.5 text-primary"
-                        aria-hidden="true"
-                      />
-                      {t("Your source file")}
-                    </p>
-                  </div>
+                    </ToolbarHint>
+                  ))}
                 </div>
-              </aside>
+                <Separator
+                  orientation="vertical"
+                  className="h-6 w-px shrink-0"
+                />
+                <ToolbarHint label={t("Start over")}>
+                  <Button
+                    aria-label={t("Start over")}
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={status === "processing"}
+                    onClick={reset}
+                  >
+                    <RefreshCwIcon className="size-4" />
+                  </Button>
+                </ToolbarHint>
+              </div>
             </div>
-          </div>
+          </>
         )}
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };
 

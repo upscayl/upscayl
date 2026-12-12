@@ -335,5 +335,19 @@
   "Full screen": "Schermo intero",
   "Exit full screen": "Esci da schermo intero",
   "Runs upscayl twice on your image.": "Esegue Upscayl due volte sulla tua immagine.",
-  "Much slower, and may struggle above 4X.": "Molto più lento e può avere difficoltà oltre 4X."
+  "Much slower, and may struggle above 4X.": "Molto più lento e può avere difficoltà oltre 4X.",
+  "Recent": "Recenti",
+  "Send a cutout to Upscayl to make it bigger.": "Invia il ritaglio a Upscayl per ingrandirlo.",
+  "Use “Show original” to compare before and after.": "Usa «Mostra originale» per confrontare prima e dopo.",
+  "Cutouts are saved as transparent PNG files.": "I ritagli vengono salvati come file PNG trasparenti.",
+  "Drop one image at a time. Folders are not supported.": "Trascina una sola immagine alla volta. Le cartelle non sono supportate.",
+  "Background": "Sfondo",
+  "Shadow": "Ombra",
+  "Opacity": "Opacità",
+  "Blur": "Sfocatura",
+  "Offset": "Scostamento",
+  "Quality": "Qualità",
+  "Transparent": "Trasparente",
+  "White": "Bianco",
+  "Export": "Esporta"
 }

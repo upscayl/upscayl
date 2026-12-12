@@ -107,4 +107,6 @@ export type RemoveBackgroundError = {
 export type ExportRemoveBackgroundPayload = {
   sourcePath: string;
   defaultName: string;
+  format?: "png" | "jpg" | "webp";
+  data?: ArrayBuffer;
 };
