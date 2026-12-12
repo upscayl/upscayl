@@ -1,4 +1,7 @@
 {
+  "features" : [
+    "refractivity"
+  ],
   "fill" : {
     "solid" : "extended-srgb:0.00000,0.53333,1.00000,1.00000"
   },
@@ -6,6 +9,7 @@
     {
       "blend-mode" : "normal",
       "blur-material" : 0.12,
+      "hidden" : true,
       "layers" : [
         {
           "image-name" : "Polygon 4 2.png",
@@ -68,13 +72,13 @@
       "lighting" : "individual",
       "opacity" : 1,
       "refractivity" : {
-        "depth" : 0.0469140625,
-        "enabled" : false,
-        "strength" : 0.195234375
+        "depth" : 0.4034375,
+        "enabled" : true,
+        "strength" : -0.363125
       },
       "shadow" : {
         "kind" : "layer-color",
-        "opacity" : 0.5000000000000004
+        "opacity" : 0.4
       },
       "specular" : true,
       "translucency" : {
@@ -84,7 +88,8 @@
     },
     {
       "blend-mode" : "normal",
-      "blur-material" : 0.9,
+      "blur-material" : 0,
+      "hidden" : false,
       "layers" : [
         {
           "image-name" : "Vector.png",
@@ -109,21 +114,21 @@
           }
         }
       ],
-      "lighting" : "combined",
+      "lighting" : "individual",
       "opacity" : 1,
       "refractivity" : {
         "depth" : 0.5146484375,
-        "enabled" : false,
+        "enabled" : true,
         "strength" : -0.0325
       },
       "shadow" : {
-        "kind" : "layer-color",
-        "opacity" : 0.6
+        "kind" : "neutral",
+        "opacity" : 1.0000000000000002
       },
       "specular" : true,
       "translucency" : {
         "enabled" : true,
-        "value" : 0.5
+        "value" : 0.6
       }
     }
   ],
