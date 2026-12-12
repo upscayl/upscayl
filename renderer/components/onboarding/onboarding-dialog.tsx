@@ -101,7 +101,7 @@ export function OnboardingDialog() {
 
           <header className="relative flex h-14 shrink-0 items-center justify-between px-6 [-webkit-app-region:drag]">
             <div className="flex items-center gap-3">
-              <img src="./logo.svg" alt="" className="size-7 rounded-lg" />
+              <img src="./icon.png" alt="" className="size-8" />
               <span className="text-sm font-semibold">Upscayl</span>
             </div>
 

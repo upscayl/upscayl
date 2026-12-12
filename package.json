@@ -70,7 +70,8 @@
     "dist:appstore": "CSC_KEY_PASSWORD=$PASSWORD CSC_LINK=$(openssl base64 -in $CERTIFICATE_PATH) npm run dist:mac-mas",
     "enable-store": "sed -i '' -e 's/APP_STORE_BUILD: false,/APP_STORE_BUILD: true,/' common/feature-flags.ts",
     "disable-store": "sed -i '' -e 's/APP_STORE_BUILD: true,/APP_STORE_BUILD: false,/' common/feature-flags.ts",
-    "validate-schema": "node scripts/validate-schema.js"
+    "validate-schema": "node scripts/validate-schema.js",
+    "update-icon": "bash scripts/update-icon.sh"
   },
   "build": {
     "productName": "Upscayl",
@@ -123,7 +124,7 @@
       "provisioningProfile": "embedded.provisionprofile",
       "mergeASARs": false,
       "gatekeeperAssess": false,
-      "icon": "build/icon.icns",
+      "icon": "build/icon.icon",
       "x64ArchFiles": "*",
       "target": [
         {
@@ -136,6 +137,7 @@
     },
     "mac": {
       "hardenedRuntime": true,
+      "icon": "build/icon.icon",
       "gatekeeperAssess": false,
       "mergeASARs": false,
       "x64ArchFiles": "*",

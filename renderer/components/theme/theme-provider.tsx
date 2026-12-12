@@ -31,9 +31,14 @@ export default function ThemeProvider({
     localStorage.setItem(storageKey, theme);
     localStorage.setItem(THEME_MODE_STORAGE_KEY, mode);
 
-    const vibrant = theme === "upscayl" && window.electron.platform === "mac";
+    const vibrant =
+      (theme === "upscayl" || theme === "light") &&
+      window.electron.platform === "mac";
     root.toggleAttribute("data-vibrancy", vibrant);
-    window.electron.send(ELECTRON_COMMANDS.SET_VIBRANCY, vibrant);
+    window.electron.send(
+      ELECTRON_COMMANDS.SET_VIBRANCY,
+      vibrant ? mode : false,
+    );
   }, [theme, defaultTheme, storageKey]);
 
   const value = {

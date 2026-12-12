@@ -82,22 +82,35 @@
   --panel-shadow: inset 0 1px 0 oklch(1 0 0 / 7%);
 }
 
+.light[data-vibrancy] {
+  --app-backdrop: transparent;
+  --card: color-mix(in oklab, white 55%, transparent);
+  --secondary: color-mix(in oklab, white 45%, transparent);
+  --sidebar: color-mix(in oklab, white 45%, transparent);
+  --muted: color-mix(in oklab, black 6%, transparent);
+  --accent: color-mix(in oklab, black 8%, transparent);
+  --sidebar-accent: color-mix(in oklab, black 8%, transparent);
+  --border: oklch(0 0 0 / 9%);
+  --sidebar-border: oklch(0 0 0 / 9%);
+  --panel-shadow: inset 0 1px 0 oklch(1 0 0 / 60%);
+}
+
 /*
  * Blend modes and filters read what is behind them, which in a see-through
  * window is transparent, and a permanent will-change keeps a GPU layer alive.
  * Keep the button's tilt and moving sheen, but without those three.
  */
-.upscayl[data-vibrancy] .upscayl-button {
+[data-vibrancy] .upscayl-button {
   filter: none;
   will-change: auto;
 }
 
-.upscayl[data-vibrancy] .upscayl-button::before {
+[data-vibrancy] .upscayl-button::before {
   mix-blend-mode: normal;
 }
 
-.upscayl[data-vibrancy] .upscayl-button:hover::before,
-.upscayl[data-vibrancy] .upscayl-button:focus-visible::before {
+[data-vibrancy] .upscayl-button:hover::before,
+[data-vibrancy] .upscayl-button:focus-visible::before {
   opacity: 35%;
 }
 
@@ -106,57 +119,41 @@
  * stale pixels (ghost toasts, hover trails). The native material already blurs
  * the desktop, so drop every CSS blur here.
  */
-.upscayl[data-vibrancy] *,
-.upscayl[data-vibrancy] *::before,
-.upscayl[data-vibrancy] *::after {
+[data-vibrancy] *,
+[data-vibrancy] *::before,
+[data-vibrancy] *::after {
   backdrop-filter: none !important;
 }
 
-/*
- * Tooltips fade, zoom and rotate an arrow into a see-through gutter, which
- * leaves stale triangles and dark blocks when you hover back and forth.
- * Show them instantly and without the arrow, and keep rail hovers instant.
- */
-.upscayl[data-vibrancy]
+[data-vibrancy]
   :is(
     [data-slot="dialog-content"],
     [data-slot="popover-content"],
     [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"],
     [data-slot="select-content"],
-    [data-slot="viewport-toolbar"],
     [data-slot="drawer-content"]
   ) {
-  background-color: color-mix(in oklab, var(--popover) 75%, transparent);
+  background-color: var(--popover) !important;
 }
 
-.upscayl[data-vibrancy]
-  :is(
-    [data-slot="dialog-content"],
-    [data-slot="popover-content"],
-    [data-slot="viewport-toolbar"],
-    [data-slot="drawer-content"]
-  ) {
+[data-vibrancy] [data-slot="viewport-toolbar"] {
   backdrop-filter: var(--glass-filter) !important;
 }
 
-.upscayl[data-vibrancy]
-  :is(
-    [data-slot="dropdown-menu-content"],
-    [data-slot="dropdown-menu-sub-content"],
-    [data-slot="select-content"]
-  )::before {
-  backdrop-filter: var(--glass-filter) !important;
-}
-
-.upscayl[data-vibrancy] [data-slot="tooltip-content"][data-state="closed"] {
+/*
+ * Tooltips fade, zoom and rotate an arrow into a see-through gutter, which
+ * leaves stale triangles and dark blocks when you hover back and forth.
+ * Close them instantly and drop the arrow, and keep rail hovers instant.
+ */
+[data-vibrancy] [data-slot="tooltip-content"][data-state="closed"] {
   animation: none;
 }
 
-.upscayl[data-vibrancy] [data-slot="tooltip-content"] svg {
+[data-vibrancy] [data-slot="tooltip-content"] svg {
   visibility: hidden;
 }
 
-.upscayl[data-vibrancy] nav [data-slot="tooltip-trigger"] {
+[data-vibrancy] nav [data-slot="tooltip-trigger"] {
   transition: none;
 }

@@ -19,7 +19,6 @@ import { sanitizePath } from "@common/sanitize-path";
 import { ImageFormat, VALID_IMAGE_FORMATS } from "@/lib/valid-formats";
 import ProgressBar from "./progress-bar";
 import InstructionsCard from "./instructions-card";
-import MacTitlebarDragRegion from "./mac-titlebar-drag-region";
 import LensViewer from "./lens-view";
 import ImageViewer from "./image-viewer";
 import useTranslation from "../hooks/use-translation";
@@ -403,7 +402,6 @@ const MainContent = ({
         { relative: !maximize },
       )}
     >
-      <MacTitlebarDragRegion />
       <div className="flex size-full gap-2 overflow-hidden">
         <div
           className={cn(

@@ -101,11 +101,31 @@
   .transparency-grid {
     background-color: var(--muted);
     background-image:
-      linear-gradient(45deg, color-mix(in oklch, var(--foreground) 8%, transparent) 25%, transparent 25%),
-      linear-gradient(-45deg, color-mix(in oklch, var(--foreground) 8%, transparent) 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, color-mix(in oklch, var(--foreground) 8%, transparent) 75%),
-      linear-gradient(-45deg, transparent 75%, color-mix(in oklch, var(--foreground) 8%, transparent) 75%);
-    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      linear-gradient(
+        45deg,
+        color-mix(in oklch, var(--foreground) 8%, transparent) 25%,
+        transparent 25%
+      ),
+      linear-gradient(
+        -45deg,
+        color-mix(in oklch, var(--foreground) 8%, transparent) 25%,
+        transparent 25%
+      ),
+      linear-gradient(
+        45deg,
+        transparent 75%,
+        color-mix(in oklch, var(--foreground) 8%, transparent) 75%
+      ),
+      linear-gradient(
+        -45deg,
+        transparent 75%,
+        color-mix(in oklch, var(--foreground) 8%, transparent) 75%
+      );
+    background-position:
+      0 0,
+      0 10px,
+      10px -10px,
+      -10px 0;
     background-size: 20px 20px;
   }
 
@@ -459,5 +479,93 @@
   100% {
     box-shadow: 0 0 0 2px transparent;
     background-color: transparent;
+  }
+}
+
+@property --lens-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes lens-glow-spin {
+  to {
+    --lens-angle: 360deg;
+  }
+}
+
+.lens-glow {
+  --lens-colors: conic-gradient(
+    from var(--lens-angle),
+    #5ac8fa,
+    #7d7aff,
+    #da6bff,
+    #ff6482,
+    #ffb340,
+    #5ac8fa
+  );
+  animation: lens-glow-spin 3s linear infinite;
+  box-shadow:
+    0 0 14px rgb(125 122 255 / 70%),
+    0 0 28px rgb(218 107 255 / 35%);
+}
+
+.lens-glow::before,
+.lens-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lens-colors);
+}
+
+.lens-glow::before {
+  opacity: 75%;
+  mask-image: radial-gradient(closest-side, transparent 35%, black 130%);
+}
+
+.lens-glow::after {
+  padding: 2px;
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+}
+
+.lens-glow-thin,
+.logo-halo {
+  --lens-colors: conic-gradient(
+    from var(--lens-angle),
+    #00d4ff,
+    #7a3cff 25%,
+    #ff2d95 50%,
+    #ffaa00 75%,
+    #00d4ff
+  );
+}
+
+.lens-glow-thin {
+  box-shadow: none;
+}
+
+.logo-halo {
+  background: var(--lens-colors);
+  filter: blur(3.5px);
+  opacity: 60%;
+  animation: lens-glow-spin 3s linear infinite;
+}
+
+.lens-glow-thin::after {
+  padding: 1px;
+}
+
+.logo-halo.lens-glow-still,
+.lens-glow-still {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens-glow,
+  .logo-halo {
+    animation: none;
   }
 }

@@ -1,0 +1,136 @@
+{
+  "fill" : {
+    "solid" : "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+  },
+  "groups" : [
+    {
+      "blend-mode" : "normal",
+      "blur-material" : 0.12,
+      "layers" : [
+        {
+          "image-name" : "Polygon 4 2.png",
+          "name" : "Polygon 4 2",
+          "opacity" : 0,
+          "position" : {
+            "scale" : 1.11,
+            "translation-in-points" : [
+              -70,
+              0
+            ]
+          }
+        },
+        {
+          "image-name" : "Polygon 3 2.png",
+          "name" : "Polygon 3 2",
+          "opacity" : 0,
+          "position" : {
+            "scale" : 1.11,
+            "translation-in-points" : [
+              62,
+              5.684341886080802e-14
+            ]
+          }
+        }
+      ],
+      "lighting" : "individual",
+      "opacity" : 0,
+      "refractivity" : {
+        "depth" : 0.0469140625,
+        "enabled" : false,
+        "strength" : 0.195234375
+      },
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.5
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.4
+      }
+    },
+    {
+      "blur-material" : 0.12,
+      "layers" : [
+        {
+          "image-name" : "Slider.png",
+          "name" : "Slider",
+          "opacity" : 0.8,
+          "position" : {
+            "scale" : 1.11,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lighting" : "individual",
+      "opacity" : 1,
+      "refractivity" : {
+        "depth" : 0.0469140625,
+        "enabled" : false,
+        "strength" : 0.195234375
+      },
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.5000000000000004
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.4
+      }
+    },
+    {
+      "blend-mode" : "normal",
+      "blur-material" : 0.9,
+      "layers" : [
+        {
+          "image-name" : "Vector.png",
+          "name" : "Vector",
+          "position" : {
+            "scale" : 1.11,
+            "translation-in-points" : [
+              256.96500000000003,
+              -1.9300000000000637
+            ]
+          }
+        },
+        {
+          "image-name" : "Left.png",
+          "name" : "Left",
+          "position" : {
+            "scale" : 1.11,
+            "translation-in-points" : [
+              -256.96500000000003,
+              0
+            ]
+          }
+        }
+      ],
+      "lighting" : "combined",
+      "opacity" : 1,
+      "refractivity" : {
+        "depth" : 0.5146484375,
+        "enabled" : false,
+        "strength" : -0.0325
+      },
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.6
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

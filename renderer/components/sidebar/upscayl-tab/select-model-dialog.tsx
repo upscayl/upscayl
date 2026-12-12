@@ -122,7 +122,7 @@ const SelectModelDialog = () => {
     <div className="flex flex-col gap-4">
       <Button
         variant="secondary"
-        className="h-auto min-h-12 min-w-0 justify-start gap-2 rounded-2xl border border-foreground/10 bg-foreground/7 px-3 py-3 text-left whitespace-normal shadow-sm hover:bg-foreground/10"
+        className="h-auto min-h-12 min-w-0 justify-start gap-2 rounded-2xl border border-foreground/10 bg-white px-3 py-3 text-left whitespace-normal shadow-sm hover:bg-neutral-50 dark:border-foreground/15 dark:bg-foreground/8 dark:hover:bg-foreground/13"
         size="lg"
         onClick={() => setModelDialogOpen(true)}
       >

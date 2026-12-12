@@ -2,22 +2,24 @@ import { nativeTheme } from "electron";
 import settings from "electron-settings";
 import {
   getMainWindow,
-  isVibrant,
+  getVibrancy,
   setWindowButtonsHidden,
+  type VibrancyMode,
 } from "../main-window";
 
-const setVibrancy = (_event: unknown, enabled: boolean) => {
+const setVibrancy = (_event: unknown, mode: VibrancyMode | false) => {
+  const next = mode || null;
   // The window is already created in this state, so leave it untouched.
-  if (process.platform !== "darwin" || enabled === isVibrant()) return;
+  if (process.platform !== "darwin" || next === getVibrancy()) return;
 
-  settings.setSync("vibrancy", enabled);
-  // Vibrancy follows the system appearance, so pin it to dark for the dark glass theme.
-  nativeTheme.themeSource = enabled ? "dark" : "system";
+  settings.setSync("vibrancy", next ?? false);
+  // Vibrancy follows the system appearance, so pin it to the theme's mode.
+  nativeTheme.themeSource = next ?? "system";
   const mainWindow = getMainWindow();
-  mainWindow?.setVibrancy(enabled ? "under-window" : null);
-  mainWindow?.setBackgroundColor(enabled ? "#00000000" : "#171717");
+  mainWindow?.setVibrancy(next ? "under-window" : null);
+  mainWindow?.setBackgroundColor(next ? "#00000000" : "#171717");
   // A see-through window recomputes its shadow from its shape, which leaves stale shadows.
-  mainWindow?.setHasShadow(!enabled);
+  mainWindow?.setHasShadow(!next);
   setWindowButtonsHidden();
 };
 

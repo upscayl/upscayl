@@ -1,34 +1,53 @@
 import { FEATURE_FLAGS } from "@common/feature-flags";
 import { useAtomValue } from "jotai";
 import { translationAtom } from "@/atoms/translations-atom";
+import { reduceAnimationsAtom } from "@/atoms/user-settings-atom";
 import { Badge } from "./ui/badge";
 import { cn } from "@/lib/utils";
 
 export default function Header({
   version,
-  children,
   className,
 }: {
   version: string;
-  children?: React.ReactNode;
   className?: string;
 }) {
   const t = useAtomValue(translationAtom);
+  const reduceAnimations = useAtomValue(reduceAnimationsAtom);
 
   return (
     <div
       className={cn(
-        "flex items-center justify-between border-b px-2 pb-2",
+        "flex items-center px-4 pt-4 pb-1 [&_a]:[-webkit-app-region:no-drag]",
         className,
       )}
     >
       <a
         href="https://github.com/upscayl/upscayl"
         target="_blank"
-        className={`outline-none focus-visible:ring-2`}
+        className={`group outline-none focus-visible:ring-2`}
       >
         <div className="flex items-center gap-2">
-          <img src="./logo.svg" className="size-8" />
+          <span className="relative inline-flex size-8">
+            <span
+              aria-hidden
+              className={cn(
+                "logo-halo absolute -inset-[3px] hidden rounded-[13px] group-hover:block group-focus-visible:block",
+                reduceAnimations && "lens-glow-still",
+              )}
+            />
+            <img
+              src="./icon.png"
+              className="absolute -inset-1 size-10 max-w-none"
+            />
+            <span
+              aria-hidden
+              className={cn(
+                "lens-glow lens-glow-thin absolute -inset-px hidden rounded-[10px] group-hover:block group-focus-visible:block before:hidden",
+                reduceAnimations && "lens-glow-still",
+              )}
+            />
+          </span>
           <div className="flex items-center justify-start gap-1">
             <h1 className="text-lg font-medium text-foreground/80">
               {t`Upscayl`}
@@ -39,7 +58,6 @@ export default function Header({
           </div>
         </div>
       </a>
-      {children}
     </div>
   );
 }

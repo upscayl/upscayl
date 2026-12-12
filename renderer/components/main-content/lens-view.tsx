@@ -1,4 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
+import { useAtomValue } from "jotai";
+import { reduceAnimationsAtom } from "@/atoms/user-settings-atom";
+import { cn } from "@/lib/utils";
 
 const LENS_SIZE = 48;
 const PREVIEW_SIZE = 192;
@@ -12,6 +15,7 @@ const LensViewer = ({
 }) => {
   const originalImageContainerRef = useRef<HTMLDivElement>(null);
   const originalImageRef = useRef<HTMLImageElement>(null);
+  const reduceAnimations = useAtomValue(reduceAnimationsAtom);
 
   const [hover, setHover] = useState<{
     x: number;
@@ -85,7 +89,10 @@ const LensViewer = ({
         {/* Lens */}
         {hover && (
           <div
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 border-white/90 bg-white/10 shadow-lg ring-1 ring-black/30"
+            className={cn(
+              "lens-glow pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-2xl",
+              reduceAnimations && "lens-glow-still",
+            )}
             style={{
               left: hover.x,
               top: hover.y,

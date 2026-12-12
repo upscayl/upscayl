@@ -29,7 +29,6 @@ import Sidenav from "./components/sidenav";
 import type { AppTab } from "./components/sidenav";
 import { cn } from "./lib/utils";
 import Sidebar from "./components/sidebar";
-import Header from "./components/header";
 import useUpscaylVersion from "./components/hooks/use-upscayl-version";
 import CommandPalette from "./components/command-palette";
 import MainContent from "./components/main-content";
@@ -438,23 +437,22 @@ const Home = () => {
     );
   }
 
-  const isMac = window.electron.platform === "mac";
-
   return (
-    <div className={cn("flex h-screen w-screen flex-col overflow-hidden pt-2")}>
-      <Header
-        version={version}
-        className={cn("pr-2", { "border-transparent pb-0 pl-24": isMac })}
-      >
-        <CommandPalette
-          onTabChange={setActiveTab}
-          onSelectImage={selectImageHandler}
-          onSelectFolder={selectFolderHandler}
-        />
-      </Header>
+    <div
+      className={cn(
+        "flex h-screen w-screen flex-col overflow-hidden pt-2",
+        window.electron.platform === "mac" && "pt-6",
+      )}
+    >
       <div className="flex size-full min-h-0 flex-row">
-        <Sidenav activeTab={activeTab} onTabChange={setActiveTab} />
-        <div className="size-full min-h-0 p-2 pl-0">
+        <Sidenav activeTab={activeTab} onTabChange={setActiveTab}>
+          <CommandPalette
+            onTabChange={setActiveTab}
+            onSelectImage={selectImageHandler}
+            onSelectFolder={selectFolderHandler}
+          />
+        </Sidenav>
+        <div className="size-full min-h-0 p-2">
           <div
             className={cn(
               "flex size-full gap-2",
@@ -462,6 +460,7 @@ const Home = () => {
             )}
           >
             <Sidebar
+              version={version}
               imagePath={imagePath}
               dimensions={dimensions}
               setUpscaledImagePath={setUpscaledImagePath}

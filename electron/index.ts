@@ -46,6 +46,10 @@ import removeBackground, {
 log.initialize({ preload: true });
 
 app.whenReady().then(async () => {
+  if (!app.isPackaged) {
+    app.dock?.setIcon(path.join(app.getAppPath(), "build/icon.png"));
+  }
+
   protocol.registerFileProtocol("file", (request, callback) => {
     callback(fileUrlToPath(request.url));
   });

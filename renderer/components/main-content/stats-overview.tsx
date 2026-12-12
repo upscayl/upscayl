@@ -1,7 +1,6 @@
 import { useAtomValue } from "jotai";
 import { localeAtom, translationAtom } from "@/atoms/translations-atom";
 import { userStatsAtom } from "@/atoms/user-settings-atom";
-import CountUp from "../ui/count-up";
 import { DrawerHeader, DrawerTitle } from "../ui/drawer";
 
 const formatDuration = (seconds: number): string => {
@@ -31,15 +30,7 @@ const formatTimeAgo = (timestamp: number, locale: string) => {
 };
 
 const StatNumber = ({ value }: { value: number }) => (
-  <CountUp
-    from={0}
-    to={value}
-    separator=","
-    direction="up"
-    duration={1}
-    className="count-up-text"
-    delay={0}
-  />
+  <span className="count-up-text">{value.toLocaleString()}</span>
 );
 
 const StatsOverview = () => {

@@ -31,12 +31,13 @@ import {
 import { toast } from "sonner";
 import UpscaylSteps from "./upscayl-tab/upscayl-steps";
 import SettingsTab from "./settings-tab";
-import Footer from "../footer";
+import Header from "../header";
 import { logAtom } from "@/atoms/log-atom";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import useTranslation from "../hooks/use-translation";
 
 const Sidebar = ({
+  version,
   setUpscaledImagePath,
   batchFolderPath,
   setUpscaledBatchFolderPath,
@@ -46,6 +47,7 @@ const Sidebar = ({
   selectFolderHandler,
   importDroppedPath,
 }: {
+  version: string;
   setUpscaledImagePath: React.Dispatch<React.SetStateAction<string>>;
   batchFolderPath: string;
   setUpscaledBatchFolderPath: React.Dispatch<React.SetStateAction<string>>;
@@ -187,6 +189,7 @@ const Sidebar = ({
 
   return (
     <div className="relative flex min-w-xs flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel">
+      <Header version={version} />
       {selectedTab === 0 && (
         <UpscaylSteps
           selectImageHandler={selectImageHandler}

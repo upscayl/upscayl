@@ -15,9 +15,11 @@ export type AppTab = "home" | "remove-background" | "history";
 const Sidenav = ({
   activeTab,
   onTabChange,
+  children,
 }: {
   activeTab: AppTab;
   onTabChange: (tab: AppTab) => void;
+  children?: React.ReactNode;
 }) => {
   const t = useTranslation();
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
@@ -25,6 +27,7 @@ const Sidenav = ({
   return (
     <nav className="relative flex shrink-0 flex-col items-center justify-between gap-3 py-2 pl-2">
       <div className="flex flex-col gap-2 rounded-full border border-border/60 bg-card p-1">
+        {children}
         <NavItem
           label={t("Home")}
           icon={HomeIcon}

@@ -10,8 +10,14 @@ let mainWindow: BrowserWindow | undefined;
 let windowButtonsHidden = false;
 
 // macOS can't change a window's transparency after creation, so remember the choice for next launch.
-const isVibrant = () =>
-  process.platform === "darwin" && settings.getSync("vibrancy") !== false;
+type VibrancyMode = "dark" | "light";
+
+const getVibrancy = (): VibrancyMode | null => {
+  if (process.platform !== "darwin") return null;
+  const saved = settings.getSync("vibrancy");
+  if (saved === false) return null;
+  return saved === "light" ? "light" : "dark";
+};
 
 const getRendererUrl = () => {
   return process.env.UPSCAYL_RENDERER_URL || process.env.ELECTRON_RENDERER_URL;
@@ -29,8 +35,9 @@ const createMainWindow = () => {
   console.log("📂 DIRNAME", __dirname);
   console.log("🚃 App Path: ", app.getAppPath());
 
-  const vibrant = isVibrant();
-  if (vibrant) nativeTheme.themeSource = "dark";
+  const vibrancy = getVibrancy();
+  const vibrant = vibrancy !== null;
+  if (vibrancy) nativeTheme.themeSource = vibrancy;
 
   mainWindow = new BrowserWindow({
     icon: getWindowIcon(),
@@ -122,4 +129,5 @@ const setWindowButtonsHidden = (hidden = windowButtonsHidden) => {
   }
 };
 
-export { createMainWindow, getMainWindow, isVibrant, setWindowButtonsHidden };
+export { createMainWindow, getMainWindow, getVibrancy, setWindowButtonsHidden };
+export type { VibrancyMode };

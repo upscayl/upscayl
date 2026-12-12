@@ -345,7 +345,7 @@ function UpscaylSteps({
                 <FieldGroup>
                   <FieldLabel
                     htmlFor="double-upscayl-toggle"
-                    className="border-foreground/10 bg-foreground/7 text-secondary-foreground shadow-sm hover:bg-foreground/10 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-[13px]"
+                    className="border-foreground/6 bg-foreground/1 text-secondary-foreground hover:bg-foreground/6 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-[13px] dark:hover:bg-foreground/10"
                   >
                     <Field orientation="horizontal" className="items-start">
                       <FieldContent>
@@ -376,12 +376,12 @@ function UpscaylSteps({
                 </FieldGroup>
               )}
             </div>
-            <div className="rounded-2xl border border-foreground/10 bg-foreground/7 p-3 shadow-sm [&_.step-heading]:pl-px [&>div]:mt-0">
+            <div className="rounded-2xl border border-foreground/6 bg-foreground/1 p-3 [&_.step-heading]:pl-px [&>div]:mt-0">
               <SelectImageScale scale={scale} setScale={setScale} hideInfo />
             </div>
 
             {/* SAVE IMAGE AS */}
-            <div className="flex flex-col gap-2 rounded-2xl border border-foreground/10 bg-foreground/7 p-3 shadow-sm">
+            <div className="flex flex-col gap-2 rounded-2xl border border-foreground/6 bg-foreground/1 p-3 [&_button[data-variant=outline]]:border-foreground/10 [&_button[data-variant=outline]]:bg-white [&_button[data-variant=outline]]:shadow-sm dark:[&_button[data-variant=outline]]:border-foreground/15 dark:[&_button[data-variant=outline]]:bg-foreground/8">
               <span className="flex w-fit items-center gap-2 px-px text-sm font-medium capitalize">
                 <FileImageIcon className="size-4 text-muted-foreground" />
                 {t("SAVE IMAGE AS").toLowerCase()}
@@ -435,19 +435,20 @@ function UpscaylSteps({
           <TooltipTrigger asChild>
             <Button
               variant="secondary"
-              className="h-auto w-full min-w-0 justify-start gap-3 rounded-2xl p-2 pr-3 text-left shadow-sm"
+              className="h-auto w-full min-w-0 justify-start gap-2 rounded-2xl border border-foreground/10 bg-white px-3 py-3 text-left whitespace-normal shadow-sm hover:bg-neutral-50 dark:border-foreground/15 dark:bg-foreground/8 dark:hover:bg-foreground/13"
               onClick={outputHandler}
               {...outputHover.hoverProps}
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground/10">
-                <FoldersIcon ref={outputHover.ref} className="size-4" />
-              </span>
+              <FoldersIcon
+                ref={outputHover.ref}
+                className="mt-0.5 size-4 self-start text-muted-foreground"
+              />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate font-semibold text-foreground">
                   {outputFolderName || t("Choose Folder")}
                 </span>
                 {outputHint && (
-                  <span className="truncate text-xs font-normal text-muted-foreground">
+                  <span className="truncate text-xs leading-snug font-normal text-muted-foreground">
                     {outputHint}
                   </span>
                 )}

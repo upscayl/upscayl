@@ -31,12 +31,11 @@ import {
 import useTranslation from "@/components/hooks/use-translation";
 import type { AppTab } from "@/components/sidenav";
 import {
-  CommandIcon,
-  useIconHover,
+  SearchIcon as AnimatedSearchIcon,
   type AnimatedIconHandle,
 } from "@/components/animated-icons";
 import { cn } from "@/lib/utils";
-import { KbdGroup, Kbd } from "./ui/kbd";
+import NavItem from "./nav-item";
 
 type CommandItem = {
   id: string;
@@ -169,7 +168,6 @@ const CommandPalette = ({
   onSelectFolder: () => void;
 }) => {
   const t = useTranslation();
-  const searchHover = useIconHover();
   const isMac = window.electron.platform === "mac";
   const dialogSearchRef = useRef<AnimatedIconHandle>(null);
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
@@ -327,26 +325,11 @@ const CommandPalette = ({
 
   return (
     <>
-      <button
-        type="button"
+      <NavItem
+        label={`${t("Search")} (${isMac ? "⌘" : "Ctrl+"}K)`}
+        icon={AnimatedSearchIcon}
         onClick={() => setOpen(true)}
-        {...searchHover.hoverProps}
-        className="flex h-9 min-w-62 items-center gap-2 rounded-xl border bg-background/40 px-3 text-sm text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2"
-      >
-        <SearchIcon className="size-4" />
-        <span>{t("Search")}</span>
-        <KbdGroup className="ml-auto">
-          {isMac ? (
-            <Kbd>
-              <CommandIcon className="size-3" />
-            </Kbd>
-          ) : (
-            <Kbd>Ctrl</Kbd>
-          )}
-          <span>+</span>
-          <Kbd>K</Kbd>
-        </KbdGroup>
-      </button>
+      />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
