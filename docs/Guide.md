@@ -17,7 +17,7 @@ To find out the GPU ID, follow these steps:
 `2`   
 or even `0,1,2`
     * On Windows, this setting may be overridden by the system if Upscayl has not been [set to performance mode](https://youtube.com/watch?v=sxvs6qYHJmc) under advanced display settings.
-    * This doesn't distribute the load evenly due to Real-ESRGAN shenanigans. See [#465](upscayl/upscayl/issues/465) for details.
+    * This doesn't distribute the load evenly due to Real-ESRGAN shenanigans. See [#465](https://github.com/upscayl/upscayl/issues/465) for details.
 
 ## Logs
 The logs appear in the Settings tab.   
