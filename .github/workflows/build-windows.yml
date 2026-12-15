@@ -3,6 +3,10 @@ name: Build for Windows
 on:
   workflow_dispatch:
 
+# Reads the latest release and uploads the Windows build to it
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -10,6 +14,8 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v3
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v3.5.0
         with:
