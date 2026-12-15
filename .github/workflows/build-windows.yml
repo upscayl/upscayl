@@ -3,13 +3,19 @@ name: Build for Windows
 on:
   workflow_dispatch:
 
+# Reads the latest release and uploads the Windows build to it
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v3.7.0
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v3.5.0
         with:
@@ -23,7 +29,7 @@ jobs:
       # Get the latest release
       - name: Get Latest Release
         id: get_latest_release
-        uses: actions/github-script@v6
+        uses: actions/github-script@v6.4.1
         with:
           script: |
             const latestRelease = await github.rest.repos.getLatestRelease({
@@ -33,7 +39,7 @@ jobs:
             core.setOutput('release_id', latestRelease.data.id);
 
       - name: Upload Assets to Release
-        uses: svenstaro/upload-release-action@v2
+        uses: svenstaro/upload-release-action@2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: |
@@ -43,7 +49,7 @@ jobs:
             dist/*.yml
 
       - name: Upload Windows Build
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v3.2.1
         with:
           name: windows-build
           path: |

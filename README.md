@@ -194,6 +194,15 @@ npm run dist
 npm run publish-app
 ```
 
+## 🔐 Workflow actions
+
+The actions in `.github/workflows` are locked to exact commits in `.github/workflows/actions.lock`. After changing a `uses:` line, regenerate the lockfile with the [actions-lock extension](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies) of the GitHub CLI and commit it with your change:
+
+```sh
+gh extension install github/gh-actions-lock
+gh actions-lock
+```
+
 # 🤓 FAQ
 
 - **How does Upscayl work?**
