@@ -18,10 +18,8 @@ import { translationAtom } from "@/atoms/translations-atom";
 import { SelectImageScale } from "../settings-tab/select-image-scale";
 import SelectModelDialog from "./select-model-dialog";
 import { ImageFormat } from "@/lib/valid-formats";
-import { Button } from "@/components/ui/button";
 import { motion, useAnimation, type Variants } from "motion/react";
 import {
-  ChevronRightIcon,
   CloudUpload,
   FileImageIcon,
   LayersIcon,
@@ -51,30 +49,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
 import { sanitizePath } from "@common/sanitize-path";
 import getFilenameFromPath from "@common/get-file-name";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import SolarLibraryIcon from "@/components/icons/solar-library-icon";
-import GallerySend from "@/components/icons/gallery-send";
+import {
+  formatFileSize,
+  OutputFolderButton,
+  SelectedImageCard,
+  StepActionButton,
+  StepDropzone,
+  StepHeading,
+} from "@/components/steps/step-parts";
 
-export function formatFileSize(bytes: number, decimals = 1): string {
-  if (bytes === 0) return "0 B";
-
-  const units = ["B", "KB", "MB", "GB", "TB", "PB"];
-  const index = Math.min(
-    Math.floor(Math.log(bytes) / Math.log(1024)),
-    units.length - 1,
-  );
-
-  const size = bytes / Math.pow(1024, index);
-
-  return `${Number(size.toFixed(decimals))} ${units[index]}`;
-}
+export { formatFileSize };
 
 interface IProps {
   selectImageHandler: () => Promise<void>;
@@ -132,7 +119,6 @@ function UpscaylSteps({
   const t = useAtomValue(translationAtom);
   const uploadHover = useIconHover();
   const foldersHover = useIconHover();
-  const outputHover = useIconHover();
   const rocketControls = useAnimation();
   const [launching, setLaunching] = useState(false);
   const reduceAnimations = useAtomValue(reduceAnimationsAtom);
@@ -141,18 +127,6 @@ function UpscaylSteps({
   const setExportType = (format: ImageFormat) => {
     setSaveImageAs(format);
   };
-
-  const outputParts = outputPath?.split(/[\\/]/).filter(Boolean) ?? [];
-  const outputFolderName = outputParts.at(-1) ?? outputPath;
-  let outputHint = "";
-  if (outputPath && outputFolderName) {
-    outputHint = outputPath.slice(
-      0,
-      outputPath.lastIndexOf(outputFolderName) - 1,
-    );
-  } else if (!batchMode && !FEATURE_FLAGS.APP_STORE_BUILD) {
-    outputHint = t("Defaults to Image's path");
-  }
 
   const outputHandler = async () => {
     const path = await window.electron.invoke(ELECTRON_COMMANDS.SELECT_FOLDER);
@@ -221,16 +195,13 @@ function UpscaylSteps({
     <div className="animate-step-in animate flex h-full max-w-[320px] flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
       {/* STEP 1 */}
       <div className="animate-step-in flex flex-col gap-3">
-        <div className="step-heading flex items-center gap-2 text-sm">
-          <span className="max-w-full rounded-lg bg-foreground/10 px-2 leading-snug font-medium wrap-break-word">
-            {t("Step 1")}
-          </span>
-          <h3 className="font-medium">{t("Select Image")}</h3>
-        </div>
+        <StepHeading step={t("Step 1")} title={t("Select Image")} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
-              type="button"
+            <StepDropzone
+              isDragging={isInputDragging}
+              title={t("Drag & drop an image or folder")}
+              subtitle={t("or click to browse")}
               onDragEnter={(event) => {
                 event.preventDefault();
                 setIsInputDragging(true);
@@ -241,49 +212,7 @@ function UpscaylSteps({
               }}
               onDragOver={(event) => event.preventDefault()}
               onDrop={handleDrop}
-              className={cn(
-                "group flex h-42 w-full flex-col items-center justify-center",
-                "gap-3 rounded-3xl border border-dashed px-5 text-center",
-                "transition-all duration-200",
-                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                isInputDragging
-                  ? "border-primary bg-primary/5"
-                  : "border-border bg-muted/50 hover:border-primary/50 hover:bg-muted/80",
-              )}
-            >
-              <GallerySend
-                className={cn(
-                  "size-10 text-muted-foreground transition-colors",
-                  "group-hover:text-foreground",
-                  isInputDragging && "text-primary",
-                )}
-                strokeWidth={1.65}
-              />
-
-              <div className="flex flex-col items-center gap-1">
-                <span className="text-sm font-semibold tracking-tight">
-                  {t("Drag & drop an image or folder")}
-                </span>
-
-                <span className="text-xs text-muted-foreground">
-                  {t("or click to browse")}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-3 py-1">
-                <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-                  PNG
-                </span>
-                <span className="text-muted-foreground/40">·</span>
-                <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-                  JPG
-                </span>
-                <span className="text-muted-foreground/40">·</span>
-                <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-                  WEBP
-                </span>
-              </div>
-            </button>
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center" className="w-56">
             <DropdownMenuItem
@@ -304,39 +233,19 @@ function UpscaylSteps({
         </DropdownMenu>
 
         {!batchMode && imagePath && (
-          <div className="flex items-center gap-2 rounded-2xl border bg-background/40 p-2">
-            <img
-              src={"file:///" + sanitizePath(imagePath)}
-              alt=""
-              className="size-16 shrink-0 rounded-xl object-cover"
-            />
-            <div className="min-w-0 space-y-1 text-xs">
-              <p className="truncate font-medium">
-                {getFilenameFromPath(imagePath)}
-              </p>
-              {dimensions.width && dimensions.height && (
-                <p className="text-muted-foreground">
-                  {dimensions.width} × {dimensions.height} px
-                </p>
-              )}
-              {fileSize !== null && (
-                <p className="mt-auto text-muted-foreground">
-                  {formatFileSize(fileSize)}
-                </p>
-              )}
-            </div>
-          </div>
+          <SelectedImageCard
+            src={"file:///" + sanitizePath(imagePath)}
+            name={getFilenameFromPath(imagePath)}
+            width={dimensions.width}
+            height={dimensions.height}
+            fileSize={fileSize}
+          />
         )}
       </div>
 
       {/* STEP 2: UPSCALE SETTINGS */}
       <div className="animate-step-in group flex flex-col gap-3">
-        <div className="step-heading flex items-center gap-2 text-sm">
-          <span className="max-w-full rounded-lg bg-foreground/10 px-2 leading-snug font-medium wrap-break-word">
-            {t("Step 2")}
-          </span>
-          <h3 className="font-medium">{t("Select AI Model")}</h3>
-        </div>
+        <StepHeading step={t("Step 2")} title={t("Select AI Model")} />
         <div>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-3">
@@ -401,11 +310,7 @@ function UpscaylSteps({
       {/* STEP 3 */}
       <div className="animate-step-in flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <div className="step-heading flex items-center gap-2 text-sm">
-            <span className="rounded-lg bg-foreground/10 px-2 leading-snug font-medium">
-              {t("Step 3")}
-            </span>
-            <h3 className="font-medium">{t("Set Output Folder")}</h3>
+          <StepHeading step={t("Step 3")} title={t("Set Output Folder")}>
             {FEATURE_FLAGS.APP_STORE_BUILD && (
               <button
                 className="cursor-pointer"
@@ -422,7 +327,7 @@ function UpscaylSteps({
                 </Badge>
               </button>
             )}
-          </div>
+          </StepHeading>
           {!outputPath && FEATURE_FLAGS.APP_STORE_BUILD && (
             <div className="text-xs">
               <Badge variant="outline" className="uppercase">
@@ -431,76 +336,20 @@ function UpscaylSteps({
             </div>
           )}
         </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="secondary"
-              className="h-auto w-full min-w-0 justify-start gap-2 rounded-2xl border border-foreground/10 bg-white px-3 py-3 text-left whitespace-normal shadow-sm hover:bg-neutral-50 dark:border-foreground/15 dark:bg-foreground/8 dark:hover:bg-foreground/13"
-              onClick={outputHandler}
-              {...outputHover.hoverProps}
-            >
-              <FoldersIcon
-                ref={outputHover.ref}
-                className="mt-0.5 size-4 self-start text-muted-foreground"
-              />
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate font-semibold text-foreground">
-                  {outputFolderName || t("Choose Folder")}
-                </span>
-                {outputHint && (
-                  <span className="truncate text-xs leading-snug font-normal text-muted-foreground">
-                    {outputHint}
-                  </span>
-                )}
-              </span>
-              <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-            </Button>
-          </TooltipTrigger>
-          {outputPath && (
-            <TooltipContent className="break-all">{outputPath}</TooltipContent>
-          )}
-        </Tooltip>
+        <OutputFolderButton
+          path={outputPath}
+          emptyHint={
+            !batchMode && !FEATURE_FLAGS.APP_STORE_BUILD
+              ? t("Defaults to Image's path")
+              : ""
+          }
+          onClick={outputHandler}
+        />
       </div>
       {/* STEP 4 */}
       <div className="animate-step-in flex h-full flex-col justify-end gap-2">
         <p className="step-heading sr-only">{t("Step 4")}</p>
-        <Button
-          className="upscayl-button"
-          onPointerMove={(event) => {
-            const bounds = event.currentTarget.getBoundingClientRect();
-            const horizontalPosition =
-              (event.clientX - bounds.left) / bounds.width - 0.5;
-            const verticalPosition =
-              (event.clientY - bounds.top) / bounds.height - 0.5;
-
-            event.currentTarget.style.setProperty(
-              "--glass-x",
-              `${event.clientX - bounds.left}px`,
-            );
-            event.currentTarget.style.setProperty(
-              "--glass-y",
-              `${event.clientY - bounds.top}px`,
-            );
-            event.currentTarget.style.setProperty(
-              "--tilt-x",
-              `${verticalPosition * -8}deg`,
-            );
-            event.currentTarget.style.setProperty(
-              "--tilt-y",
-              `${horizontalPosition * 10}deg`,
-            );
-            event.currentTarget.style.setProperty(
-              "--skew-x",
-              `${horizontalPosition * -1.5}deg`,
-            );
-          }}
-          onPointerLeave={(event) => {
-            event.currentTarget.style.setProperty("--glass-x", "50%");
-            event.currentTarget.style.setProperty("--glass-y", "50%");
-            event.currentTarget.style.setProperty("--tilt-x", "0deg");
-            event.currentTarget.style.setProperty("--tilt-y", "0deg");
-            event.currentTarget.style.setProperty("--skew-x", "0deg");
-          }}
+        <StepActionButton
           onClick={() => {
             if (progress.length > 0 || !outputPath) {
               toast(t("Please select an output folder first"));
@@ -533,7 +382,7 @@ function UpscaylSteps({
               </motion.span>
             </span>
           )}
-        </Button>
+        </StepActionButton>
       </div>
     </div>
   );

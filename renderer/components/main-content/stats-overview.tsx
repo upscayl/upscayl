@@ -1,7 +1,7 @@
 import { useAtomValue } from "jotai";
 import { localeAtom, translationAtom } from "@/atoms/translations-atom";
 import { userStatsAtom } from "@/atoms/user-settings-atom";
-import { DrawerHeader, DrawerTitle } from "../ui/drawer";
+import { InfoOverview, StatNumber } from "./info-drawer";
 
 const formatDuration = (seconds: number): string => {
   if (seconds < 60) return `${seconds.toFixed(1)}s`;
@@ -29,19 +29,24 @@ const formatTimeAgo = (timestamp: number, locale: string) => {
   return formatter.format(Math.round(hours / 24), "day");
 };
 
-const StatNumber = ({ value }: { value: number }) => (
-  <span className="count-up-text">{value.toLocaleString()}</span>
-);
-
 const StatsOverview = () => {
   const t = useAtomValue(translationAtom);
   const locale = useAtomValue(localeAtom);
   const userStats = useAtomValue(userStatsAtom);
 
   const counts = [
-    { label: t("Images"), value: userStats.imageUpscayls },
-    { label: t("Batches"), value: userStats.batchUpscayls },
-    { label: t("Double"), value: userStats.doubleUpscayls },
+    {
+      label: t("Images"),
+      value: <StatNumber value={userStats.imageUpscayls} />,
+    },
+    {
+      label: t("Batches"),
+      value: <StatNumber value={userStats.batchUpscayls} />,
+    },
+    {
+      label: t("Double"),
+      value: <StatNumber value={userStats.doubleUpscayls} />,
+    },
   ];
   const details = [
     {
@@ -61,54 +66,23 @@ const StatsOverview = () => {
   ];
 
   return (
-    <>
-      <DrawerHeader>
-        <DrawerTitle className="px-2 pt-2 text-start text-sm font-medium text-muted-foreground">
-          {t("Your activity")}
-        </DrawerTitle>
-      </DrawerHeader>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-5">
-        {userStats.totalUpscayls === 0 ? (
-          <div className="py-8 text-center">
-            <p className="text-base font-semibold">{t("No upscayls yet")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("Your stats will show up here.")}
-            </p>
-          </div>
-        ) : (
-          <div className="flex flex-col divide-y divide-border">
-            <div className="pb-4">
-              <p className="text-5xl font-semibold tracking-tight">
-                <StatNumber value={userStats.totalUpscayls} />
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t("Total Upscayls")}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3 py-4">
-              {counts.map(({ label, value }) => (
-                <div key={label}>
-                  <p className="text-xl font-semibold tracking-tight">
-                    <StatNumber value={value} />
-                  </p>
-                  <p className="text-xs text-muted-foreground">{label}</p>
-                </div>
-              ))}
-            </div>
-
-            <dl className="flex flex-col gap-2 pt-4 text-xs">
-              {details.map(({ label, value }) => (
-                <div key={label} className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="font-medium">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
-      </div>
-    </>
+    <InfoOverview
+      title={t("Your activity")}
+      empty={
+        userStats.totalUpscayls === 0
+          ? {
+              title: t("No upscayls yet"),
+              description: t("Your stats will show up here."),
+            }
+          : null
+      }
+      hero={{
+        label: t("Total Upscayls"),
+        value: <StatNumber value={userStats.totalUpscayls} />,
+      }}
+      counts={counts}
+      details={details}
+    />
   );
 };
 

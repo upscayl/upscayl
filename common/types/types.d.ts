@@ -54,10 +54,14 @@ export type BatchUpscaylPayload = {
 
 export type RemoveBackgroundPayload = {
   inputPath: string;
+  // Set by the renderer and echoed on every progress/done/error event, so
+  // events from a replaced or stopped run can be ignored.
+  runId?: number;
 };
 
 export type RemoveBackgroundProgress = {
   stage: "decode" | "inference" | "encode";
+  runId?: number;
 };
 
 export type DeleteHistoryTarget =
@@ -98,15 +102,35 @@ export type RemoveBackgroundDone = {
   inputPath: string;
   width: number;
   height: number;
+  runId?: number;
 };
 
 export type RemoveBackgroundError = {
   message: string;
+  runId?: number;
+};
+
+export type SaveRemoveBackgroundPayload = {
+  sourcePath: string;
+  // Absolute folder to save into.
+  outputDir: string;
+  // Plain file name ending in .png, e.g. "photo-no-background.png".
+  fileName: string;
+  // Rendered PNG bytes (backdrop fill / feathering applied in the renderer).
+  // When absent the generated cutout is copied as-is.
+  data?: Uint8Array;
+};
+
+export type PrepareRemoveBackgroundHandoffPayload = {
+  sourcePath: string;
+  // Rendered PNG bytes with the backdrop / feathering applied.
+  data: Uint8Array;
 };
 
 export type ExportRemoveBackgroundPayload = {
   sourcePath: string;
-  defaultName: string;
-  format?: "png" | "jpg" | "webp";
-  data?: ArrayBuffer;
+  // Suggested file name for the save dialog, e.g. "photo-no-background.png".
+  fileName: string;
+  // Rendered PNG bytes, as in SaveRemoveBackgroundPayload.
+  data?: Uint8Array;
 };

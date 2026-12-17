@@ -39,6 +39,8 @@ import getDroppedPathType from "./commands/get-dropped-path-type";
 import getFileSize from "./commands/get-file-size";
 import removeBackground, {
   exportRemoveBackground,
+  prepareRemoveBackgroundHandoff,
+  saveRemoveBackground,
   stopRemoveBackground,
 } from "./commands/remove-background";
 
@@ -152,6 +154,13 @@ ipcMain.on(ELECTRON_COMMANDS.PASTE_IMAGE, pasteImage);
 ipcMain.on(ELECTRON_COMMANDS.REMOVE_BACKGROUND, removeBackground);
 
 ipcMain.on(ELECTRON_COMMANDS.REMOVE_BACKGROUND_STOP, stopRemoveBackground);
+
+ipcMain.handle(ELECTRON_COMMANDS.SAVE_REMOVE_BACKGROUND, saveRemoveBackground);
+
+ipcMain.handle(
+  ELECTRON_COMMANDS.PREPARE_REMOVE_BACKGROUND_HANDOFF,
+  prepareRemoveBackgroundHandoff,
+);
 
 ipcMain.handle(
   ELECTRON_COMMANDS.EXPORT_REMOVE_BACKGROUND,

@@ -1,0 +1,245 @@
+import React from "react";
+import { ChevronRightIcon } from "lucide-react";
+import { FoldersIcon, useIconHover } from "@/components/animated-icons";
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import GallerySend from "@/components/icons/gallery-send";
+import { cn } from "@/lib/utils";
+import useTranslation from "@/components/hooks/use-translation";
+
+// Building blocks of the numbered side-panel steps, shared by the Upscayl
+// and Remove Background tabs so both panels look the same.
+
+export function formatFileSize(bytes: number, decimals = 1): string {
+  if (bytes === 0) return "0 B";
+
+  const units = ["B", "KB", "MB", "GB", "TB", "PB"];
+  const index = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(1024)),
+    units.length - 1,
+  );
+
+  const size = bytes / Math.pow(1024, index);
+
+  return `${Number(size.toFixed(decimals))} ${units[index]}`;
+}
+
+// One step: its heading and its controls, faded in on mount.
+export const Step = ({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) => (
+  <div className={cn("animate-step-in flex flex-col gap-3", className)}>
+    {children}
+  </div>
+);
+
+// "Step 1  Select Image". Extra children (help badges) follow the title.
+export const StepHeading = ({
+  step,
+  title,
+  children,
+}: {
+  step: string;
+  title: string;
+  children?: React.ReactNode;
+}) => (
+  <div className="step-heading flex items-center gap-2 text-sm">
+    <span className="max-w-full rounded-lg bg-foreground/10 px-2 leading-snug font-medium wrap-break-word">
+      {step}
+    </span>
+    <h3 className="font-medium">{title}</h3>
+    {children}
+  </div>
+);
+
+// Dashed drop zone of the "Select Image" step. Spreads its props onto the
+// button so it can also be a menu trigger.
+export const StepDropzone = ({
+  isDragging,
+  title,
+  subtitle,
+  className,
+  ...props
+}: React.ComponentProps<"button"> & {
+  isDragging: boolean;
+  title: string;
+  subtitle: string;
+}) => (
+  <button
+    type="button"
+    {...props}
+    className={cn(
+      "group flex h-42 w-full flex-col items-center justify-center",
+      "gap-3 rounded-3xl border border-dashed px-5 text-center",
+      "transition-all duration-200",
+      "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      isDragging
+        ? "border-primary bg-primary/5"
+        : "border-border bg-muted/50 hover:border-primary/50 hover:bg-muted/80",
+      className,
+    )}
+  >
+    <GallerySend
+      className={cn(
+        "size-10 text-muted-foreground transition-colors",
+        "group-hover:text-foreground",
+        isDragging && "text-primary",
+      )}
+      strokeWidth={1.65}
+    />
+
+    <div className="flex flex-col items-center gap-1">
+      <span className="text-sm font-semibold tracking-tight">{title}</span>
+
+      <span className="text-xs text-muted-foreground">{subtitle}</span>
+    </div>
+
+    <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-3 py-1">
+      <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+        PNG
+      </span>
+      <span className="text-muted-foreground/40">·</span>
+      <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+        JPG
+      </span>
+      <span className="text-muted-foreground/40">·</span>
+      <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+        WEBP
+      </span>
+    </div>
+  </button>
+);
+
+// Thumbnail, name, size in pixels and file size of the chosen image.
+export const SelectedImageCard = ({
+  src,
+  name,
+  width,
+  height,
+  fileSize,
+}: {
+  src: string;
+  name: string;
+  width?: number | null;
+  height?: number | null;
+  fileSize: number | null;
+}) => (
+  <div className="flex items-center gap-2 rounded-2xl border bg-background/40 p-2">
+    <img
+      src={src}
+      alt=""
+      className="size-16 shrink-0 rounded-xl object-cover"
+    />
+    <div className="min-w-0 space-y-1 text-xs">
+      <p className="truncate font-medium">{name}</p>
+      {width && height ? (
+        <p className="text-muted-foreground">
+          {width} × {height} px
+        </p>
+      ) : null}
+      {fileSize !== null && (
+        <p className="mt-auto text-muted-foreground">
+          {formatFileSize(fileSize)}
+        </p>
+      )}
+    </div>
+  </div>
+);
+
+// The output folder row: folder name, its parent path below, and the full
+// path in a tooltip. `emptyHint` shows under "Choose Folder" when unset.
+export const OutputFolderButton = ({
+  path,
+  emptyHint = "",
+  onClick,
+}: {
+  path: string | null | undefined;
+  emptyHint?: string;
+  onClick: () => void;
+}) => {
+  const t = useTranslation();
+  const outputHover = useIconHover();
+
+  const outputParts = path?.split(/[\\/]/).filter(Boolean) ?? [];
+  const outputFolderName = outputParts.at(-1) ?? path;
+  let outputHint = "";
+  if (path && outputFolderName) {
+    outputHint = path.slice(0, path.lastIndexOf(outputFolderName) - 1);
+  } else {
+    outputHint = emptyHint;
+  }
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="secondary"
+          className="h-auto w-full min-w-0 justify-start gap-3 rounded-2xl p-2 pr-3 text-left shadow-sm"
+          onClick={onClick}
+          {...outputHover.hoverProps}
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground/10">
+            <FoldersIcon ref={outputHover.ref} className="size-4" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate font-semibold text-foreground">
+              {outputFolderName || t("Choose Folder")}
+            </span>
+            {outputHint && (
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {outputHint}
+              </span>
+            )}
+          </span>
+          <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+        </Button>
+      </TooltipTrigger>
+      {path && <TooltipContent className="break-all">{path}</TooltipContent>}
+    </Tooltip>
+  );
+};
+
+// Pointer handlers for the glass `upscayl-button`: tilt and sheen follow the
+// pointer.
+export const glassButtonPointerProps = {
+  onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const horizontalPosition =
+      (event.clientX - bounds.left) / bounds.width - 0.5;
+    const verticalPosition = (event.clientY - bounds.top) / bounds.height - 0.5;
+    const style = event.currentTarget.style;
+    style.setProperty("--glass-x", `${event.clientX - bounds.left}px`);
+    style.setProperty("--glass-y", `${event.clientY - bounds.top}px`);
+    style.setProperty("--tilt-x", `${verticalPosition * -8}deg`);
+    style.setProperty("--tilt-y", `${horizontalPosition * 10}deg`);
+    style.setProperty("--skew-x", `${horizontalPosition * -1.5}deg`);
+  },
+  onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
+    const style = event.currentTarget.style;
+    style.setProperty("--glass-x", "50%");
+    style.setProperty("--glass-y", "50%");
+    style.setProperty("--tilt-x", "0deg");
+    style.setProperty("--tilt-y", "0deg");
+    style.setProperty("--skew-x", "0deg");
+  },
+};
+
+// The big glass action button that ends the steps.
+export const StepActionButton = ({
+  className,
+  ...props
+}: React.ComponentProps<typeof Button>) => (
+  <Button
+    className={cn("upscayl-button", className)}
+    {...glassButtonPointerProps}
+    {...props}
+  />
+);

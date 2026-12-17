@@ -66,6 +66,7 @@ const SliderView = ({
   isMaximized,
   zoomAmount,
   afterLabel,
+  afterSrc,
 }: {
   sanitizedImagePath: string;
   sanitizedUpscaledImagePath: string;
@@ -75,6 +76,8 @@ const SliderView = ({
   isMaximized: boolean;
   zoomAmount: string;
   afterLabel?: string;
+  // A ready-to-use URL (e.g. a blob) that replaces the after image's path.
+  afterSrc?: string;
 }) => {
   const t = useTranslation();
   const upscayledLabel = afterLabel ?? t("Upscayled");
@@ -123,7 +126,7 @@ const SliderView = ({
           />
           <img
             /* USE REGEX TO GET THE FILENAME AND ENCODE IT INTO PROPER FORM IN ORDER TO AVOID ERRORS DUE TO SPECIAL CHARACTERS */
-            src={"file:///" + sanitizedUpscaledImagePath}
+            src={afterSrc || "file:///" + sanitizedUpscaledImagePath}
             alt={upscayledLabel}
             style={{
               objectFit: "contain",

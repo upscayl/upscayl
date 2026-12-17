@@ -150,7 +150,8 @@
   animation: none;
 }
 
-[data-vibrancy] [data-slot="tooltip-content"] svg {
+/* Only the arrow: icons inside tooltip content (lucide) stay visible. */
+.upscayl[data-vibrancy] [data-slot="tooltip-content"] svg:not(.lucide) {
   visibility: hidden;
 }
 

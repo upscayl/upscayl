@@ -1362,10 +1362,10 @@ export const RotateCcwIcon = createLucideAnimatedIcon(
 export const FileImageIcon = createLucideAnimatedIcon(
   "FileImageIcon",
   StaticFileImageIcon,
-  toolbarVariants({ y: [0, -2, 0] }, 0.5),
+  toolbarVariants({ y: [0, -3, 0, -1, 0] }, 0.6),
 );
 export const ShieldCheckIcon = createLucideAnimatedIcon(
   "ShieldCheckIcon",
   StaticShieldCheckIcon,
-  toolbarVariants({ scale: [1, 1.15, 1] }, 0.5),
+  toolbarVariants({ scale: [1, 1.15, 1] }),
 );
