@@ -42,7 +42,7 @@ import {
   CircleHelpIcon as LucideHelp,
   Columns2Icon as LucideColumns2,
   InfoIcon as LucideInfo,
-  LensIcon as LucideLens,
+  Lens as LucideLens,
   MaximizeIcon as LucideMaximize,
   MinimizeIcon as LucideMinimize,
   RotateCcwIcon as LucideRotateCcw,
@@ -1359,13 +1359,72 @@ export const RotateCcwIcon = createLucideAnimatedIcon(
   toolbarVariants({ rotate: [0, -360] }, 0.6),
 );
 
-export const FileImageIcon = createLucideAnimatedIcon(
-  "FileImageIcon",
-  StaticFileImageIcon,
-  toolbarVariants({ y: [0, -3, 0, -1, 0] }, 0.6),
-);
-export const ShieldCheckIcon = createLucideAnimatedIcon(
+export const ShieldCheckIcon = createSvgIcon(
   "ShieldCheckIcon",
+  (controls) => (
+    <>
+      <motion.path
+        animate={controls}
+        style={centered}
+        d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+        variants={{
+          normal: { scale: 1 },
+          animate: {
+            scale: [1, 1.12, 1],
+            transition: { duration: 0.45, ease: "easeOut" },
+          },
+        }}
+      />
+      <motion.path
+        animate={controls}
+        d="m9 12 2 2 4-4"
+        variants={{
+          normal: { pathLength: 1, opacity: 1 },
+          animate: {
+            pathLength: [0, 1],
+            opacity: [0, 1],
+            transition: { duration: 0.4, delay: 0.15 },
+          },
+        }}
+      />
+    </>
+  ),
   StaticShieldCheckIcon,
-  toolbarVariants({ scale: [1, 1.15, 1] }),
+);
+
+export const FileImageIcon = createSvgIcon(
+  "FileImageIcon",
+  (controls) => (
+    <motion.g
+      animate={controls}
+      style={centered}
+      variants={{
+        normal: { rotate: 0, y: 0 },
+        animate: {
+          rotate: [0, -8, 6, 0],
+          y: [0, -1.5, 0],
+          transition: { duration: 0.6, ease: "easeInOut" },
+        },
+      }}
+    >
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+      <motion.circle
+        animate={controls}
+        cx="10"
+        cy="12"
+        r="2"
+        variants={{
+          normal: { scale: 1 },
+          animate: {
+            scale: [1, 0.4, 1],
+            transition: { duration: 0.5, delay: 0.1 },
+          },
+        }}
+        style={centered}
+      />
+      <path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22" />
+    </motion.g>
+  ),
+  StaticFileImageIcon,
 );
