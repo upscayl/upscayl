@@ -1,0 +1,315 @@
+{
+  "TITLE": "Upscayl",
+  "INTRO": "Vi presenterar Upscayl Cloud!",
+  "HEADER": {
+    "GITHUB_BUTTON_TITLE": "Ge oss en stjärna på GitHub 😁",
+    "DESCRIPTION": "AI-bilduppskalning"
+  },
+  "FOOTER": {
+    "NEWS_TITLE": "Upscayl-nyheter",
+    "COPYRIGHT": "Upphovsrätt ©",
+    "TITLE": "Av ",
+    "LINK_TITLE": "Upscayl-teamet"
+  },
+  "SETTINGS": {
+    "TITLE": "Inställningar",
+    "CHANGE_LANGUAGE": {
+      "TITLE": "Byt språk"
+    },
+    "IMAGE_COMPRESSION": {
+      "TITLE": "Bildkomprimering",
+      "DESCRIPTION": "PNG-komprimering är förlustfri, så den kanske inte minskar filstorleken nämnvärt och högre komprimeringsvärden kan påverka prestandan. JPG- och WebP-komprimering är förstörande."
+    },
+    "CUSTOM_MODELS": {
+      "TITLE": "Lägg till egna modeller",
+      "BUTTON_FOLDER": "Välj mapp",
+      "DESCRIPTION": "Du kan enkelt lägga till egna modeller. För mer information:",
+      "LINK_TITLE": "Arkiv för egna modeller"
+    },
+    "CUSTOM_INPUT_RESOLUTION": {
+      "TITLE": "Anpassad utdatabredd",
+      "RESTART": "Kräver omstart",
+      "DESCRIPTION": "Använd en anpassad bredd för utdatabilderna. Höjden justeras automatiskt. Om detta aktiveras åsidosätts skalningsinställningen."
+    },
+    "DONATE": {
+      "DESCRIPTION": "Om du gillar det vi gör :)",
+      "BUTTON_TITLE": "💎 Donera"
+    },
+    "GPU_ID_INPUT": {
+      "TITLE": "GPU-ID",
+      "DESCRIPTION": "Läs dokumentationen för Upscayl för mer information.",
+      "ADDITIONAL_DESCRIPTION": "Aktivera prestandaläge i Windows för bättre resultat."
+    },
+    "IMAGE_FORMAT": {
+      "TITLE": "Spara bild som",
+      "PNG": "PNG",
+      "JPG": "JPG",
+      "WEBP": "WEBP"
+    },
+    "COPY_METADATA": {
+      "TITLE": "Kopiera bildmetadata",
+      "DESCRIPTION": "Behåll ursprungliga bildmetadata (EXIF) i den uppskalade bilden.",
+      "SUGGEST_JPG_TITLE": "Rekommenderat formatbyte",
+      "SUGGEST_JPG_DESCRIPTION": "För bättre metadatakompatibilitet mellan olika system rekommenderar vi JPG-formatet. Vill du byta?",
+      "CHANGE_TO_JPG": "Byt till JPG",
+      "KEEP_CURRENT_FORMAT": "Behåll {format}"
+    },
+    "IMAGE_SCALE": {
+      "TITLE": "Bildskala",
+      "DESCRIPTION": "Allt över 4X (förutom 16X dubbel uppskalning) ändrar bara bildstorleken och använder inte AI-uppskalning.",
+      "WARNING": "Allt över 5X kan orsaka prestandaproblem på vissa enheter!",
+      "ADDITIONAL_WARNING": "Detta kan orsaka prestandaproblem på vissa enheter!"
+    },
+    "LOG_AREA": {
+      "ON_COPY": "Kopierat ✅",
+      "BUTTON_TITLE": "Kopiera loggar 📋",
+      "NO_LOGS": "Inga loggar att visa"
+    },
+    "OVERWRITE_TOGGLE": {
+      "TITLE": "Skriv över tidigare uppskalning",
+      "DESCRIPTION": "Om detta är aktiverat bearbetar Upscayl bilden på nytt i stället för att läsa in den direkt."
+    },
+    "RESET_SETTINGS": {
+      "BUTTON_TITLE": "Återställ Upscayl",
+      "ALERT": "Upscayl har återställts. Starta om appen."
+    },
+    "SAVE_OUTPUT_FOLDER": {
+      "TITLE": "Spara utdatamapp",
+      "DESCRIPTION": "Om detta är aktiverat sparas utdatamappen mellan sessioner."
+    },
+    "AUTO_UPDATE": {
+      "TITLE": "Uppdatera Upscayl automatiskt",
+      "DESCRIPTION": "Om detta är aktiverat söker appen efter nya uppdateringar och meddelar dig."
+    },
+    "ENABLE_CONTRIBUTION": {
+      "TITLE": "Hjälp till att förbättra Upscayl",
+      "DESCRIPTION": "Om detta är aktiverat samlar Upscayl in anonyma användningsdata för att förbättra appens gränssnitt och funktioner."
+    },
+    "THEME": {
+      "TITLE": "Upscayl-tema"
+    },
+    "LANGUAGE": {
+      "TITLE": "Upscayl-språk"
+    },
+    "CUSTOM_TILE_SIZE": {
+      "TITLE": "Anpassad rutstorlek",
+      "DESCRIPTION": "Använd en anpassad rutstorlek för att dela upp bilden. Det kan snabba upp bildbehandlingen genom att minska antalet rutor som skapas."
+    },
+    "TURN_OFF_NOTIFICATIONS": {
+      "TITLE": "Stäng av aviseringar",
+      "DESCRIPTION": "Om detta är aktiverat skickar Upscayl inga systemaviseringar när en uppskalning lyckas eller misslyckas."
+    },
+    "SUPPORT": {
+      "TITLE": "Har du problem?",
+      "DOCS_BUTTON_TITLE": "🙏 Få hjälp",
+      "EMAIL_BUTTON_TITLE": "📧 Mejla utvecklaren"
+    },
+    "TTA_MODE": {
+      "TITLE": "TTA-läge",
+      "DESCRIPTION": "Aktivera Test Time Augmentation för bättre resultat, som att ta bort artefakter, men bearbetningstiden blir 8 gånger längre!"
+    },
+    "SYSTEM_INFO": {
+      "TITLE": "Systeminformation"
+    }
+  },
+  "APP": {
+    "TITLE": "Upscayl",
+    "BATCH_MODE": {
+      "TITLE": "Batchuppskalning",
+      "DESCRIPTION": "Låter dig skala upp alla filer i en mapp på en gång"
+    },
+    "FILE_SELECTION": {
+      "TITLE": "Steg 1",
+      "BATCH_MODE_TYPE": "Välj mapp",
+      "SINGLE_MODE_TYPE": "Välj bild"
+    },
+    "MODEL_SELECTION": {
+      "TITLE": "Steg 2",
+      "DESCRIPTION": "Välj AI-modell",
+      "IMPORTED_CUSTOM_MODELS": "Importerade egna modeller",
+      "BEFORE": "Före",
+      "AFTER": "Efter",
+      "ZOOM": "Zooma",
+      "MODELS": {
+        "upscayl-standard-4x": {
+          "NAME": "Upscayl Standard",
+          "DESCRIPTION": "Lämplig för de flesta bilder."
+        },
+        "upscayl-lite-4x": {
+          "NAME": "Upscayl Lite",
+          "DESCRIPTION": "Lämplig för de flesta bilder. Snabb uppskalning med minimal kvalitetsförlust."
+        },
+        "remacri-4x": {
+          "NAME": "Remacri (icke-kommersiell)",
+          "DESCRIPTION": "För naturliga bilder. Ökad skärpa och detaljrikedom. Ej för kommersiellt bruk."
+        },
+        "ultramix-balanced-4x": {
+          "NAME": "Ultramix (icke-kommersiell)",
+          "DESCRIPTION": "För naturliga bilder med god balans mellan skärpa och detaljrikedom."
+        },
+        "ultrasharp-4x": {
+          "NAME": "Ultrasharp (icke-kommersiell)",
+          "DESCRIPTION": "För naturliga bilder med fokus på skärpa."
+        },
+        "digital-art-4x": {
+          "NAME": "Digital konst",
+          "DESCRIPTION": "För digital konst och illustrationer."
+        },
+        "high-fidelity-4x": {
+          "NAME": "High Fidelity",
+          "DESCRIPTION": "För alla typer av bilder med fokus på realistiska detaljer och jämna texturer."
+        }
+      }
+    },
+    "DOUBLE_UPSCAYL": {
+      "TITLE": "Dubbel uppskalning",
+      "DESCRIPTION": "Aktivera detta alternativ för att skala upp en bild två gånger. Observera att bearbetningstiden kan öka avsevärt och att prestandaproblem kan uppstå vid skalning över 4X."
+    },
+    "OUTPUT_PATH_SELECTION": {
+      "TITLE": "Steg 3",
+      "MAC_APP_STORE_ALERT": "På grund av säkerhetsbegränsningar i macOS App Store kräver Upscayl att du väljer en utdatamapp varje gång du startar appen.\n\nFör att undvika detta kan du spara en förvald utdatamapp permanent under fliken 'Inställningar' i Upscayl.",
+      "NOT_SELECTED": "Ej vald",
+      "DEFAULT_IMG_PATH": "Standard är bildens sökväg",
+      "DEFAULT_FOLDER_PATH": "Standard är mappens sökväg",
+      "BUTTON_TITLE": "Välj utdatamapp"
+    },
+    "SCALE_SELECTION": {
+      "TITLE": "Steg 4",
+      "FROM_TITLE": "Skala upp från ",
+      "TO_TITLE": " till ",
+      "NO_OUTPUT_FOLDER_ALERT": "Välj en utdatamapp först",
+      "START_BUTTON_TITLE": "Skala upp 🚀",
+      "IN_PROGRESS_BUTTON_TITLE": "Skalar upp ⏳"
+    },
+    "MORE_OPTIONS_DRAWER": {
+      "RESET_BUTTON_TITLE": "Återställ bild",
+      "LENS_VIEW_TITLE": "Luppvy",
+      "SLIDER_VIEW_TITLE": "Reglagevy",
+      "ZOOM_AMOUNT_TITLE": "Zoomnivå",
+      "TOTAL_UPSCAYLS": "Uppskalningar totalt",
+      "TOTAL_BATCH_UPSCAYLS": "Batchuppskalningar totalt",
+      "TOTAL_IMAGE_UPSCAYLS": "Bilduppskalningar totalt",
+      "TOTAL_DOUBLE_UPSCAYLS": "Dubbla uppskalningar totalt",
+      "AVERAGE_UPSCAYL_TIME": "Genomsnittlig uppskalningstid",
+      "LAST_UPSCAYL_DURATION": "Senaste uppskalningstid",
+      "LAST_USED_AT": "Senast använd"
+    },
+    "PROGRESS_BAR": {
+      "BATCH_UPSCAYL_IN_PROGRESS_TITLE": "Batchuppskalning pågår:",
+      "IN_PROGRESS_TITLE": "Upscayl gör sin magi...",
+      "STOP_BUTTON_TITLE": "Stoppa"
+    },
+    "RESET_BUTTON_TITLE": "Återställ",
+    "RIGHT_PANE_INFO": {
+      "SELECT_FOLDER": "Välj en mapp",
+      "SELECT_IMAGE": "Välj en bild",
+      "SELECT_FOLDER_DESCRIPTION": "Se till att mappen inte innehåller något annat än PNG-, JPG-, JPEG- och WebP-bilder.",
+      "SELECT_IMAGES_DESCRIPTION": "Välj eller dra och släpp en PNG-, JPG-, JPEG- eller WebP-bild.",
+      "PASTE_IMAGE_DESCRIPTION": "Tryck på Ctrl+V eller ⌘+V för att klistra in en bild från urklipp"
+    },
+    "PROGRESS": {
+      "PROCESSING_TITLE": "Bearbetar bilden...",
+      "SCALING_CONVERTING_TITLE": "Skalar och konverterar bilden...",
+      "WAIT_TITLE": "Vänta lite...",
+      "SUCCESS_TITLE": "Uppskalningen lyckades!",
+      "BATCH": {
+        "SELECTED_FOLDER_TITLE": "Vald mapp:",
+        "DONE_TITLE": "Allt klart!",
+        "OPEN_UPSCAYLED_FOLDER_TITLE": "Öppna utdatamappen"
+      }
+    },
+    "SLIDER": {
+      "ORIGINAL_TITLE": "Original",
+      "UPSCAYLED_TITLE": "Uppskalad"
+    },
+    "DIALOG_BOX": {
+      "CLOSE": "Stäng"
+    }
+  },
+  "ERRORS": {
+    "GPU_ERROR": {
+      "TITLE": "GPU-fel",
+      "DESCRIPTION": "Ett problem uppstod med grafikkortet (GPU). Läs dokumentationen för felsökning! ({data})"
+    },
+    "COPY_ERROR": {
+      "TITLE": "Kopiera fel",
+      "DESCRIPTION": ""
+    },
+    "READ_WRITE_ERROR": {
+      "TITLE": "Läs-/skrivfel",
+      "DESCRIPTION": "Kontrollera att sökvägen är korrekt och att du har rätt läs- och skrivbehörigheter\n({data})"
+    },
+    "TILE_SIZE_ERROR": {
+      "TITLE": "Fel",
+      "DESCRIPTION": "Rutstorleken är felaktig. Ändra rutstorleken i inställningarna eller ange 0 ({data})"
+    },
+    "EXCEPTION_ERROR": {
+      "TITLE": "Undantagsfel",
+      "DESCRIPTION": "Ett fel inträffade i Upscayl. Det är möjligt att binärfilen för Upscayl inte kunde köra kommandona korrekt. Kontrollera loggarna för mer information. Du kan skapa ett ärende i GitHub-arkivet för Upscayl för att få hjälp."
+    },
+    "GENERIC_ERROR": {
+      "TITLE": "Fel"
+    },
+    "NO_OUTPUT_FOLDER_ERROR": {
+      "TITLE": "Välj utdatamapp",
+      "DESCRIPTION": "Välj en utdatamapp först"
+    },
+    "INVALID_IMAGE_ERROR": {
+      "TITLE": "Ogiltig bild",
+      "DESCRIPTION": "Välj eller klistra in en bild med en giltig filändelse som PNG, JPG, JPEG, JFIF eller WebP.",
+      "ADDITIONAL_DESCRIPTION": "Dra och släpp en bild",
+      "CLIPBOARD_DESCRIPTION": "Ingen bildfil hittades i urklipp att klistra in!"
+    },
+    "NO_IMAGE_ERROR": {
+      "TITLE": "Ingen bild vald",
+      "DESCRIPTION": "Välj en bild att skala upp"
+    },
+    "METADATA_ERROR": {
+      "TITLE": "Fel vid metadatakopiering",
+      "DESCRIPTION": "Det gick inte att kopiera metadata från originalbilden till den skapade bilden. ({data})"
+    },
+    "OPEN_DOCS_TITLE": "Öppna dokumentation",
+    "OPEN_DOCS_BUTTON_TITLE": "Felsök"
+  },
+  "WARNING": {
+    "GENERIC_WARNING": {
+      "TITLE": "Varning"
+    },
+    "METADATA_FORMAT": {
+      "TITLE": "Metadatavarning",
+      "DESCRIPTION": "På vissa system kanske metadata inte visas i andra format än JPG. Använd särskilda verktyg för att visa metadata vid behov."
+    }
+  },
+  "UPSCAYL_CLOUD": {
+    "COMING_SOON": "Kommer snart!",
+    "CATCHY_PHRASE_1": "Slipp fel, hårdvaruproblem, kvalitetskompromisser och långa laddningstider!",
+    "CATCHY_PHRASE_2": "🌐 Skala upp var som helst, när som helst, på valfri enhet\n☁️ Inget grafikkort eller särskild hårdvara krävs\n👩 Ansiktsförbättring\n🦋 Över 10 modeller att välja mellan\n🏎 5x snabbare än Upscayl Desktop\n🎞 Videouppskalning\n💰 Kommersiell användning\n😴 Skala upp medan du sover",
+    "ALREADY_REGISTERED_ALERT": "Tack {name}! Det verkar som att din e-postadress redan är registrerad :D Om så inte är fallet, försök igen.",
+    "ADD_SUCCESS": "Tack för att du ställt dig på väntelistan! Vi meddelar dig när Upscayl Cloud är redo för dig.",
+    "INCORRECT_FIELDS_ALERT": "Fyll i alla fält korrekt.",
+    "JOIN_WAITLIST": "Gå med på väntelistan",
+    "DONT_SHOW_AGAIN": "Visa inte igen"
+  },
+  "ONBOARDING_DIALOG": {
+    "NEXT_BUTTON_TITLE": "Nästa",
+    "BACK_BUTTON_TITLE": "Tillbaka",
+    "GET_STARTED_BUTTON_TITLE": "Kom igång",
+    "SETTINGS_NOTE": "Du kan alltid ändra dessa inställningar senare.",
+    "STEP_1": {
+      "TITLE": "Välkommen till Upscayl 🎉",
+      "DESCRIPTION": "Kom igång med några snabba steg."
+    },
+    "STEP_2": {
+      "TITLE": "Välj dina inställningar 🎨",
+      "DESCRIPTION": "Konfigurera dina grundinställningar."
+    },
+    "STEP_3": {
+      "TITLE": "Hur använder jag Upscayl? 🚀",
+      "DESCRIPTION": "Titta på den här korta videon för att lära dig mer om de nya funktionerna."
+    },
+    "STEP_4": {
+      "TITLE": "Nu är allt klart! 🎉",
+      "DESCRIPTION": "Du är redo att börja skala upp bilder med Upscayl!"
+    }
+  }
+}
