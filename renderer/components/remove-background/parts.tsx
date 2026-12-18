@@ -12,7 +12,6 @@ export const PanelCard = ({
 }) => (
   <div
     className={cn(
-      // Same card surface as the Upscayl sidebar steps.
       "rounded-2xl border border-foreground/10 bg-foreground/7 p-3 shadow-sm",
       className,
     )}
@@ -68,7 +67,6 @@ export const BackdropSwatch = ({
     onClick={() => onSelect(value)}
     style={value === ALPHA_BACKDROP ? undefined : { backgroundColor: value }}
     className={cn(
-      // Disabled swatches only fade slightly, so their colors stay true.
       "flex items-center justify-center border border-foreground/10 transition-shadow disabled:pointer-events-none disabled:opacity-80",
       value === ALPHA_BACKDROP && "transparency-grid",
       className,
@@ -82,7 +80,6 @@ export const BackdropSwatch = ({
   </button>
 );
 
-// Keeps the start and the extension visible, e.g. "Screenshot …15 PM.png".
 export const middleTruncate = (value: string, max = 24) => {
   if (value.length <= max) return value;
   const keep = max - 1;

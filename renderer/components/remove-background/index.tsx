@@ -108,7 +108,6 @@ const TIPS = [
 ];
 
 const stageOrder: RemoveBackgroundStage[] = ["decode", "inference", "encode"];
-// Stage names the WithoutBG engine sends, mapped to ours.
 const ENGINE_STAGES: Record<string, RemoveBackgroundStage> = {
   "loading-model": "decode",
   "removing-background": "inference",
@@ -139,11 +138,9 @@ const BACKDROP_PRESETS = [
   "#14261C",
   "#17235E",
 ] as const;
-// The floating toolbar shows the backdrops applied most recently.
 const MAX_RECENT_BACKDROPS = 3;
 const MAX_FEATHER = 10;
 const MIN_ZOOM = 100;
-// Long side of the feather preview render; the radius is scaled to match.
 const PREVIEW_MAX_SIDE = 1600;
 
 const imageUrl = (filePath: string) =>
@@ -204,20 +201,14 @@ const RemoveBackground = ({
   const [stage, setStage] = useState<RemoveBackgroundStage | null>(null);
   const [error, setError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
-  // Drag state of the side panel's drop zone, kept apart from the canvas one.
   const [isStepDragging, setIsStepDragging] = useState(false);
-  // Like the Upscayl tab's view toggle: the plain cutout, or a before/after
-  // slider. Only used once a cutout exists.
   const [viewMode, setViewMode] = useState<"cutout" | "slider">("cutout");
   const [showOriginal, setShowOriginal] = useState(false);
-  // Holding Space (or the Compare button) shows the original without
-  // changing the persistent toggle.
   const [peek, setPeek] = useState(false);
   const [backdrop, setBackdrop] = useState<string>(ALPHA_BACKDROP);
   const [recentBackdrops, setRecentBackdrops] = useAtom(
     removeBackgroundRecentColorsAtom,
   );
-  // Most recent first, one entry per color (hex compared case-insensitively).
   const rememberBackdrop = (value: string) => {
     setRecentBackdrops((current) =>
       [
@@ -226,39 +217,27 @@ const RemoveBackground = ({
       ].slice(0, MAX_RECENT_BACKDROPS),
     );
   };
-  // Side panel choices are applied and remembered for the toolbar.
   const applyBackdrop = (value: string) => {
     setBackdrop(value);
     rememberBackdrop(value);
   };
   const [feather, setFeather] = useState(0);
-  // A string, like the Upscayl tab, so the shared ZoomSlider can drive it.
   const [zoom, setZoom] = useState(`${MIN_ZOOM}`);
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  // Folder picked in this tab for the current image. Cleared on every new
-  // image, like the Upscayl tab resets to the image's folder.
   const [pickedOutputDir, setPickedOutputDir] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [savedPath, setSavedPath] = useState("");
   const [exporting, setExporting] = useState(false);
   const [sendingToUpscayl, setSendingToUpscayl] = useState(false);
-  // Feathered cutout rendered in the renderer; empty when feather is 0.
   const [featheredUrl, setFeatheredUrl] = useState("");
   const sectionRef = useRef<HTMLDivElement>(null);
-  // The side panel island; tooltips inside it are kept within it.
   const [panelEl, setPanelEl] = useState<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const panDrag = useRef<{ x: number; y: number } | null>(null);
-  // Run whose engine events this tab accepts; 0 when none. Events from a
-  // stopped or replaced run carry an older id and are ignored.
   const activeRunId = useRef(0);
   const nextRunId = useRef(0);
-  // Latest status for callbacks that may run with an older closure (the
-  // handoff from the Upscayl tab starts processing after an await).
   const statusRef = useRef(status);
   statusRef.current = status;
-  // Latest translator, so the IPC listeners don't re-subscribe (and stop a
-  // running job) when the language changes.
   const tRef = useRef(t);
   tRef.current = t;
   // Latest path asked for. Lets a slow import notice it was superseded.
@@ -282,9 +261,6 @@ const RemoveBackground = ({
     backdrop !== ALPHA_BACKDROP &&
     !(BACKDROP_PRESETS as readonly string[]).includes(backdrop);
 
-  // Output folder, chosen the way the Upscayl tab does it: a remembered
-  // folder wins, otherwise the image's own folder. App Store builds can
-  // only write to a folder the user picked.
   const imageDir = inputPath ? getDirectoryFromPath(inputPath) : "";
   const outputDir =
     pickedOutputDir ||
@@ -296,9 +272,6 @@ const RemoveBackground = ({
     ? `${getBaseFileName(getFilenameFromPath(inputPath))}-no-background.png`
     : "";
 
-  // Live feather preview. Debounced so dragging the slider stays smooth.
-  // The previous URL is revoked only after its replacement is shown, so the
-  // preview never flashes a broken image.
   const featheredUrlRef = useRef("");
   const composeRequest = useRef(0);
   const showFeatheredUrl = (next: string) => {
@@ -313,15 +286,12 @@ const RemoveBackground = ({
       showFeatheredUrl("");
       return;
     }
-    // Only the newest compose result may update the preview.
     const request = ++composeRequest.current;
     const timer = window.setTimeout(() => {
       composeCutout({
         url: imageUrl(resultPath),
         backdrop: ALPHA_BACKDROP,
         feather,
-        // A smaller render keeps slider drags smooth on large images. The
-        // backdrop preview is plain CSS, so only feathering needs this.
         maxSide: PREVIEW_MAX_SIDE,
       })
         .then((blob) => {
@@ -335,7 +305,6 @@ const RemoveBackground = ({
     return () => {
       window.clearTimeout(timer);
     };
-    // showFeatheredUrl only touches refs and a state setter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, resultPath, feather]);
   useEffect(
@@ -347,8 +316,6 @@ const RemoveBackground = ({
     [],
   );
 
-  // PNG bytes for the current look, or undefined when the generated cutout
-  // can be used as-is (alpha backdrop, no feathering).
   const renderResultData = async (): Promise<Uint8Array | undefined> => {
     if (backdrop === ALPHA_BACKDROP && feather === 0) return undefined;
     const blob = await composeCutout({
@@ -359,13 +326,7 @@ const RemoveBackground = ({
     return new Uint8Array(await blob.arrayBuffer());
   };
 
-  // Auto-save, like the Upscayl tab: the raw cutout is written to the output
-  // folder as soon as it is ready. That is a plain file copy in the main
-  // process, so it costs nothing here. Backdrop, feathering or folder changes
-  // are not re-saved automatically (re-rendering a large image on every
-  // change made the app lag); they mark the output unsaved until Save.
   const saveRequest = useRef(0);
-  // The look last written to disk, compared with the current one.
   const [savedLook, setSavedLook] = useState("");
   const lookKey = (look: { backdrop: string; feather: number }) =>
     `${resultPath}|${outputDir}|${look.backdrop}|${look.feather}`;
@@ -405,7 +366,6 @@ const RemoveBackground = ({
     }
   };
 
-  // Manual save of the current look, at full resolution.
   const saveResult = async () => {
     if (status !== "complete" || !resultPath || !outputDir) return;
     const look = { backdrop, feather };
@@ -434,16 +394,11 @@ const RemoveBackground = ({
       setSavedLook("");
       return;
     }
-    // App Store builds may not have a folder yet; Save covers that later.
     if (!outputDir) return;
-    // A new cutout always starts as alpha with no feathering.
     void writeResult({ backdrop: ALPHA_BACKDROP, feather: 0 });
-    // Only a new cutout triggers an automatic save.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, resultPath]);
 
-  // Export: save a copy of the current result anywhere, through the native
-  // save dialog. Auto-save keeps running alongside it.
   const exportResult = async () => {
     if (status !== "complete" || !resultPath || exporting) return;
     setExporting(true);
@@ -478,8 +433,6 @@ const RemoveBackground = ({
     }
   };
 
-  // Send to Upscayl: the plain cutout as-is, or, when a backdrop or
-  // feathering is applied, a full-size render of the current look.
   const sendResultToUpscayl = async () => {
     if (
       !onSendToUpscayl ||
@@ -515,7 +468,6 @@ const RemoveBackground = ({
     }
   };
 
-  // Keeps the zoomed image from being dragged out of the canvas.
   const clampPan = (
     next: { x: number; y: number },
     level: number = zoomLevel,
@@ -531,11 +483,9 @@ const RemoveBackground = ({
     };
   };
 
-  // The ZoomSlider sets the zoom directly; keep the pan inside the new bounds.
   useEffect(() => {
     if (zoomLevel <= MIN_ZOOM) setPan({ x: 0, y: 0 });
     else setPan((current) => clampPan(current, zoomLevel));
-    // clampPan only reads a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoomLevel]);
 
@@ -614,8 +564,6 @@ const RemoveBackground = ({
     if (typeof path === "string") await importImage(path);
   };
 
-  // Same as the Upscayl tab's output step: the picked folder becomes the
-  // saved output path, and cancelling clears it.
   const chooseOutputFolder = async () => {
     const path = await window.electron.invoke(ELECTRON_COMMANDS.SELECT_FOLDER);
     if (typeof path === "string") {
@@ -695,7 +643,6 @@ const RemoveBackground = ({
 
   useEffect(() => {
     const onProgress = (_event: unknown, payload: RemoveBackgroundProgress) => {
-      // The engine reports its own stage names; accept both spellings.
       const reported = payload?.stage as string | undefined;
       const next = reported ? (ENGINE_STAGES[reported] ?? reported) : "";
       if (
@@ -717,8 +664,6 @@ const RemoveBackground = ({
       setShowOriginal(false);
     };
     const onError = (_event: unknown, payload: RemoveBackgroundError) => {
-      // Errors from a stopped or replaced run (including its "cancelled"
-      // error) carry an old run id; only the current run can fail the tab.
       if (payload?.runId !== activeRunId.current) return;
       activeRunId.current = 0;
       setStatus("error");
@@ -747,9 +692,6 @@ const RemoveBackground = ({
     };
   }, []);
 
-  // Keyboard: R re-runs, Enter re-runs from the primary button, hold Space to
-  // peek at the original. The tab stays mounted while hidden, so ignore keys
-  // unless this screen is actually visible.
   useEffect(() => {
     const isEditable = (target: EventTarget | null) => {
       const el = target as HTMLElement | null;
@@ -759,7 +701,6 @@ const RemoveBackground = ({
           ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))
       );
     };
-    // Space activates focused buttons natively; leave those alone.
     const isInteractive = (target: EventTarget | null) => {
       const el = target as HTMLElement | null;
       return (
@@ -770,7 +711,6 @@ const RemoveBackground = ({
         )
       );
     };
-    // An open Radix dialog, menu, or popover owns the keyboard.
     const OVERLAY_SELECTOR =
       '[role="dialog"][data-state="open"],[role="menu"][data-state="open"],[data-radix-popper-content-wrapper]';
     const overlayOpen = (target: EventTarget | null) => {
@@ -791,11 +731,9 @@ const RemoveBackground = ({
       if (!visible() || isEditable(event.target)) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (overlayOpen(event.target)) return;
-      // Space peeks only once there is a cutout to compare against.
       if (
         event.code === "Space" &&
         status === "complete" &&
-        // The slider view compares by itself.
         viewMode !== "slider"
       ) {
         if (isInteractive(event.target)) return;
@@ -806,7 +744,6 @@ const RemoveBackground = ({
         !event.repeat &&
         status === "ready"
       ) {
-        // The model is deterministic, so R only runs before a cutout exists.
         startProcessing();
       }
     };
@@ -822,7 +759,6 @@ const RemoveBackground = ({
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-    // startProcessing reads the latest status/inputPath through closure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, inputPath, viewMode]);
 
@@ -835,7 +771,6 @@ const RemoveBackground = ({
       : 1;
 
   return (
-    // Islands, like the Upscayl tab: canvas on the left, side panel on the right.
     <div ref={sectionRef} className="flex size-full min-h-0 gap-2">
       {status === "empty" ? (
         <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-4xl border bg-card">
@@ -855,7 +790,6 @@ const RemoveBackground = ({
                 }}
                 onDragLeave={(event) => {
                   event.preventDefault();
-                  // Ignore leaves into child elements; only reset when the pointer exits the zone.
                   if (event.currentTarget.contains(event.relatedTarget as Node))
                     return;
                   setIsDragging(false);
@@ -1050,8 +984,6 @@ const RemoveBackground = ({
       ) : (
         <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-4xl border bg-card">
           <DotPattern className="inset-0 [mask-image:none] text-foreground/[0.09]" />
-          {/* The image area takes whatever height the toolbar leaves, so the
-                image always scales to fit above it. */}
           <div
             ref={canvasRef}
             className={cn(
@@ -1061,8 +993,6 @@ const RemoveBackground = ({
                 "cursor-grab active:cursor-grabbing",
             )}
             onPointerDown={(event) => {
-              // The slider view zooms toward the pointer instead of
-              // panning, like the Upscayl tab.
               if (event.button !== 0 || zoomLevel <= MIN_ZOOM || sliderActive)
                 return;
               event.currentTarget.setPointerCapture(event.pointerId);
@@ -1092,8 +1022,6 @@ const RemoveBackground = ({
                 className="absolute inset-0 flex items-center justify-center px-6 pt-6 pb-2 sm:px-10 sm:pt-10"
                 style={{ containerType: "size" }}
               >
-                {/* Sized to the image so the slider stops at its edges, and
-                      filled with the backdrop like the cutout view. */}
                 <div
                   className={cn(
                     "overflow-hidden rounded-md shadow-2xl ring-1 shadow-black/40 ring-foreground/10",
@@ -1128,8 +1056,6 @@ const RemoveBackground = ({
                     alt={previewAlt}
                     draggable="false"
                     onLoad={(event) => {
-                      // The feather preview is rendered smaller; its size
-                      // is not the image's size.
                       if (
                         (showingCutout && !featheredUrl) ||
                         status !== "complete"
@@ -1158,12 +1084,8 @@ const RemoveBackground = ({
             )}
           </div>
 
-          {/* Pinned to the bottom of the island, below the image area, so it
-                is always visible and never covers the image. */}
           <div
             className="relative z-20 flex shrink-0 items-center justify-center px-2 pt-2 pb-6"
-            // Toolbar clicks must not start a canvas pan (pointer capture
-            // would swallow the Compare button's release).
             onPointerDown={(event) => event.stopPropagation()}
           >
             <div
@@ -1171,7 +1093,6 @@ const RemoveBackground = ({
               className="inline-flex max-w-full items-center gap-2 overflow-x-auto rounded-4xl border bg-popover/75 p-2 shadow-lg backdrop-blur-xl transition-transform **:data-[slot=separator]:my-auto"
             >
               <div className="flex shrink-0 items-center gap-0.5 rounded-full border bg-background/40 p-0.5">
-                {/* Same view toggle as the Upscayl tab's toolbar. */}
                 {[
                   {
                     value: "cutout" as const,
@@ -1207,8 +1128,6 @@ const RemoveBackground = ({
                   <Button
                     aria-label={t("Compare")}
                     aria-pressed={peek}
-                    // Compare needs a cutout; zoom works on the original too.
-                    // The slider view already compares.
                     disabled={!hasCutout || sliderActive}
                     variant={peek ? "default" : "ghost"}
                     size="icon-sm"
@@ -1263,7 +1182,6 @@ const RemoveBackground = ({
                 </>
               )}
               <Separator orientation="vertical" className="h-6 w-px shrink-0" />
-              {/* Same drawer as the Upscayl tab's info button. */}
               <ToolbarInfoDrawer
                 label={t("Image info")}
                 className="shrink-0"
@@ -1373,15 +1291,12 @@ const RemoveBackground = ({
         </section>
       )}
 
-      {/* Numbered steps on the right, the same as the Upscayl tab's side panel.
-          Hidden on the empty drop page, which keeps the full width. */}
       {status !== "empty" && (
         <aside
           ref={setPanelEl}
           className="relative flex min-w-xs flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel"
         >
           <div className="animate-step-in animate flex h-full min-h-0 max-w-[320px] flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
-            {/* STEP 1 */}
             <Step>
               <StepHeading step={t("Step 1")} title={t("Select Image")} />
               <StepDropzone
@@ -1414,7 +1329,6 @@ const RemoveBackground = ({
               )}
             </Step>
 
-            {/* STEP 2: only shown once there is a cutout to adjust. */}
             {hasCutout && (
               <Step>
                 <StepHeading step={t("Step 2")} title={t("Adjust Cutout")} />
@@ -1445,8 +1359,6 @@ const RemoveBackground = ({
                       ))}
                       <ColorPicker
                         className="w-full"
-                        // Uncontrolled: a hex round-trip would drop the hue
-                        // of dark or grey colors while dragging.
                         defaultValue={
                           backdrop === ALPHA_BACKDROP
                             ? BACKDROP_PRESETS[0]
@@ -1458,8 +1370,6 @@ const RemoveBackground = ({
                             details.value.toString("hex").toUpperCase(),
                           )
                         }
-                        // Remember the color once a drag or edit settles,
-                        // not on every tick.
                         onValueChangeEnd={(details) =>
                           rememberBackdrop(
                             details.value.toString("hex").toUpperCase(),
@@ -1516,7 +1426,6 @@ const RemoveBackground = ({
                       title={t("Edge Feathering")}
                       icon={BlendIcon}
                     />
-                    {/* Same filled slider + overlaid label as the zoom popover. */}
                     <div className="relative mt-3">
                       <FilledSlider
                         aria-label={t("Edge Feathering")}
@@ -1545,7 +1454,6 @@ const RemoveBackground = ({
               </Step>
             )}
 
-            {/* OUTPUT FOLDER: Step 3 once Adjust Cutout shows, else Step 2. */}
             <Step>
               <StepHeading
                 step={hasCutout ? t("Step 3") : t("Step 2")}
@@ -1638,13 +1546,10 @@ const RemoveBackground = ({
               )}
             </Step>
 
-            {/* STEP 4 */}
             <div className="animate-step-in flex h-full flex-col justify-end gap-2">
               <p className="step-heading sr-only">{t("Step 4")}</p>
               {status === "processing" ? (
                 <>
-                  {/* One quiet line with the current stage, like the
-                      offline note it replaces, plus a way to stop. */}
                   <div className="flex items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
                     <span className="relative flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
                       <LoaderCircleIcon
@@ -1683,7 +1588,6 @@ const RemoveBackground = ({
                       {t("Cancel")}
                     </button>
                   </div>
-                  {/* Busy, like the Upscayl tab's "Upscayling" button. */}
                   <StepActionButton disabled>
                     <LoaderCircleIcon
                       className="animate-spin"
@@ -1730,15 +1634,12 @@ const RemoveBackground = ({
                     variant="secondary"
                     className="w-full rounded-2xl shadow-sm"
                     aria-pressed={showOriginal}
-                    // The slider view shows both already.
                     disabled={sliderActive}
                     onClick={() => setShowOriginal((current) => !current)}
                   >
                     <EyeIcon aria-hidden="true" />
                     {showOriginal ? t("Show Cutout") : t("Show Original")}
                   </Button>
-                  {/* Already done: the model is deterministic, so running it
-                    again on the same image would give the same cutout. */}
                   <StepActionButton
                     disabled={exporting}
                     onClick={() => void exportResult()}
@@ -1798,8 +1699,6 @@ const RemoveBackground = ({
                       </TooltipTrigger>
                       <TooltipContent
                         side="top"
-                        // Grows leftward from the icon and stays inside the
-                        // side panel; the arrow still points at the icon.
                         align="end"
                         alignOffset={-6}
                         collisionBoundary={panelEl}

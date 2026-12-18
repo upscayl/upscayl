@@ -29,16 +29,12 @@ import { removeBackground } from "../utils/remove-background";
 import logit from "../utils/logit";
 import { saveHistoryEntry } from "../utils/history";
 
-// Upper bound for a renderer-composed PNG sent over IPC.
 const MAX_EXPORT_BYTES = 512 * 1024 * 1024;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 let activeJob: ReturnType<typeof removeBackground> | null = null;
 let activeOutputPath = "";
-// Settles once the active job's handlers (and cleanup) have finished.
 let activeRun: Promise<void> | null = null;
-// Bumped by every start and stop request. A request that is still in its
-// async checks when this changes has been superseded and must not start.
 let latestRequest = 0;
 
 const getRemoveBackgroundDir = () => {
@@ -86,12 +82,9 @@ const removeBackgroundCommand = async (
 ) => {
   const runId =
     payload && typeof payload.runId === "number" ? payload.runId : undefined;
-  // Claimed before the first await so overlapping requests cannot both start.
   const request = ++latestRequest;
   const superseded = () => request !== latestRequest;
 
-  // A new request replaces the running one: stop it and wait until it has
-  // cleaned up, so a quick restart (new image, Start over) is not rejected.
   if (activeJob) {
     cancelActiveJob();
     await activeRun;
@@ -208,7 +201,6 @@ const removeBackgroundCommand = async (
         void rm(outputPath, { force: true });
       })
       .finally(() => {
-        // Only clear state that still belongs to this job.
         if (activeJob === job) {
           activeJob = null;
           activeOutputPath = "";
@@ -228,14 +220,11 @@ const cancelActiveJob = () => {
   if (activeOutputPath) void rm(activeOutputPath, { force: true });
 };
 
-// Also aborts a request that is still in its pre-start checks.
 export const stopRemoveBackground = () => {
   latestRequest++;
   cancelActiveJob();
 };
 
-// Shared by save and export: the source must be a cutout this app generated,
-// and rendered bytes (backdrop/feather) must be a PNG within the size cap.
 const validateCutoutPayload = async (
   payload: { sourcePath?: unknown; data?: unknown } | undefined,
 ) => {
@@ -243,7 +232,6 @@ const validateCutoutPayload = async (
     throw new Error("There is no background-removed image to save.");
   }
 
-  // Rendered PNG from the renderer (backdrop/feather). Validate before use.
   const data = payload.data;
   if (data !== undefined) {
     if (!(data instanceof Uint8Array)) {
@@ -275,9 +263,6 @@ const validateCutoutPayload = async (
   return { sourcePath, data: data as Uint8Array | undefined };
 };
 
-// Saves the cutout next to the user's images. `data` carries a PNG rendered in
-// the renderer (backdrop fill / feathering); without it the generated cutout is
-// copied as-is. Called again whenever the look changes, so it overwrites.
 export const saveRemoveBackground = async (
   _event: Electron.IpcMainInvokeEvent,
   payload: SaveRemoveBackgroundPayload,
@@ -302,7 +287,6 @@ export const saveRemoveBackground = async (
     throw new Error("The output folder does not exist. Choose another one.");
   }
 
-  // A plain file name only: no folders, no traversal, PNG extension.
   const fileName = payload.fileName;
   if (
     typeof fileName !== "string" ||
@@ -324,9 +308,6 @@ export const saveRemoveBackground = async (
     throw new Error("Invalid file name.");
   }
 
-  // Mac App Store builds already hold access to the saved output folder:
-  // its security-scoped bookmark is opened at startup and by SELECT_FOLDER,
-  // the same way image upscayls write there.
   if (data) {
     await writeFile(targetPath, Buffer.from(data));
   } else {
@@ -336,9 +317,6 @@ export const saveRemoveBackground = async (
   return targetPath;
 };
 
-// Writes the current look (backdrop / feathering) next to the generated
-// cutouts so it can be sent to the Upscayl tab, which loads images by path.
-// Returns the new file's path.
 export const prepareRemoveBackgroundHandoff = async (
   _event: Electron.IpcMainInvokeEvent,
   payload: PrepareRemoveBackgroundHandoffPayload,
@@ -354,9 +332,6 @@ export const prepareRemoveBackgroundHandoff = async (
   return targetPath;
 };
 
-// Asks where to save a copy of the current result (backdrop / feathering
-// applied when `data` is given) and writes it there. Returns the saved path,
-// or null when the dialog is cancelled.
 export const exportRemoveBackground = async (
   _event: Electron.IpcMainInvokeEvent,
   payload: ExportRemoveBackgroundPayload,
@@ -385,8 +360,6 @@ export const exportRemoveBackground = async (
   let targetPath = resolve(filePath);
   if (extname(targetPath).toLowerCase() !== ".png") {
     targetPath += ".png";
-    // The dialog confirmed overwriting the name the user typed, not this
-    // one, so never replace an existing file silently.
     if (await stat(targetPath).then(() => true, () => false)) {
       throw new Error(
         `A file named ${basename(targetPath)} already exists. Export again and choose another name.`,

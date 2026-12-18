@@ -1,24 +1,14 @@
-// Draws a background-removed PNG onto a canvas, optionally softening its
-// edges and filling the transparent area with a solid color. All the heavy
-// work (decode, blur, fill, PNG encode) runs in a Web Worker with
-// OffscreenCanvas; the main-thread canvas path is only a fallback.
 
 export const ALPHA_BACKDROP = "alpha";
 
 export type ComposeRequest = {
   type: "compose";
   id: number;
-  // Identifies the image and render size the worker may keep decoded.
   key: string;
-  // The PNG file. Omitted when the worker already keeps `key` decoded.
   blob?: Blob;
-  // Render smaller: the long side is capped at this many pixels.
   maxSide?: number;
-  // Keep the decoded image in the worker for the next request (previews).
   keep: boolean;
-  // A CSS color, or null to keep the background transparent.
   backdrop: string | null;
-  // Edge softness in pixels at full size.
   feather: number;
 };
 
@@ -28,8 +18,6 @@ export type ComposeResponse = {
   error?: string;
 };
 
-// The file's bytes; the last one is kept for repeated renders. Reading is
-// cheap and decoding then happens in the worker, off the main thread.
 let cachedFile: { url: string; blob: Promise<Blob> } | null = null;
 const loadFile = (url: string) => {
   if (cachedFile?.url === url) return cachedFile.blob;
@@ -44,7 +32,6 @@ const loadFile = (url: string) => {
   return blob;
 };
 
-// Fallback loader through an <img> element.
 const loadImage = (url: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
@@ -63,7 +50,6 @@ const canvasToBlob = (canvas: HTMLCanvasElement) =>
     ),
   );
 
-// Fallback when workers or OffscreenCanvas are unavailable.
 const composeOnMainThread = async (
   url: string,
   backdrop: string | null,
@@ -89,8 +75,6 @@ const composeOnMainThread = async (
   ctx.drawImage(bitmap, 0, 0);
 
   if (feather > 0) {
-    // Keep the original pixels but multiply their alpha by a blurred copy of
-    // itself. Opaque interiors stay opaque and the edge fades inward.
     const mask = document.createElement("canvas");
     mask.width = width;
     mask.height = height;
@@ -112,14 +96,12 @@ const composeOnMainThread = async (
   return canvasToBlob(canvas);
 };
 
-// One shared worker. `null` once it is known not to work.
 let worker: Worker | null | undefined;
 let nextId = 0;
 const pending = new Map<
   number,
   { resolve: (buffer: ArrayBuffer) => void; reject: (error: Error) => void }
 >();
-// The key the worker currently keeps decoded.
 let keptKey = "";
 
 const getWorker = () => {
@@ -138,7 +120,6 @@ const getWorker = () => {
       else request.reject(new Error(error || "Could not compose the image."));
     };
     worker.onerror = () => {
-      // The worker is gone; fail what is in flight and use the fallback.
       worker?.terminate();
       worker = null;
       keptKey = "";
@@ -167,12 +148,8 @@ const runInWorker = (
 
 type ComposeOptions = {
   url: string;
-  // A CSS color, or ALPHA_BACKDROP to keep the background transparent.
   backdrop: string;
-  // Edge softness in pixels at full size. 0 leaves the cutout untouched.
   feather: number;
-  // Render smaller for previews: the long side is capped at this many
-  // pixels and the feather radius is scaled to match.
   maxSide?: number;
 };
 
@@ -194,7 +171,6 @@ export const composeCutout = async ({
   }
   if (target && file) {
     const key = `${url}|${maxSide ?? "full"}`;
-    // Previews are redrawn on every slider change; keep them decoded.
     const keep = Boolean(maxSide);
     try {
       const send = (withFile: boolean) => {
@@ -213,7 +189,6 @@ export const composeCutout = async ({
         try {
           buffer = await send(false);
         } catch (error) {
-          // The worker dropped it; send the file again.
           if (!(error instanceof Error && error.message === "missing-source"))
             throw error;
           buffer = await send(true);

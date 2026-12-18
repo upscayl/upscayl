@@ -76,7 +76,6 @@ const SliderView = ({
   isMaximized: boolean;
   zoomAmount: string;
   afterLabel?: string;
-  // A ready-to-use URL (e.g. a blob) that replaces the after image's path.
   afterSrc?: string;
 }) => {
   const t = useTranslation();

@@ -11,9 +11,6 @@ import {
 } from "../ui/drawer";
 import ToolbarHint from "./toolbar-hint";
 
-// Shared by the Upscayl tab's "Your activity" drawer and the Remove
-// Background tab's "Image info" drawer, so both toolbars open the same UI.
-
 export const StatNumber = ({ value }: { value: number }) => (
   <CountUp
     from={0}
@@ -28,7 +25,6 @@ export const StatNumber = ({ value }: { value: number }) => (
 
 type InfoItem = { label: string; value: React.ReactNode };
 
-// Title, a big headline value, a row of three counts and a list of details.
 export const InfoOverview = ({
   title,
   empty,
@@ -37,7 +33,6 @@ export const InfoOverview = ({
   details,
 }: {
   title: string;
-  // Shown instead of the stats when there is nothing to show yet.
   empty?: { title: string; description: string } | null;
   hero: InfoItem;
   counts: InfoItem[];
@@ -91,7 +86,6 @@ export const InfoOverview = ({
   </>
 );
 
-// The toolbar's info button and the bottom drawer it opens.
 export const ToolbarInfoDrawer = ({
   label,
   disabled,

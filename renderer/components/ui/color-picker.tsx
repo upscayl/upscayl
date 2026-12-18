@@ -13,7 +13,6 @@ import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-// ui/button does not export its props type.
 type ButtonProps = React.ComponentProps<typeof Button>;
 
 export const parseColor = parseColorArk;
@@ -26,13 +25,7 @@ export interface ColorPickerProps
     React.ComponentProps<typeof ArkColorPicker.Root>,
     "defaultValue" | "value"
   > {
-  /**
-   * The default value of the color picker.
-   */
   defaultValue?: string;
-  /**
-   * The value of the color picker.
-   */
   value?: string;
 }
 
@@ -272,8 +265,6 @@ export const ColorPickerSwatchTrigger = (
 
   return (
     <ArkColorPicker.SwatchTrigger
-      // Ark UI marks the selected swatch with `data-state` only, which a screen
-      // reader doesn't announce.
       aria-pressed={colorPicker.getSwatchTriggerState({ value }).checked}
       className={cn(
         "relative flex size-6 items-center justify-center rounded-md",
@@ -359,9 +350,6 @@ export const ColorPickerValueSwatch = (
 
 interface ColorPickerAreaProps
   extends React.ComponentProps<typeof ArkColorPicker.Area> {
-  /**
-   * Lays a dot grid over the area, to read positions against.
-   */
   showDots?: boolean;
 }
 

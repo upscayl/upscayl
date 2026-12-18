@@ -11,9 +11,6 @@ import GallerySend from "@/components/icons/gallery-send";
 import { cn } from "@/lib/utils";
 import useTranslation from "@/components/hooks/use-translation";
 
-// Building blocks of the numbered side-panel steps, shared by the Upscayl
-// and Remove Background tabs so both panels look the same.
-
 export function formatFileSize(bytes: number, decimals = 1): string {
   if (bytes === 0) return "0 B";
 
@@ -28,7 +25,6 @@ export function formatFileSize(bytes: number, decimals = 1): string {
   return `${Number(size.toFixed(decimals))} ${units[index]}`;
 }
 
-// One step: its heading and its controls, faded in on mount.
 export const Step = ({
   className,
   children,
@@ -41,7 +37,6 @@ export const Step = ({
   </div>
 );
 
-// "Step 1  Select Image". Extra children (help badges) follow the title.
 export const StepHeading = ({
   step,
   title,
@@ -60,8 +55,6 @@ export const StepHeading = ({
   </div>
 );
 
-// Dashed drop zone of the "Select Image" step. Spreads its props onto the
-// button so it can also be a menu trigger.
 export const StepDropzone = ({
   isDragging,
   title,
@@ -118,7 +111,6 @@ export const StepDropzone = ({
   </button>
 );
 
-// Thumbnail, name, size in pixels and file size of the chosen image.
 export const SelectedImageCard = ({
   src,
   name,
@@ -154,8 +146,6 @@ export const SelectedImageCard = ({
   </div>
 );
 
-// The output folder row: folder name, its parent path below, and the full
-// path in a tooltip. `emptyHint` shows under "Choose Folder" when unset.
 export const OutputFolderButton = ({
   path,
   emptyHint = "",
@@ -207,8 +197,6 @@ export const OutputFolderButton = ({
   );
 };
 
-// Pointer handlers for the glass `upscayl-button`: tilt and sheen follow the
-// pointer.
 export const glassButtonPointerProps = {
   onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -232,7 +220,6 @@ export const glassButtonPointerProps = {
   },
 };
 
-// The big glass action button that ends the steps.
 export const StepActionButton = ({
   className,
   ...props

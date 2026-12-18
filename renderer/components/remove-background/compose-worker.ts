@@ -1,13 +1,8 @@
-// Composes a cutout off the main thread: decode, optional downscale, edge
-// feathering and a solid backdrop, encoded as PNG. The page sends the PNG
-// file as a Blob, so nothing heavy runs on the main thread.
 
 import type { ComposeRequest, ComposeResponse } from "./compose-cutout";
 
 type Source = { bitmap: ImageBitmap; scale: number };
 
-// Decoded images the page asked us to keep, so a preview can be redrawn
-// without decoding again.
 const cache = new Map<string, Source>();
 
 const decode = async (blob: Blob, maxSide?: number): Promise<Source> => {
@@ -50,8 +45,6 @@ const compose = async ({
   ctx.drawImage(bitmap, 0, 0);
 
   if (feather > 0) {
-    // Same as the main-thread version: multiply alpha by a blurred copy.
-    // The radius shrinks with the image so previews look the same.
     const mask = new OffscreenCanvas(bitmap.width, bitmap.height);
     const maskCtx = mask.getContext("2d");
     if (!maskCtx) throw new Error("Canvas is not available.");
@@ -77,7 +70,6 @@ self.onmessage = (event: MessageEvent<ComposeRequest>) => {
   compose(request)
     .then((buffer) => {
       const response: ComposeResponse = { id: request.id, buffer };
-      // Transferred, not copied.
       self.postMessage(response, { transfer: [buffer] });
     })
     .catch((error: unknown) => {

@@ -120,8 +120,6 @@ export const userStatsAtom = atomWithStorage("userStats", {
 
 export const copyMetadataAtom = atomWithStorage<boolean>("copyMetadata", false);
 
-// Backdrops recently applied in the Remove Background tab, most recent
-// first. Shown as quick swatches in its toolbar.
 export const removeBackgroundRecentColorsAtom = atomWithStorage<string[]>(
   "removeBackgroundRecentColors",
   [],
