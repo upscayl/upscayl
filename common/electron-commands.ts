@@ -4,6 +4,7 @@ const ELECTRON_COMMANDS = {
   GET_FILE_SIZE: "Get File Size",
   GET_DROPPED_PATH_TYPE: "Get Dropped Path Type",
   UPSCAYL: "Upscale the Image",
+  CLOUD_UPSCAYL: "Upscale the Image in Cloud",
   UPSCAYL_DONE: "Upscaling Done",
   UPSCAYL_PROGRESS: "Send Progress from Main to Renderer",
   DOUBLE_UPSCAYL: "Double Upscale the Image",

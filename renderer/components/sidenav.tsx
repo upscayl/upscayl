@@ -1,4 +1,7 @@
 import { useSetAtom } from "jotai";
+import { LogIn, LogOut, UserIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   HistoryIcon,
   HomeIcon,
@@ -9,8 +12,19 @@ import {
 import { showSettingsDialogAtom } from "@/atoms/toggle-settings";
 import useTranslation from "@/components/hooks/use-translation";
 import NavItem from "@/components/nav-item";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
 
 export type AppTab = "home" | "remove-background" | "history";
+type DesktopUser = { displayName: string | null; email: string | null };
 
 const Sidenav = ({
   activeTab,
@@ -26,7 +40,7 @@ const Sidenav = ({
 
   return (
     <nav className="relative flex shrink-0 flex-col items-center justify-between gap-3 py-2 pl-2">
-      <div className="flex flex-col gap-2 rounded-full border border-border/60 bg-card p-1">
+      <div className="flex flex-col gap-1 rounded-full border border-border/60 bg-card p-1">
         {children}
         <NavItem
           label={t("Home")}
@@ -48,14 +62,115 @@ const Sidenav = ({
         />
       </div>
 
-      <NavItem
-        variant="outline"
-        label={t("Settings")}
-        icon={SettingsIcon}
-        onClick={() => setShowSettings(true)}
-      />
+      <div className="flex flex-col gap-2 rounded-full border border-border/60 bg-card p-1">
+        <NavItem
+          label={t("Settings")}
+          icon={SettingsIcon}
+          onClick={() => setShowSettings(true)}
+        />
+
+        <AccountMenu />
+      </div>
     </nav>
   );
 };
+
+function AccountMenu() {
+  const t = useTranslation();
+  const setShowSettings = useSetAtom(showSettingsDialogAtom);
+  const [user, setUser] = useState<DesktopUser | null>(null);
+  const [credits, setCredits] = useState<number | null>();
+  const [busy, setBusy] = useState(true);
+
+  useEffect(() => {
+    window.electron
+      .invoke("get-desktop-user")
+      .then(setUser)
+      .catch(() => toast.error(t("Could not load your account.")))
+      .finally(() => setBusy(false));
+  }, []);
+
+  useEffect(() => {
+    setCredits(undefined);
+    if (user) return window.electron.onDesktopCredits(setCredits);
+  }, [user]);
+
+  const handleAuth = async () => {
+    setBusy(true);
+    try {
+      await window.electron.invoke(
+        user ? "logout-desktop" : "generate-pkce-challenge",
+      );
+      setUser(await window.electron.invoke("get-desktop-user"));
+    } catch {
+      toast.error(
+        user
+          ? t("Could not log out.")
+          : t("Could not log in. Please try again."),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="icon-lg"
+          aria-label={t("Account and settings")}
+        >
+          <UserIcon className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        className="w-60"
+        side="right"
+        align="end"
+        sideOffset={8}
+      >
+        {user && (
+          <>
+            <DropdownMenuLabel className="space-y-1 px-3 py-2">
+              <div
+                className="truncate text-sm text-foreground"
+                title={user.displayName || undefined}
+              >
+                {user.displayName ||
+                  user.email?.split("@")[0] ||
+                  t("Upscayl user")}
+              </div>
+              {user.email && (
+                <div
+                  className="truncate text-xs font-normal text-muted-foreground"
+                  title={user.email}
+                >
+                  {user.email}
+                </div>
+              )}
+              <Badge variant="outline" aria-live="polite">
+                {credits === undefined
+                  ? t("Loading credits…")
+                  : credits === null
+                    ? t("Credits unavailable")
+                    : `${credits.toLocaleString()} ${t("credits")}`}
+              </Badge>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+          </>
+        )}
+        <DropdownMenuItem onSelect={() => setShowSettings(true)}>
+          <SettingsIcon className="size-4" />
+          {t("Settings")}
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={busy} onSelect={handleAuth}>
+          {user ? <LogOut /> : <LogIn />}
+          {busy ? t("Please wait…") : user ? t("Log Out") : t("Log In")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export default Sidenav;

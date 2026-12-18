@@ -5,6 +5,7 @@ export interface IElectronAPI {
   off: (command, func?) => IpcRenderer;
   send: <T>(command, func?: T) => IpcRenderer;
   invoke: (command, func?) => any;
+  onDesktopCredits: (callback: (credits: number | null) => void) => () => void;
   getPathForFile: (file: File) => string;
   platform: "mac" | "win" | "linux";
   getSystemInfo: () => Promise<{

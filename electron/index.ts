@@ -13,6 +13,7 @@ import {
   selectHistoryFolder,
 } from "./commands/history-folder";
 import stop from "./commands/stop";
+import { cloudUpscayl } from "./commands/cloud-upscayl";
 import selectFolder from "./commands/select-folder";
 import selectFile from "./commands/select-file";
 import getModelsList from "./commands/get-models-list";
@@ -41,6 +42,12 @@ import removeBackground, {
   exportRemoveBackground,
   stopRemoveBackground,
 } from "./commands/remove-background";
+import { generatePKCEChallenge } from "./commands/generate-pkce-challenge";
+import {
+  getDesktopUser,
+  logoutDesktop,
+  watchDesktopCredits,
+} from "./utils/firebase";
 
 // INITIALIZATION
 log.initialize({ preload: true });
@@ -136,16 +143,34 @@ ipcMain.handle(ELECTRON_COMMANDS.GET_FILE_SIZE, getFileSize);
 
 ipcMain.on(ELECTRON_COMMANDS.GET_MODELS_LIST, getModelsList);
 
+ipcMain.handle("generate-pkce-challenge", generatePKCEChallenge);
+ipcMain.handle("get-desktop-user", getDesktopUser);
+ipcMain.handle("logout-desktop", logoutDesktop);
+
+let stopCredits: (() => void) | undefined;
+ipcMain.on("watch-desktop-credits", ({ sender }, enabled: boolean) => {
+  stopCredits?.();
+  stopCredits = enabled
+    ? watchDesktopCredits((credits) => {
+        if (!sender.isDestroyed()) sender.send("desktop-credits", credits);
+      })
+    : undefined;
+});
+
 ipcMain.handle(
   ELECTRON_COMMANDS.SELECT_CUSTOM_MODEL_FOLDER,
   customModelsSelect,
 );
 
 ipcMain.on(ELECTRON_COMMANDS.UPSCAYL, guardUpscaylHandler(imageUpscayl));
+ipcMain.handle(ELECTRON_COMMANDS.CLOUD_UPSCAYL, cloudUpscayl);
 
 ipcMain.on(ELECTRON_COMMANDS.FOLDER_UPSCAYL, guardUpscaylHandler(batchUpscayl));
 
-ipcMain.on(ELECTRON_COMMANDS.DOUBLE_UPSCAYL, guardUpscaylHandler(doubleUpscayl));
+ipcMain.on(
+  ELECTRON_COMMANDS.DOUBLE_UPSCAYL,
+  guardUpscaylHandler(doubleUpscayl),
+);
 
 ipcMain.on(ELECTRON_COMMANDS.PASTE_IMAGE, pasteImage);
 

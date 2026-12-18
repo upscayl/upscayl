@@ -3,6 +3,8 @@ import React, { useEffect, useState } from "react";
 import useLogger from "../../hooks/use-logger";
 import {
   savedOutputPathAtom,
+  cloudModeAtom,
+  selectedModelIdAtom,
   progressAtom,
   rememberOutputFolderAtom,
   scaleAtom,
@@ -13,6 +15,7 @@ import {
 } from "@/atoms/user-settings-atom";
 import { FEATURE_FLAGS } from "@common/feature-flags";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
+import { CLOUD_MODELS } from "@common/models-list";
 import { toast } from "sonner";
 import { translationAtom } from "@/atoms/translations-atom";
 import { SelectImageScale } from "../settings-tab/select-image-scale";
@@ -22,10 +25,9 @@ import { Button } from "@/components/ui/button";
 import { motion, useAnimation, type Variants } from "motion/react";
 import {
   ChevronRightIcon,
-  CloudUpload,
+  CloudIcon,
   FileImageIcon,
   LayersIcon,
-  ImageUpIcon,
   SparklesIcon,
   TriangleAlertIcon,
 } from "lucide-react";
@@ -59,7 +61,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import SolarLibraryIcon from "@/components/icons/solar-library-icon";
 import GallerySend from "@/components/icons/gallery-send";
 
 export function formatFileSize(bytes: number, decimals = 1): string {
@@ -81,7 +82,7 @@ interface IProps {
   selectFolderHandler: () => Promise<void>;
   importDroppedPath: (path: string) => Promise<void>;
   imagePath: string;
-  upscaylHandler: () => Promise<void>;
+  upscaylHandler: (cloudModel?: string) => Promise<void>;
   batchMode: boolean;
   setBatchMode: React.Dispatch<React.SetStateAction<boolean>>;
   doubleUpscayl: boolean;
@@ -119,6 +120,11 @@ function UpscaylSteps({
   dimensions,
 }: IProps) {
   const [scale, setScale] = useAtom(scaleAtom);
+  const [cloud, setCloud] = useAtom(cloudModeAtom);
+
+  const [cloudModel, setCloudModel] = useState(CLOUD_MODELS[0].id);
+  const [desktopModel, setDesktopModel] = useAtom(selectedModelIdAtom);
+
   const [outputPath, setOutputPath] = useAtom(savedOutputPathAtom);
   const [progress, setProgress] = useAtom(progressAtom);
   const [saveImageAs, setSaveImageAs] = useAtom(saveImageAsAtom);
@@ -219,6 +225,32 @@ function UpscaylSteps({
   // });
   return (
     <div className="animate-step-in animate flex h-full max-w-[320px] flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
+      <FieldLabel
+        htmlFor="cloud-upscayl"
+        className="has-[>[data-slot=field]]:rounded-2xl"
+      >
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldTitle>
+              <CloudIcon className="size-4" />
+              {t("Upscayl Cloud")}
+            </FieldTitle>
+            <FieldDescription className="text-xs">
+              {cloud && batchMode
+                ? t("Select a single image or switch to local.")
+                : cloud
+                  ? t("Uploads one image and uses Cloud credits.")
+                  : t("Processing locally on this device.")}
+            </FieldDescription>
+          </FieldContent>
+          <Switch
+            id="cloud-upscayl"
+            checked={cloud}
+            disabled={!!progress}
+            onCheckedChange={setCloud}
+          />
+        </Field>
+      </FieldLabel>
       {/* STEP 1 */}
       <div className="animate-step-in flex flex-col gap-3">
         <div className="step-heading flex items-center gap-2 text-sm">
@@ -231,6 +263,7 @@ function UpscaylSteps({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
+              disabled={!!progress}
               onDragEnter={(event) => {
                 event.preventDefault();
                 setIsInputDragging(true);
@@ -248,7 +281,7 @@ function UpscaylSteps({
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 isInputDragging
                   ? "border-primary bg-primary/5"
-                  : "border-border bg-muted/50 hover:border-primary/50 hover:bg-muted/80",
+                  : "border-border bg-foreground/1 hover:border-primary/50 hover:bg-muted/80",
               )}
             >
               <GallerySend
@@ -262,7 +295,9 @@ function UpscaylSteps({
 
               <div className="flex flex-col items-center gap-1">
                 <span className="text-sm font-semibold tracking-tight">
-                  {t("Drag & drop an image or folder")}
+                  {cloud
+                    ? t("Drag & drop an image")
+                    : t("Drag & drop an image or folder")}
                 </span>
 
                 <span className="text-xs text-muted-foreground">
@@ -294,6 +329,7 @@ function UpscaylSteps({
               {t("Upload Image")}
             </DropdownMenuItem>
             <DropdownMenuItem
+              disabled={cloud}
               onSelect={() => void selectFolderHandler()}
               {...foldersHover.hoverProps}
             >
@@ -340,12 +376,16 @@ function UpscaylSteps({
         <div>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-3">
-              <SelectModelDialog />
-              {!batchMode && (
+              <SelectModelDialog
+                mode={cloud ? "cloud" : "desktop"}
+                selectedModelId={cloud ? cloudModel : desktopModel}
+                onSelect={cloud ? setCloudModel : setDesktopModel}
+              />
+              {!cloud && !batchMode && (
                 <FieldGroup>
                   <FieldLabel
                     htmlFor="double-upscayl-toggle"
-                    className="border-foreground/6 bg-foreground/1 text-secondary-foreground hover:bg-foreground/6 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-[13px] dark:hover:bg-foreground/10"
+                    className="border-foreground/6 bg-foreground/1 text-secondary-foreground hover:bg-foreground/6 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-3.25"
                   >
                     <Field orientation="horizontal" className="items-start">
                       <FieldContent>
@@ -357,7 +397,7 @@ function UpscaylSteps({
                           {t("Runs upscayl twice on your image.")}
                         </FieldDescription>
                         {doubleUpscayl && (
-                          <p className="flex items-start gap-2 pl-6 text-xs text-amber-400">
+                          <p className="flex items-start gap-2 pt-2 pl-6 text-xs text-amber-600 dark:text-amber-400">
                             <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0" />
                             {t("Much slower, and may struggle above 4X.")}
                           </p>
@@ -434,14 +474,14 @@ function UpscaylSteps({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              variant="secondary"
-              className="h-auto w-full min-w-0 justify-start gap-2 rounded-2xl border border-foreground/10 bg-white px-3 py-3 text-left whitespace-normal shadow-sm hover:bg-neutral-50 dark:border-foreground/15 dark:bg-foreground/8 dark:hover:bg-foreground/13"
+              variant="outline"
+              className="h-auto w-full min-w-0 justify-start gap-2 rounded-2xl border border-foreground/6! bg-foreground/1 px-3 py-3 text-left whitespace-normal hover:border-foreground/10 dark:border-foreground/15"
               onClick={outputHandler}
               {...outputHover.hoverProps}
             >
               <FoldersIcon
                 ref={outputHover.ref}
-                className="mt-0.5 size-4 self-start text-muted-foreground"
+                className="mt-1 size-4 self-start text-muted-foreground"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate font-semibold text-foreground">
@@ -466,6 +506,7 @@ function UpscaylSteps({
         <p className="step-heading sr-only">{t("Step 4")}</p>
         <Button
           className="upscayl-button"
+          disabled={!!progress}
           onPointerMove={(event) => {
             const bounds = event.currentTarget.getBoundingClientRect();
             const horizontalPosition =
@@ -502,7 +543,16 @@ function UpscaylSteps({
             event.currentTarget.style.setProperty("--skew-x", "0deg");
           }}
           onClick={() => {
-            if (progress.length > 0 || !outputPath) {
+            if (progress) return;
+            if (cloud && batchMode) {
+              toast.error(t("Choose a single image for Upscayl Cloud."));
+              return;
+            }
+            if (cloud && useCustomWidth) {
+              toast.error(t("Disable custom width in Settings to use Cloud."));
+              return;
+            }
+            if (!outputPath) {
               toast(t("Please select an output folder first"));
               return;
             }
@@ -514,7 +564,7 @@ function UpscaylSteps({
                 .catch(() => undefined)
                 .finally(() => setLaunching(false));
             }
-            void upscaylHandler();
+            void upscaylHandler(cloud ? cloudModel : undefined);
           }}
         >
           <SparklesIcon aria-hidden="true" />
@@ -522,7 +572,9 @@ function UpscaylSteps({
             <span>{t("Upscayling ⏳")}</span>
           ) : (
             <span>
-              {t("Upscayl 🚀").replace("🚀", "")}
+              {cloud
+                ? t("Upscayl in Cloud")
+                : t("Upscayl 🚀").replace("🚀", "")}
               <motion.span
                 animate={rocketControls}
                 className="inline-block"

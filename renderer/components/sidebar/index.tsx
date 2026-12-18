@@ -91,14 +91,14 @@ const Sidebar = ({
   const ttaMode = useAtomValue(ttaModeAtom);
   const [copyMetadata] = useAtom(copyMetadataAtom);
 
-  const upscaylHandler = async () => {
+  const upscaylHandler = async (cloudModel?: string) => {
     logit("🔄 Resetting Upscaled Image Path");
     setUpscaledImagePath("");
     setUpscaledBatchFolderPath("");
     if (imagePath !== "" || batchFolderPath !== "") {
       setProgress(t("Hold on..."));
       // Double Upscayl
-      if (doubleUpscayl) {
+      if (doubleUpscayl && !cloudModel) {
         window.electron.send<DoubleUpscaylPayload>(
           ELECTRON_COMMANDS.DOUBLE_UPSCAYL,
           {
@@ -155,10 +155,10 @@ const Sidebar = ({
         logit("🏁 FOLDER_UPSCAYL");
       } else {
         // Single Image Upscayl
-        window.electron.send<ImageUpscaylPayload>(ELECTRON_COMMANDS.UPSCAYL, {
+        const payload: ImageUpscaylPayload = {
           imagePath,
           outputPath,
-          model: selectedModelId,
+          model: cloudModel ?? selectedModelId,
           gpuId: gpuId.length === 0 ? null : gpuId,
           saveImageAs,
           scale,
@@ -170,7 +170,31 @@ const Sidebar = ({
           tileSize,
           ttaMode,
           copyMetadata,
-        });
+        };
+        if (cloudModel) {
+          setProgress(t("Uploading to Upscayl Cloud…"));
+          try {
+            const result = await window.electron.invoke(
+              ELECTRON_COMMANDS.CLOUD_UPSCAYL,
+              payload,
+            );
+            if (result.error) {
+              toast.error(result.error);
+              return;
+            }
+            setUpscaledImagePath(result.outputPath);
+          } catch {
+            toast.error(t("Could not run Upscayl Cloud."));
+            return;
+          } finally {
+            setProgress("");
+          }
+        } else {
+          window.electron.send<ImageUpscaylPayload>(
+            ELECTRON_COMMANDS.UPSCAYL,
+            payload,
+          );
+        }
         setUserStats((prev) => ({
           ...prev,
           totalUpscayls: prev.totalUpscayls + 1,

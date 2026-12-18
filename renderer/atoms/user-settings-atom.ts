@@ -26,6 +26,7 @@ export const dialogSizesAtom = atomWithStorage<
 >("dialogSizes", {}, undefined, { getOnInit: true });
 
 export const batchModeAtom = atom<boolean>(false);
+export const cloudModeAtom = atom(false);
 
 /**
  * The path to the last folder the user saved an image to.

@@ -14,6 +14,18 @@ contextBridge.exposeInMainWorld("electron", {
     ipcRenderer.removeListener(command, func),
   invoke: (command: string, payload: any) =>
     ipcRenderer.invoke(command, payload),
+  onDesktopCredits: (callback: (credits: number | null) => void) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      credits: number | null,
+    ) => callback(credits);
+    ipcRenderer.on("desktop-credits", listener);
+    ipcRenderer.send("watch-desktop-credits", true);
+    return () => {
+      ipcRenderer.removeListener("desktop-credits", listener);
+      ipcRenderer.send("watch-desktop-credits", false);
+    };
+  },
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
   platform: getPlatform(),
   getSystemInfo: async () => await getDeviceSpecs(),

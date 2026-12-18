@@ -32,10 +32,15 @@ export default function NavItem({
           variant={variant ?? "ghost"}
           aria-label={label}
           aria-current={active ? "page" : undefined}
+          size="icon-lg"
           className={cn(
-            "size-10 rounded-full text-muted-foreground transition-colors hover:bg-primary/10! hover:text-foreground",
-            active &&
-              "bg-primary/20 text-primary hover:bg-primary/15 hover:text-primary",
+            "rounded-full border-none",
+            !variant && [
+              "text-muted-foreground transition-colors",
+              "hover:bg-primary/10! hover:text-foreground",
+              active &&
+                "bg-primary/20 text-primary hover:bg-primary/15 hover:text-primary",
+            ],
             className,
           )}
           onClick={onClick}

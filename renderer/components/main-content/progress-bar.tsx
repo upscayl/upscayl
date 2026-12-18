@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import UpscaylSVGLogo from "@/components/icons/upscayl-logo-svg";
 import { useAtomValue } from "jotai";
 import { translationAtom } from "@/atoms/translations-atom";
+import { cloudModeAtom } from "@/atoms/user-settings-atom";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import useLogger from "../hooks/use-logger";
 
@@ -18,6 +19,7 @@ function ProgressBar({
 }) {
   const [batchProgress, setBatchProgress] = React.useState(0);
   const t = useAtomValue(translationAtom);
+  const cloudMode = useAtomValue(cloudModeAtom);
   const logit = useLogger();
 
   useEffect(() => {
@@ -76,7 +78,7 @@ function ProgressBar({
         </div>
 
         <button onClick={stopHandler} className="btn btn-outline">
-          {t("STOP")}
+          {cloudMode ? t("Stop waiting") : t("STOP")}
         </button>
       </div>
     </div>
