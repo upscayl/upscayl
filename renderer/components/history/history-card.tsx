@@ -1,5 +1,7 @@
 import { memo, useState, type CSSProperties } from "react";
-import { useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
+import { motion, useReducedMotion, type Variants } from "motion/react";
+import { reduceAnimationsAtom } from "@/atoms/user-settings-atom";
 import dayjs from "dayjs";
 import {
   LoaderCircleIcon,
@@ -19,6 +21,7 @@ import {
 } from "@/atoms/history-atom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Pagination,
   PaginationContent,
@@ -40,6 +43,18 @@ import useTranslation from "../hooks/use-translation";
 import { HistoryViewer } from "./history-viewer";
 import { imageUrl } from "./image-utils";
 import { Separator } from "../ui/separator";
+
+const cardEntrance: Variants = {
+  hidden: { opacity: 0, transform: "translateY(56px)" },
+  visible: {
+    opacity: 1,
+    transform: "translateY(0px)",
+    transition: {
+      opacity: { duration: 0.32, ease: "easeOut" },
+      transform: { duration: 0.6, ease: [0.22, 1.12, 0.36, 1] },
+    },
+  },
+};
 
 function pageNumbers(page: number, count: number) {
   if (count <= 7) {
@@ -63,6 +78,9 @@ export function HistoryGrid({
   batch?: boolean;
 }) {
   const t = useTranslation();
+  const reduceAnimations = useAtomValue(reduceAnimationsAtom);
+  const prefersReducedMotion = useReducedMotion();
+  const reduceMotion = batch || reduceAnimations || !!prefersReducedMotion;
   const [selected, select] = useState<string | number | null>(null);
   const { items, page, pageCount, goTo, error, retry, loading } = history;
   if (error) {
@@ -75,28 +93,42 @@ export function HistoryGrid({
     <>
       <div
         key={history.gridKey}
-        className={cn(
-          "grid min-h-0 flex-1 content-start overflow-y-auto",
-          batch
-            ? "grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3"
-            : "gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
-        )}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
-        {items.map((item) => {
-          const id = item.batchCount > 1 ? item.batchId : item.id;
-          return (
-            <HistoryCard
-              key={
-                item.batchCount > 1
-                  ? item.batchId
-                  : `${item.id}:${item.createdAt}`
-              }
-              item={item}
-              open={selected === id}
-              select={select}
-            />
-          );
-        })}
+        <motion.div
+          initial={reduceMotion ? false : "hidden"}
+          animate="visible"
+          variants={{
+            visible: {
+              transition: {
+                delayChildren: (index) => Math.min(index, 8) * 0.05,
+              },
+            },
+          }}
+          className={cn(
+            "grid min-h-full content-start overflow-clip",
+            batch
+              ? "grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3"
+              : "gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
+          )}
+        >
+          {items.map((item) => {
+            const id = item.batchCount > 1 ? item.batchId : item.id;
+            return (
+              <HistoryCard
+                key={
+                  item.batchCount > 1
+                    ? item.batchId
+                    : `${item.id}:${item.createdAt}`
+                }
+                item={item}
+                reduceMotion={reduceMotion}
+                open={selected === id}
+                select={select}
+              />
+            );
+          })}
+        </motion.div>
       </div>
       {pageCount > 1 && (
         <Pagination
@@ -151,16 +183,21 @@ function BatchGrid({ batchId }: { batchId: string }) {
 
 const HistoryCard = memo(function HistoryCard({
   item,
+  reduceMotion,
   open,
   select,
 }: {
   item: HistoryItem;
+  reduceMotion: boolean;
   open: boolean;
   select: (id: string | number | null) => void;
 }) {
   const t = useTranslation();
   const remove = useSetAtom(deleteHistoryAtom);
-  const [missing, setMissing] = useState(false);
+  const [imageState, setImageState] = useState<"loading" | "ready" | "missing">(
+    "loading",
+  );
+  const missing = imageState === "missing";
   const isBatch = item.batchCount > 1;
   const { batchId, outputPath: targetPath } = item;
   const isRemoveBackground = !isBatch && item.kind === "remove-background";
@@ -237,7 +274,10 @@ const HistoryCard = memo(function HistoryCard({
   };
 
   return (
-    <div className="rounded-4xl border border-border/40 bg-card p-1">
+    <motion.div
+      variants={cardEntrance}
+      className="rounded-4xl border border-border/40 bg-card p-1"
+    >
       <div
         className="group relative overflow-hidden rounded-3xl bg-card shadow-sm transition-all duration-300 hover:ring-primary/40"
         style={{ clipPath: "inset(0 round 0.5rem)", isolation: "isolate" }}
@@ -271,24 +311,38 @@ const HistoryCard = memo(function HistoryCard({
                 {t("File not found")}
               </div>
             ) : (
-              <img
-                src={thumbnailUrl(item)}
-                decoding="async"
-                alt={title}
-                loading="lazy"
-                draggable={false}
-                onError={({ currentTarget }) => {
-                  if (currentTarget.src.startsWith("history-thumbnail:")) {
-                    currentTarget.src = imageUrl(item.outputPath);
-                  } else {
-                    setMissing(true);
-                  }
-                }}
-                className={cn(
-                  "size-full transition-transform duration-500",
-                  isRemoveBackground ? "object-contain p-3" : "object-cover",
+              <>
+                {imageState === "loading" && (
+                  <Skeleton
+                    aria-hidden
+                    className={cn(
+                      "absolute inset-0 rounded-none bg-foreground/10",
+                      reduceMotion && "animate-none",
+                    )}
+                  />
                 )}
-              />
+                <img
+                  src={thumbnailUrl(item)}
+                  decoding="async"
+                  alt={title}
+                  loading="lazy"
+                  draggable={false}
+                  onLoad={() => setImageState("ready")}
+                  onError={({ currentTarget }) => {
+                    if (currentTarget.src.startsWith("history-thumbnail:")) {
+                      currentTarget.src = imageUrl(item.outputPath);
+                    } else {
+                      setImageState("missing");
+                    }
+                  }}
+                  className={cn(
+                    "size-full",
+                    !reduceMotion && "transition-opacity duration-200 ease-out",
+                    imageState === "loading" && "opacity-0",
+                    isRemoveBackground ? "object-contain p-3" : "object-cover",
+                  )}
+                />
+              </>
             )}
           </div>
         </button>
@@ -366,9 +420,14 @@ const HistoryCard = memo(function HistoryCard({
                     }
                   : undefined
               }
-              className={cn("max-h-screen", isBatch && "shadow-2xl")}
+              overlayClassName={batchId ? "animate-none!" : undefined}
+              className={cn(
+                "max-h-screen",
+                isBatch && "overflow-hidden shadow-2xl",
+                batchId && "animate-none!",
+              )}
             >
-              <div className="flex items-center justify-between gap-4 pr-8 pl-1">
+              <div className="flex shrink-0 items-center justify-between gap-4 pr-8 pl-1">
                 <div className={cn("min-w-0", !isBatch && "sr-only")}>
                   <DialogTitle
                     className={cn(
@@ -401,14 +460,14 @@ const HistoryCard = memo(function HistoryCard({
                     item={item}
                     maximize
                     onMissing={() => {
-                      setMissing(true);
+                      setImageState("missing");
                       select(null);
                     }}
                   />
                 )}
               </div>
               {isBatch && (
-                <DialogFooter>
+                <DialogFooter className="mt-0 mb-0 shrink-0 py-0">
                   <div className="flex shrink-0 gap-1">
                     <DialogClose asChild>
                       <Button variant="secondary">{t("Close")}</Button>
@@ -424,6 +483,6 @@ const HistoryCard = memo(function HistoryCard({
           </Dialog>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 });
