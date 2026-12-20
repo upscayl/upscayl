@@ -4,7 +4,6 @@ import { readdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path, { extname, join } from "node:path";
 import { ELECTRON_COMMANDS } from "../../common/electron-commands";
-import { HistoryEntry } from "../../common/types/types";
 import { getMainWindow } from "../main-window";
 import {
   createHistoryEntries,
@@ -51,8 +50,6 @@ const getImagesInFolder = async (folder: string): Promise<string[]> => {
 };
 
 export const saveHistoryEntry = async (input: NewHistoryEntry) => {
-  let entries: HistoryEntry[] = [];
-
   try {
     if (input.kind === "batch-upscayl") {
       const inputImages = await getImagesInFolder(input.inputPath);
@@ -69,45 +66,31 @@ export const saveHistoryEntry = async (input: NewHistoryEntry) => {
 
       const batchId = randomUUID();
 
-      const addedEntries = await Promise.all(
-        pairs.map(
-          async ({ inputPath, outputPath }) =>
-            ({
-              model: input.model,
-              inputPath: inputPath,
-              outputPath: outputPath,
-              kind: input.kind,
-              scale: input.scale,
-              inputSha256: await sha256File(inputPath),
-              batchId,
-            }) satisfies NewHistoryEntry,
-        ),
-      );
-
-      if (addedEntries.length > 0) {
-        const newEntries = createHistoryEntries(addedEntries);
-        entries = [...newEntries];
+      const addedEntries: NewHistoryEntry[] = [];
+      for (let i = 0; i < pairs.length; i += 4) {
+        const chunk = await Promise.all(
+          pairs.slice(i, i + 4).map(async (pair) => ({
+            ...input,
+            ...pair,
+            batchId,
+            inputSha256: await sha256File(pair.inputPath),
+          })),
+        );
+        addedEntries.push(...chunk);
       }
+
+      if (!addedEntries.length) {
+        return;
+      }
+      createHistoryEntries(addedEntries);
     } else {
-      const fileHash = await sha256File(input.inputPath);
-
-      const historyEntry = createHistoryEntry({
-        model: input.model,
-        inputSha256: fileHash,
-        inputPath: input.inputPath,
-        outputPath: input.outputPath,
-        kind: input.kind,
-        scale: input.scale,
+      createHistoryEntry({
+        ...input,
+        inputSha256: await sha256File(input.inputPath),
       });
-
-      entries = [{ ...historyEntry }];
     }
+    getMainWindow()?.webContents.send(ELECTRON_COMMANDS.HISTORY_ENTRIES_ADDED);
   } catch (error) {
     logit("❌ History Copy Error: ", error);
   }
-
-  getMainWindow()?.webContents.send(
-    ELECTRON_COMMANDS.HISTORY_ENTRIES_ADDED,
-    entries,
-  );
 };

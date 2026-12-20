@@ -3,6 +3,7 @@ import log from "electron-log";
 import { app, ipcMain, protocol } from "electron";
 import { ELECTRON_COMMANDS } from "../common/electron-commands";
 import logit from "./utils/logit";
+import { historyThumbnail } from "./utils/history-thumbnail";
 import openFolder from "./commands/open-folder";
 import showInFolder from "./commands/show-in-folder";
 import {
@@ -57,6 +58,7 @@ app.whenReady().then(async () => {
     app.dock?.setIcon(path.join(app.getAppPath(), "build/icon.png"));
   }
 
+  protocol.handle("history-thumbnail", historyThumbnail);
   protocol.registerFileProtocol("file", (request, callback) => {
     callback(fileUrlToPath(request.url));
   });

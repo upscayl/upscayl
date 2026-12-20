@@ -92,6 +92,15 @@ export type HistoryEntrySettings = {
   height?: number;
 };
 
+export type HistoryQuery = {
+  filter: "all" | "upscayl" | "batch-upscayl" | "remove-background" | "recent";
+  sorting: "newest" | "oldest";
+  page: number;
+  batchId?: string;
+};
+
+export type HistoryItem = HistoryEntry & { batchCount: number };
+
 export type HistoryEntry = {
   id: number;
   batchId: string | null;
