@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { historyAtom, loadHistoryItems } from "@/atoms/history-atom";
 import UpscaylSVGLogo from "@/components/icons/upscayl-logo-svg";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -22,12 +23,14 @@ import {
   DownloadIcon,
   EyeIcon,
   FolderOpenIcon,
+  LayersIcon,
   LoaderCircleIcon,
   CircleHelpIcon,
   PaletteIcon,
   PlusIcon,
   RefreshCwIcon,
   SaveIcon,
+  Settings2Icon,
   SparklesIcon,
 } from "lucide-react";
 import {
@@ -88,6 +91,14 @@ import {
 } from "@/components/steps/step-parts";
 import useTranslation from "../hooks/use-translation";
 import { ALPHA_BACKDROP, composeCutout } from "./compose-cutout";
+import { DEFAULT_DROP_SHADOW, type DropShadow } from "./drop-shadow";
+import { Switch } from "@/components/ui/switch";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { BackdropSwatch, CardHeading, PanelCard } from "./parts";
 import { FilledSlider } from "@/components/ui/filled-slider";
 
@@ -139,6 +150,7 @@ const BACKDROP_PRESETS = [
   "#17235E",
 ] as const;
 const MAX_RECENT_BACKDROPS = 3;
+const MAX_RECENTS = 6;
 const MAX_FEATHER = 10;
 const MIN_ZOOM = 100;
 const PREVIEW_MAX_SIDE = 1600;
@@ -222,6 +234,13 @@ const RemoveBackground = ({
     rememberBackdrop(value);
   };
   const [feather, setFeather] = useState(0);
+  const [shadow, setShadow] = useState<DropShadow>(DEFAULT_DROP_SHADOW);
+  const [shadowOpen, setShadowOpen] = useState(false);
+  const updateShadow = (patch: Partial<DropShadow>) =>
+    setShadow((current) => ({ ...current, ...patch }));
+  const shadowKey = shadow.enabled
+    ? `${shadow.opacity},${shadow.blur},${shadow.offset}`
+    : "off";
   const [zoom, setZoom] = useState(`${MIN_ZOOM}`);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [pickedOutputDir, setPickedOutputDir] = useState<string | null>(null);
@@ -242,6 +261,29 @@ const RemoveBackground = ({
   tRef.current = t;
   // Latest path asked for. Lets a slow import notice it was superseded.
   const latestImportPath = useRef("");
+  // Opening a recent result shows a cutout that was already produced, so the
+  // auto-save that follows a fresh run must not write it out again.
+  const skipAutoSave = useRef(false);
+
+  const history = useAtomValue(historyAtom);
+  const loadHistory = useSetAtom(loadHistoryItems);
+  const [brokenRecents, setBrokenRecents] = useState<Set<number>>(new Set());
+  const recent = useMemo(
+    () =>
+      history
+        .filter(
+          (entry) =>
+            entry.kind === "remove-background" &&
+            entry.outputPath &&
+            !brokenRecents.has(entry.id),
+        )
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, MAX_RECENTS),
+    [history, brokenRecents],
+  );
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
 
   const zoomLevel = parseInt(zoom) || MIN_ZOOM;
   const filename = useMemo(
@@ -281,7 +323,11 @@ const RemoveBackground = ({
     if (previous && previous !== next) URL.revokeObjectURL(previous);
   };
   useEffect(() => {
-    if (status !== "complete" || !resultPath || feather === 0) {
+    if (
+      status !== "complete" ||
+      !resultPath ||
+      (feather === 0 && !shadow.enabled)
+    ) {
       composeRequest.current += 1;
       showFeatheredUrl("");
       return;
@@ -293,6 +339,7 @@ const RemoveBackground = ({
         backdrop: ALPHA_BACKDROP,
         feather,
         maxSide: PREVIEW_MAX_SIDE,
+        shadow,
       })
         .then((blob) => {
           if (request !== composeRequest.current) return;
@@ -306,7 +353,7 @@ const RemoveBackground = ({
       window.clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, resultPath, feather]);
+  }, [status, resultPath, feather, shadowKey]);
   useEffect(
     () => () => {
       composeRequest.current += 1;
@@ -317,28 +364,28 @@ const RemoveBackground = ({
   );
 
   const renderResultData = async (): Promise<Uint8Array | undefined> => {
-    if (backdrop === ALPHA_BACKDROP && feather === 0) return undefined;
+    if (backdrop === ALPHA_BACKDROP && feather === 0 && !shadow.enabled)
+      return undefined;
     const blob = await composeCutout({
       url: imageUrl(resultPath),
       backdrop,
       feather,
+      shadow,
     });
     return new Uint8Array(await blob.arrayBuffer());
   };
 
   const saveRequest = useRef(0);
   const [savedLook, setSavedLook] = useState("");
-  const lookKey = (look: { backdrop: string; feather: number }) =>
-    `${resultPath}|${outputDir}|${look.backdrop}|${look.feather}`;
+  type Look = { backdrop: string; feather: number; shadow: string };
+  const lookKey = (look: Look) =>
+    `${resultPath}|${outputDir}|${look.backdrop}|${look.feather}|${look.shadow}`;
   const hasUnsavedChanges =
     status === "complete" &&
     !!outputDir &&
-    savedLook !== lookKey({ backdrop, feather });
+    savedLook !== lookKey({ backdrop, feather, shadow: shadowKey });
 
-  const writeResult = async (
-    look: { backdrop: string; feather: number },
-    data?: Uint8Array,
-  ) => {
+  const writeResult = async (look: Look, data?: Uint8Array) => {
     const request = ++saveRequest.current;
     setSaveState("saving");
     try {
@@ -368,7 +415,7 @@ const RemoveBackground = ({
 
   const saveResult = async () => {
     if (status !== "complete" || !resultPath || !outputDir) return;
-    const look = { backdrop, feather };
+    const look = { backdrop, feather, shadow: shadowKey };
     setSaveState("saving");
     let data: Uint8Array | undefined;
     try {
@@ -394,8 +441,12 @@ const RemoveBackground = ({
       setSavedLook("");
       return;
     }
+    if (skipAutoSave.current) {
+      skipAutoSave.current = false;
+      return;
+    }
     if (!outputDir) return;
-    void writeResult({ backdrop: ALPHA_BACKDROP, feather: 0 });
+    void writeResult({ backdrop: ALPHA_BACKDROP, feather: 0, shadow: "off" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, resultPath]);
 
@@ -524,6 +575,8 @@ const RemoveBackground = ({
     setPeek(false);
     setBackdrop(ALPHA_BACKDROP);
     setFeather(0);
+    setShadow(DEFAULT_DROP_SHADOW);
+    setShadowOpen(false);
     setZoom(`${MIN_ZOOM}`);
     setPan({ x: 0, y: 0 });
     setPickedOutputDir(null);
@@ -541,6 +594,45 @@ const RemoveBackground = ({
     }
     // A newer import or a reset replaced this one while the size lookup ran.
     return latestImportPath.current === path;
+  };
+
+  const openRecent = (entry: (typeof recent)[number]) => {
+    if (statusRef.current === "processing") {
+      activeRunId.current = 0;
+      window.electron.send(ELECTRON_COMMANDS.REMOVE_BACKGROUND_STOP);
+    }
+    latestImportPath.current = entry.inputPath;
+    skipAutoSave.current = true;
+    saveRequest.current += 1;
+    setSaveState("idle");
+    setSavedPath("");
+    setInputPath(entry.inputPath);
+    setResultPath(entry.outputPath);
+    setDimensions({
+      width: entry.settings.width ?? 0,
+      height: entry.settings.height ?? 0,
+    });
+    setFileSize(null);
+    setStage(null);
+    setError("");
+    setShowOriginal(false);
+    setPeek(false);
+    setBackdrop(ALPHA_BACKDROP);
+    setFeather(0);
+    setShadow(DEFAULT_DROP_SHADOW);
+    setShadowOpen(false);
+    setZoom(`${MIN_ZOOM}`);
+    setPan({ x: 0, y: 0 });
+    setPickedOutputDir(null);
+    setStatus("complete");
+    statusRef.current = "complete";
+    void window.electron
+      .invoke(ELECTRON_COMMANDS.GET_FILE_SIZE, entry.inputPath)
+      .then((size: unknown) => {
+        if (latestImportPath.current === entry.inputPath)
+          setFileSize(typeof size === "number" ? size : null);
+      })
+      .catch(() => {});
   };
 
   // Load an image handed over from the upscale tool and start removing its
@@ -636,6 +728,8 @@ const RemoveBackground = ({
     setPeek(false);
     setBackdrop(ALPHA_BACKDROP);
     setFeather(0);
+    setShadow(DEFAULT_DROP_SHADOW);
+    setShadowOpen(false);
     setZoom(`${MIN_ZOOM}`);
     setPan({ x: 0, y: 0 });
     setPickedOutputDir(null);
@@ -931,53 +1025,89 @@ const RemoveBackground = ({
                 </div>
               </button>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                {[
-                  [AnimatedShieldCheckIcon, t("Private by design")],
-                  [AnimatedSparklesIcon, t("Fine detail preserved")],
-                  [AnimatedFileImageIcon, t("Transparent PNG export")],
-                ].map(([Icon, title], index) => (
-                  <div
-                    key={title as string}
-                    {...tileHovers[index].hoverProps}
-                    className={cn(
-                      "group/tile relative flex h-56 flex-col overflow-hidden rounded-3xl transition-colors duration-300 hover:border-foreground/20",
-                      GLASS_SURFACE,
-                    )}
-                  >
-                    <DotPattern className="halftone-drift inset-0 [background-size:22px_22px]" />
-                    <div className="relative flex flex-1 items-center justify-center">
-                      {index === 1 && (
-                        <>
-                          <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:-translate-x-2" />
-                          <span className="h-px w-4 origin-right bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
-                        </>
+              {recent.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <p className="px-1 text-xs font-medium text-muted-foreground">
+                    {t("Recent")}
+                  </p>
+                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                    {recent.map((entry) => (
+                      <li key={entry.id}>
+                        <button
+                          type="button"
+                          onClick={() => openRecent(entry)}
+                          title={getFilenameFromPath(entry.inputPath)}
+                          className="group/recent transparency-grid aspect-square w-full overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/5 outline-none hover:border-foreground/25 focus-visible:ring-2"
+                        >
+                          <img
+                            src={imageUrl(entry.thumbPath || entry.outputPath)}
+                            alt={getFilenameFromPath(entry.inputPath)}
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                            onError={() =>
+                              setBrokenRecents((current) =>
+                                new Set(current).add(entry.id),
+                              )
+                            }
+                            className="size-full object-contain p-1 transition-transform duration-200 group-hover/recent:scale-105"
+                          />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {recent.length === 0 && (
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    [AnimatedShieldCheckIcon, t("Private by design")],
+                    [AnimatedSparklesIcon, t("Fine detail preserved")],
+                    [AnimatedFileImageIcon, t("Transparent PNG export")],
+                  ].map(([Icon, title], index) => (
+                    <div
+                      key={title as string}
+                      {...tileHovers[index].hoverProps}
+                      className={cn(
+                        "group/tile relative flex h-56 flex-col overflow-hidden rounded-3xl transition-colors duration-300 hover:border-foreground/20",
+                        GLASS_SURFACE,
                       )}
-                      <div
-                        className={cn(
-                          "flex size-16 items-center justify-center transition-transform duration-300 ease-out group-hover/tile:-translate-y-1 motion-reduce:transition-none",
-                          GLASS_CHIP,
+                    >
+                      <DotPattern className="halftone-drift inset-0 [background-size:22px_22px]" />
+                      <div className="relative flex flex-1 items-center justify-center">
+                        {index === 1 && (
+                          <>
+                            <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:-translate-x-2" />
+                            <span className="h-px w-4 origin-right bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
+                          </>
                         )}
-                      >
-                        <Icon
-                          ref={tileHovers[index].ref}
-                          className="size-5"
-                          aria-hidden="true"
-                        />
+                        <div
+                          className={cn(
+                            "flex size-16 items-center justify-center transition-transform duration-300 ease-out group-hover/tile:-translate-y-1 motion-reduce:transition-none",
+                            GLASS_CHIP,
+                          )}
+                        >
+                          <Icon
+                            ref={tileHovers[index].ref}
+                            className="size-5"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        {index === 1 && (
+                          <>
+                            <span className="h-px w-4 origin-left bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
+                            <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:translate-x-2" />
+                          </>
+                        )}
                       </div>
-                      {index === 1 && (
-                        <>
-                          <span className="h-px w-4 origin-left bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
-                          <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:translate-x-2" />
-                        </>
-                      )}
+                      <p className="relative pb-4 text-center text-xs text-muted-foreground">
+                        {title as string}
+                      </p>
                     </div>
-                    <p className="relative pb-4 text-center text-xs text-muted-foreground">
-                      {title as string}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -1450,6 +1580,90 @@ const RemoveBackground = ({
                       </div>
                     </div>
                   </PanelCard>
+
+                  <Popover open={shadowOpen} onOpenChange={setShadowOpen}>
+                    <PopoverAnchor asChild>
+                      <div>
+                        <PanelCard>
+                          <div className="flex items-center justify-between gap-2">
+                            <label
+                              htmlFor="remove-bg-shadow"
+                              className="flex items-center gap-2 px-px text-sm font-medium"
+                            >
+                              <LayersIcon className="size-4 text-muted-foreground" />
+                              {t("Shadow")}
+                            </label>
+                            <div className="flex items-center gap-2">
+                              {shadow.enabled && (
+                                <PopoverTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    aria-label={t("Shadow")}
+                                    className="-my-1 size-6 text-muted-foreground"
+                                  >
+                                    <Settings2Icon className="size-3.5" />
+                                  </Button>
+                                </PopoverTrigger>
+                              )}
+                              <Switch
+                                id="remove-bg-shadow"
+                                checked={shadow.enabled}
+                                onCheckedChange={(enabled) => {
+                                  updateShadow({ enabled });
+                                  setShadowOpen(enabled);
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </PanelCard>
+                      </div>
+                    </PopoverAnchor>
+                    <PopoverContent
+                      side="left"
+                      align="start"
+                      sideOffset={20}
+                      collisionPadding={12}
+                    >
+                      <p className="flex items-center gap-2 px-1 pt-1 text-sm font-medium">
+                        <LayersIcon className="size-4 text-muted-foreground" />
+                        {t("Shadow")}
+                      </p>
+                      {(
+                        [
+                          ["opacity", t("Opacity")],
+                          ["blur", t("Blur")],
+                          ["offset", t("Offset")],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <div key={key} className="relative">
+                          <FilledSlider
+                            aria-label={label}
+                            min={0}
+                            max={100}
+                            step={1}
+                            value={[shadow[key]]}
+                            onValueChange={([value]) =>
+                              updateShadow({ [key]: value ?? 0 })
+                            }
+                          />
+                          <div
+                            className={cn(
+                              "pointer-events-none absolute inset-0 z-10",
+                              "inline-flex w-full items-center gap-1 px-3",
+                              "font-medium text-white mix-blend-difference",
+                            )}
+                          >
+                            <b>{label}</b>
+                            <span className="ms-auto tabular-nums">
+                              {shadow[key]}
+                            </span>
+                            <b>%</b>
+                          </div>
+                        </div>
+                      ))}
+                    </PopoverContent>
+                  </Popover>
                 </div>
               </Step>
             )}

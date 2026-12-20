@@ -1,5 +1,5 @@
-
 import type { ComposeRequest, ComposeResponse } from "./compose-cutout";
+import { drawWithDropShadow } from "./drop-shadow";
 
 type Source = { bitmap: ImageBitmap; scale: number };
 
@@ -26,6 +26,7 @@ const compose = async ({
   keep,
   backdrop,
   feather,
+  shadow,
 }: Extract<ComposeRequest, { type: "compose" }>): Promise<ArrayBuffer> => {
   let source = cache.get(key);
   if (!source) {
@@ -39,8 +40,8 @@ const compose = async ({
   }
   const { bitmap, scale } = source;
 
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-  const ctx = canvas.getContext("2d");
+  let canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  let ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available.");
   ctx.drawImage(bitmap, 0, 0);
 
@@ -52,6 +53,15 @@ const compose = async ({
     maskCtx.drawImage(bitmap, 0, 0);
     ctx.globalCompositeOperation = "destination-in";
     ctx.drawImage(mask, 0, 0);
+  }
+
+  if (shadow?.enabled) {
+    const shaded = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const shadedCtx = shaded.getContext("2d");
+    if (!shadedCtx) throw new Error("Canvas is not available.");
+    drawWithDropShadow(shadedCtx, canvas, shadow);
+    canvas = shaded;
+    ctx = shadedCtx;
   }
 
   if (backdrop) {

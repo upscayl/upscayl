@@ -1,3 +1,4 @@
+import { type DropShadow, drawWithDropShadow } from "./drop-shadow";
 
 export const ALPHA_BACKDROP = "alpha";
 
@@ -10,6 +11,7 @@ export type ComposeRequest = {
   keep: boolean;
   backdrop: string | null;
   feather: number;
+  shadow?: DropShadow;
 };
 
 export type ComposeResponse = {
@@ -55,6 +57,7 @@ const composeOnMainThread = async (
   backdrop: string | null,
   feather: number,
   maxSide?: number,
+  shadow?: DropShadow,
 ) => {
   const image = await loadImage(url);
   const longSide = Math.max(image.naturalWidth, image.naturalHeight);
@@ -66,10 +69,10 @@ const composeOnMainThread = async (
     resizeHeight: height,
     resizeQuality: "high",
   });
-  const canvas = document.createElement("canvas");
+  let canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext("2d");
+  let ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available.");
 
   ctx.drawImage(bitmap, 0, 0);
@@ -84,6 +87,17 @@ const composeOnMainThread = async (
     maskCtx.drawImage(bitmap, 0, 0);
     ctx.globalCompositeOperation = "destination-in";
     ctx.drawImage(mask, 0, 0);
+  }
+
+  if (shadow?.enabled) {
+    const shaded = document.createElement("canvas");
+    shaded.width = width;
+    shaded.height = height;
+    const shadedCtx = shaded.getContext("2d");
+    if (!shadedCtx) throw new Error("Canvas is not available.");
+    drawWithDropShadow(shadedCtx, canvas, shadow);
+    canvas = shaded;
+    ctx = shadedCtx;
   }
 
   if (backdrop) {
@@ -151,6 +165,7 @@ type ComposeOptions = {
   backdrop: string;
   feather: number;
   maxSide?: number;
+  shadow?: DropShadow;
 };
 
 export const composeCutout = async ({
@@ -158,6 +173,7 @@ export const composeCutout = async ({
   backdrop,
   feather,
   maxSide,
+  shadow,
 }: ComposeOptions): Promise<Blob> => {
   const fill = backdrop === ALPHA_BACKDROP ? null : backdrop;
   const target = getWorker();
@@ -182,6 +198,7 @@ export const composeCutout = async ({
           keep,
           backdrop: fill,
           feather,
+          shadow,
         });
       };
       let buffer: ArrayBuffer;
@@ -202,5 +219,5 @@ export const composeCutout = async ({
         throw error;
     }
   }
-  return composeOnMainThread(url, fill, feather, maxSide);
+  return composeOnMainThread(url, fill, feather, maxSide, shadow);
 };
