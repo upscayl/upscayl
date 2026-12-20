@@ -3,6 +3,7 @@ import { LogIn, LogOut, UserIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
+import { cloudEnhancementsAtom } from "@/atoms/user-settings-atom";
 import {
   HistoryIcon,
   HomeIcon,
@@ -81,6 +82,7 @@ function AccountMenu() {
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
   const [user, setUser] = useState<DesktopUser | null>(null);
   const [credits, setCredits] = useState<number | null>();
+  const setEnhancements = useSetAtom(cloudEnhancementsAtom);
   const [busy, setBusy] = useState(true);
 
   useEffect(() => {
@@ -93,11 +95,24 @@ function AccountMenu() {
 
   useEffect(() => {
     setCredits(undefined);
+    setEnhancements(undefined);
 
     if (user) {
-      return window.electron.onDesktopCredits(setCredits);
+      return window.electron.onDesktopCredits(
+        ({ credits, canUseEnhancements }) => {
+          setCredits(credits);
+
+          setEnhancements((current) => {
+            if (!canUseEnhancements) {
+              return undefined;
+            }
+
+            return current ?? { enhanceFace: "off", restoreDetails: "off" };
+          });
+        },
+      );
     }
-  }, [user]);
+  }, [user, setEnhancements]);
 
   const handleAuth = async () => {
     setBusy(true);

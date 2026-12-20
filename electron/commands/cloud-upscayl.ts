@@ -15,7 +15,10 @@ import { Writable } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 import { ELECTRON_COMMANDS } from "../../common/electron-commands";
 import { CLOUD_MODELS } from "../../common/models-list";
-import type { ImageUpscaylPayload } from "../../common/types/types";
+import type {
+  CloudEnhancements,
+  ImageUpscaylPayload,
+} from "../../common/types/types";
 import { auth, functionsUrl } from "../utils/firebase";
 import { saveHistoryEntry } from "../utils/history";
 
@@ -100,7 +103,7 @@ async function downloadResult(
 
 export async function cloudUpscayl(
   event: IpcMainInvokeEvent,
-  payload: ImageUpscaylPayload,
+  payload: ImageUpscaylPayload & Partial<CloudEnhancements>,
 ) {
   if (active) {
     return { error: "A Cloud task is already running." };
@@ -126,6 +129,8 @@ export async function cloudUpscayl(
       imagePath,
       outputPath,
       model,
+      enhanceFace = "off",
+      restoreDetails = "off",
       scale,
       saveImageAs,
       compression,
@@ -138,6 +143,14 @@ export async function cloudUpscayl(
       !["png", "jpg", "webp"].includes(saveImageAs)
     ) {
       throw new Error("Unsupported Cloud model, scale or image format.");
+    }
+
+    if (
+      ![enhanceFace, restoreDetails].every((tier) =>
+        ["off", "pro", "max"].includes(tier),
+      )
+    ) {
+      throw new Error("Unsupported Cloud enhancement tier.");
     }
 
     const { base, name } = parse(imagePath);
@@ -166,6 +179,8 @@ export async function cloudUpscayl(
 
     form.set("userId", user.uid);
     form.set("model", model);
+    form.set("enhanceFace", enhanceFace);
+    form.set("restoreDetails", restoreDetails);
     form.set("scale", scale);
     form.set("saveImageAs", saveImageAs);
     form.set("compression", compression);

@@ -4,6 +4,7 @@ import useLogger from "../../hooks/use-logger";
 import {
   savedOutputPathAtom,
   cloudModeAtom,
+  cloudEnhancementsAtom,
   selectedModelIdAtom,
   progressAtom,
   rememberOutputFolderAtom,
@@ -47,6 +48,7 @@ import {
   FieldTitle,
 } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -123,6 +125,7 @@ function UpscaylSteps({
   const [cloud, setCloud] = useAtom(cloudModeAtom);
 
   const [cloudModel, setCloudModel] = useState(CLOUD_MODELS[0].id);
+  const [enhancements, setEnhancements] = useAtom(cloudEnhancementsAtom);
   const [desktopModel, setDesktopModel] = useAtom(selectedModelIdAtom);
 
   const [outputPath, setOutputPath] = useAtom(savedOutputPathAtom);
@@ -381,6 +384,51 @@ function UpscaylSteps({
                 selectedModelId={cloud ? cloudModel : desktopModel}
                 onSelect={cloud ? setCloudModel : setDesktopModel}
               />
+              {cloud && (
+                <div className="flex flex-col gap-3 rounded-2xl border border-foreground/6 bg-foreground/1 p-3">
+                  {(["enhanceFace", "restoreDetails"] as const).map((key) => {
+                    const label =
+                      key === "enhanceFace"
+                        ? t("Face Refinement")
+                        : t("Detail Recovery");
+
+                    return (
+                      <div key={key} className="flex flex-col gap-1.5">
+                        <span className="text-sm font-medium">{label}</span>
+                        <ToggleGroup
+                          type="single"
+                          aria-label={label}
+                          variant="outline"
+                          size="sm"
+                          spacing={0}
+                          className="w-full [&>button]:flex-auto [&>button]:text-xs [&>button[data-state=on]]:bg-primary [&>button[data-state=on]]:text-primary-foreground"
+                          disabled={!enhancements || !!progress}
+                          value={enhancements?.[key] ?? "off"}
+                          onValueChange={(value) => {
+                            if (enhancements && value) {
+                              setEnhancements({
+                                ...enhancements,
+                                [key]: value,
+                              });
+                            }
+                          }}
+                        >
+                          <ToggleGroupItem value="off">
+                            {t("Off")}
+                          </ToggleGroupItem>
+                          <ToggleGroupItem value="pro">Pro +1</ToggleGroupItem>
+                          <ToggleGroupItem value="max">Max +2</ToggleGroupItem>
+                        </ToggleGroup>
+                      </div>
+                    );
+                  })}
+                  <p className="text-xs text-muted-foreground">
+                    {enhancements
+                      ? t("Extra credits per enhancement: Pro +1, Max +2.")
+                      : t("Requires a paid plan or purchased credits.")}
+                  </p>
+                </div>
+              )}
               {!cloud && !batchMode && (
                 <FieldGroup>
                   <FieldLabel

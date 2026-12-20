@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   batchModeAtom,
+  cloudEnhancementsAtom,
   compressionAtom,
   dontShowCloudModalAtom,
   noImageProcessingAtom,
@@ -90,6 +91,7 @@ const Sidebar = ({
   const setUserStats = useSetAtom(userStatsAtom);
   const ttaMode = useAtomValue(ttaModeAtom);
   const [copyMetadata] = useAtom(copyMetadataAtom);
+  const cloudEnhancements = useAtomValue(cloudEnhancementsAtom);
 
   const upscaylHandler = async (cloudModel?: string) => {
     logit("🔄 Resetting Upscaled Image Path");
@@ -173,11 +175,13 @@ const Sidebar = ({
         };
         if (cloudModel) {
           setProgress(t("Uploading to Upscayl Cloud…"));
+
           try {
             const result = await window.electron.invoke(
               ELECTRON_COMMANDS.CLOUD_UPSCAYL,
-              payload,
+              { ...payload, ...cloudEnhancements },
             );
+
             if (result.error) {
               toast.error(result.error);
               return;

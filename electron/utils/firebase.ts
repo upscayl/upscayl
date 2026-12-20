@@ -3,6 +3,7 @@ import { initializeApp } from "firebase/app";
 import { initializeAuth, signOut } from "firebase/auth";
 import { doc, getFirestore, onSnapshot } from "firebase/firestore";
 import { AuthPersistence } from "./auth-persistence";
+import type { DesktopCredits } from "../../common/types/types";
 
 const cloud = initializeApp(
   app.isPackaged
@@ -29,19 +30,30 @@ export async function getDesktopUser() {
   return user && { displayName: user.displayName, email: user.email };
 }
 
-export function watchDesktopCredits(send: (credits: number | null) => void) {
+export function watchDesktopCredits(send: (data: DesktopCredits) => void) {
   const user = auth.currentUser;
-  if (!user) return;
+
+  if (!user) {
+    return;
+  }
 
   return onSnapshot(
     doc(desktopDb, "users", user.uid),
     (snapshot) => {
       const profile = snapshot.data();
-      send(
-        profile ? (profile.credits ?? 0) + (profile.extraCredits ?? 0) : null,
-      );
+
+      send({
+        credits: profile
+          ? (profile.credits ?? 0) + (profile.extraCredits ?? 0)
+          : null,
+        canUseEnhancements: Boolean(
+          profile &&
+          !profile.isOnTrial &&
+          (profile.subscribed || profile.extraCredits > 0),
+        ),
+      });
     },
-    () => send(null),
+    () => send({ credits: null, canUseEnhancements: false }),
   );
 }
 

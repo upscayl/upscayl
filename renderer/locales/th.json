@@ -391,5 +391,10 @@
   "Natural Plus": "Natural Plus",
   "Nature Boost": "Nature Boost",
   "Pure Boost": "Pure Boost",
-  "Texture Boost": "Texture Boost"
+  "Texture Boost": "Texture Boost",
+  "Face Refinement": "ปรับปรุงใบหน้า",
+  "Detail Recovery": "กู้คืนรายละเอียด",
+  "Off": "ปิด",
+  "Extra credits per enhancement: Pro +1, Max +2.": "เครดิตเพิ่มเติมต่อการปรับปรุงแต่ละรายการ: Pro +1, Max +2",
+  "Requires a paid plan or purchased credits.": "ต้องใช้แผนแบบชำระเงินหรือเครดิตที่ซื้อไว้"
 }

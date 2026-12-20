@@ -1,5 +1,6 @@
 import { ipcRenderer, contextBridge, webUtils } from "electron";
 import { ELECTRON_COMMANDS } from "../common/electron-commands";
+import type { DesktopCredits } from "../common/types/types";
 import {
   getAppVersion,
   getDeviceSpecs,
@@ -15,11 +16,11 @@ contextBridge.exposeInMainWorld("electron", {
     ipcRenderer.removeListener(command, func),
   invoke: (command: string, payload: any) =>
     ipcRenderer.invoke(command, payload),
-  onDesktopCredits: (callback: (credits: number | null) => void) => {
+  onDesktopCredits: (callback: (data: DesktopCredits) => void) => {
     const listener = (
       _event: Electron.IpcRendererEvent,
-      credits: number | null,
-    ) => callback(credits);
+      data: DesktopCredits,
+    ) => callback(data);
 
     ipcRenderer.on(ELECTRON_COMMANDS.DESKTOP_CREDITS, listener);
     ipcRenderer.send(ELECTRON_COMMANDS.WATCH_DESKTOP_CREDITS, true);

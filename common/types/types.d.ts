@@ -1,5 +1,17 @@
 import { ImageFormat } from "@electron/types/types";
 
+export type DesktopCredits = {
+  credits: number | null;
+  canUseEnhancements: boolean;
+};
+
+export type EnhancementTier = "off" | "pro" | "max";
+
+export type CloudEnhancements = {
+  enhanceFace: EnhancementTier;
+  restoreDetails: EnhancementTier;
+};
+
 export type ImageUpscaylPayload = {
   imagePath: string;
   outputPath: string;
