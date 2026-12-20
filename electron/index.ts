@@ -143,19 +143,29 @@ ipcMain.handle(ELECTRON_COMMANDS.GET_FILE_SIZE, getFileSize);
 
 ipcMain.on(ELECTRON_COMMANDS.GET_MODELS_LIST, getModelsList);
 
-ipcMain.handle("generate-pkce-challenge", generatePKCEChallenge);
-ipcMain.handle("get-desktop-user", getDesktopUser);
-ipcMain.handle("logout-desktop", logoutDesktop);
+ipcMain.handle(
+  ELECTRON_COMMANDS.GENERATE_PKCE_CHALLENGE,
+  generatePKCEChallenge,
+);
+ipcMain.handle(ELECTRON_COMMANDS.GET_DESKTOP_USER, getDesktopUser);
+ipcMain.handle(ELECTRON_COMMANDS.LOGOUT_DESKTOP, logoutDesktop);
 
 let stopCredits: (() => void) | undefined;
-ipcMain.on("watch-desktop-credits", ({ sender }, enabled: boolean) => {
-  stopCredits?.();
-  stopCredits = enabled
-    ? watchDesktopCredits((credits) => {
-        if (!sender.isDestroyed()) sender.send("desktop-credits", credits);
-      })
-    : undefined;
-});
+
+ipcMain.on(
+  ELECTRON_COMMANDS.WATCH_DESKTOP_CREDITS,
+  ({ sender }, enabled: boolean) => {
+    stopCredits?.();
+
+    stopCredits = enabled
+      ? watchDesktopCredits((credits) => {
+          if (!sender.isDestroyed()) {
+            sender.send(ELECTRON_COMMANDS.DESKTOP_CREDITS, credits);
+          }
+        })
+      : undefined;
+  },
+);
 
 ipcMain.handle(
   ELECTRON_COMMANDS.SELECT_CUSTOM_MODEL_FOLDER,
@@ -196,7 +206,7 @@ ipcMain.on(ELECTRON_COMMANDS.SET_VIBRANCY, setVibrancy);
 
 ipcMain.on(ELECTRON_COMMANDS.GET_IMAGE_PATHS, getImagePaths);
 
-ipcMain.handle("get-gpu-info", async () => {
+ipcMain.handle(ELECTRON_COMMANDS.GET_GPU_INFO, async () => {
   try {
     return await app.getGPUInfo("complete");
   } catch (error) {
@@ -205,7 +215,7 @@ ipcMain.handle("get-gpu-info", async () => {
   }
 });
 
-ipcMain.handle("get-app-version", () => {
+ipcMain.handle(ELECTRON_COMMANDS.GET_APP_VERSION, () => {
   return `${app.getVersion()} ${
     FEATURE_FLAGS.APP_STORE_BUILD ? "MAC-APP-STORE" : "FOSS"
   }`;

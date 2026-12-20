@@ -1,4 +1,5 @@
 import { ipcRenderer, contextBridge, webUtils } from "electron";
+import { ELECTRON_COMMANDS } from "../common/electron-commands";
 import {
   getAppVersion,
   getDeviceSpecs,
@@ -19,11 +20,13 @@ contextBridge.exposeInMainWorld("electron", {
       _event: Electron.IpcRendererEvent,
       credits: number | null,
     ) => callback(credits);
-    ipcRenderer.on("desktop-credits", listener);
-    ipcRenderer.send("watch-desktop-credits", true);
+
+    ipcRenderer.on(ELECTRON_COMMANDS.DESKTOP_CREDITS, listener);
+    ipcRenderer.send(ELECTRON_COMMANDS.WATCH_DESKTOP_CREDITS, true);
+
     return () => {
-      ipcRenderer.removeListener("desktop-credits", listener);
-      ipcRenderer.send("watch-desktop-credits", false);
+      ipcRenderer.removeListener(ELECTRON_COMMANDS.DESKTOP_CREDITS, listener);
+      ipcRenderer.send(ELECTRON_COMMANDS.WATCH_DESKTOP_CREDITS, false);
     };
   },
   getPathForFile: (file: File) => webUtils.getPathForFile(file),

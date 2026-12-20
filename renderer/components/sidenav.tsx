@@ -2,6 +2,7 @@ import { useSetAtom } from "jotai";
 import { LogIn, LogOut, UserIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import {
   HistoryIcon,
   HomeIcon,
@@ -84,7 +85,7 @@ function AccountMenu() {
 
   useEffect(() => {
     window.electron
-      .invoke("get-desktop-user")
+      .invoke(ELECTRON_COMMANDS.GET_DESKTOP_USER)
       .then(setUser)
       .catch(() => toast.error(t("Could not load your account.")))
       .finally(() => setBusy(false));
@@ -92,16 +93,23 @@ function AccountMenu() {
 
   useEffect(() => {
     setCredits(undefined);
-    if (user) return window.electron.onDesktopCredits(setCredits);
+
+    if (user) {
+      return window.electron.onDesktopCredits(setCredits);
+    }
   }, [user]);
 
   const handleAuth = async () => {
     setBusy(true);
+
     try {
       await window.electron.invoke(
-        user ? "logout-desktop" : "generate-pkce-challenge",
+        user
+          ? ELECTRON_COMMANDS.LOGOUT_DESKTOP
+          : ELECTRON_COMMANDS.GENERATE_PKCE_CHALLENGE,
       );
-      setUser(await window.electron.invoke("get-desktop-user"));
+
+      setUser(await window.electron.invoke(ELECTRON_COMMANDS.GET_DESKTOP_USER));
     } catch {
       toast.error(
         user
