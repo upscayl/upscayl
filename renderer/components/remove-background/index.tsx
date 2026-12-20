@@ -261,8 +261,6 @@ const RemoveBackground = ({
   tRef.current = t;
   // Latest path asked for. Lets a slow import notice it was superseded.
   const latestImportPath = useRef("");
-  // Opening a recent result shows a cutout that was already produced, so the
-  // auto-save that follows a fresh run must not write it out again.
   const skipAutoSave = useRef(false);
 
   const history = useAtomValue(historyAtom);
