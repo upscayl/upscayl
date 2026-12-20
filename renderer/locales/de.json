@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "Deaktiviere die benutzerdefinierte Breite in den Einstellungen, um die Cloud zu nutzen.",
   "Upscayl in Cloud": "In der Cloud hochskalieren",
   "Could not load your account.": "Dein Konto konnte nicht geladen werden.",
+  "Secure storage is unavailable. You'll need to log in again next time.": "Sicherer Speicher ist nicht verfügbar. Du musst dich beim nächsten Mal erneut anmelden.",
   "Could not log out.": "Abmeldung fehlgeschlagen.",
   "Could not log in. Please try again.": "Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
   "Account and settings": "Konto und Einstellungen",

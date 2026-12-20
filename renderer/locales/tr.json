@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "Bulutu kullanmak için Ayarlar’da özel genişliği devre dışı bırakın.",
   "Upscayl in Cloud": "Bulutta büyüt",
   "Could not load your account.": "Hesabınız yüklenemedi.",
+  "Secure storage is unavailable. You'll need to log in again next time.": "Güvenli depolama kullanılamıyor. Bir sonraki seferde yeniden oturum açmanız gerekecek.",
   "Could not log out.": "Oturum kapatılamadı.",
   "Could not log in. Please try again.": "Oturum açılamadı. Lütfen tekrar deneyin.",
   "Account and settings": "Hesap ve ayarlar",

@@ -1,6 +1,6 @@
 import { useAtom, useSetAtom } from "jotai";
 import { LogIn, LogOut, UserIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import {
@@ -88,11 +88,26 @@ function AccountMenu() {
   const [credits, setCredits] = useState<number | null>();
   const setEnhancements = useSetAtom(cloudEnhancementsAtom);
   const [busy, setBusy] = useState(true);
+  const warnedInsecure = useRef(false);
+
+  const loadAccount = async () => {
+    const account = await window.electron.invoke(
+      ELECTRON_COMMANDS.GET_DESKTOP_USER,
+    );
+    setUser(account?.user ?? undefined);
+
+    if (account?.user && !account.secureStorage && !warnedInsecure.current) {
+      warnedInsecure.current = true;
+      toast.warning(
+        t(
+          "Secure storage is unavailable. You'll need to log in again next time.",
+        ),
+      );
+    }
+  };
 
   useEffect(() => {
-    window.electron
-      .invoke(ELECTRON_COMMANDS.GET_DESKTOP_USER)
-      .then((account) => setUser(account ?? undefined))
+    loadAccount()
       .catch(() => toast.error(t("Could not load your account.")))
       .finally(() => setBusy(false));
   }, []);
@@ -135,11 +150,7 @@ function AccountMenu() {
       }
 
       await window.electron.invoke(ELECTRON_COMMANDS.GENERATE_PKCE_CHALLENGE);
-      const account = await window.electron.invoke(
-        ELECTRON_COMMANDS.GET_DESKTOP_USER,
-      );
-
-      setUser(account ?? undefined);
+      await loadAccount();
     } catch {
       toast.error(
         user

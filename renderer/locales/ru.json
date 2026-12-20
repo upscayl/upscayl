@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "Чтобы использовать облако, отключите пользовательскую ширину в настройках.",
   "Upscayl in Cloud": "Увеличить в облаке",
   "Could not load your account.": "Не удалось загрузить данные аккаунта.",
+  "Secure storage is unavailable. You'll need to log in again next time.": "Безопасное хранилище недоступно. В следующий раз вам придётся войти снова.",
   "Could not log out.": "Не удалось выйти из аккаунта.",
   "Could not log in. Please try again.": "Не удалось войти. Попробуйте ещё раз.",
   "Account and settings": "Аккаунт и настройки",

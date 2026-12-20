@@ -1,6 +1,6 @@
 import { app, safeStorage } from "electron";
 import { createHash, randomUUID } from "node:crypto";
-import { readFile, rename, rm, writeFile } from "node:fs/promises";
+import { readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 // Chromium doesn't detect Niri's Secret Service automatically.
@@ -15,6 +15,26 @@ if (
 function sessionPath(key: string) {
   const id = createHash("sha256").update(key).digest("hex");
   return join(app.getPath("userData"), `firebase-${id}.enc`);
+}
+
+const sessionFile = /^firebase-[0-9a-f]{64}\.enc(\.[0-9a-f-]+\.tmp)?$/;
+
+// Drop session files this process cannot read or write, so no encrypted blob
+// is orphaned when secure storage is unavailable. Temp files are always stale.
+async function removeSessionFiles(includeSessions: boolean) {
+  const dir = app.getPath("userData");
+  let entries: string[];
+  try {
+    entries = await readdir(dir);
+  } catch {
+    return;
+  }
+  await Promise.all(
+    entries
+      .filter((name) => sessionFile.test(name))
+      .filter((name) => includeSessions || name.endsWith(".tmp"))
+      .map((name) => rm(join(dir, name), { force: true }).catch(() => {})),
+  );
 }
 
 async function writeSession(key: string, data: Buffer) {
@@ -33,10 +53,15 @@ async function writeSession(key: string, data: Buffer) {
 // Without a real OS keystore the session stays in memory only — never on disk.
 export class AuthPersistence {
   static readonly type = "LOCAL";
+  static current: AuthPersistence;
   readonly type = AuthPersistence.type;
   private secure = false;
   private memory?: { key: string; value: unknown };
   private active = false;
+
+  constructor() {
+    AuthPersistence.current = this;
+  }
 
   async _isAvailable() {
     await app.whenReady();
@@ -46,8 +71,14 @@ export class AuthPersistence {
         !["basic_text", "unknown"].includes(
           safeStorage.getSelectedStorageBackend(),
         ));
+    // Without a real keystore the stored session can never be read again.
+    await removeSessionFiles(!this.secure);
     // Always selectable: falls back to an in-memory session when unavailable.
     return true;
+  }
+
+  get secureStorage() {
+    return this.secure;
   }
 
   async _get(key: string) {

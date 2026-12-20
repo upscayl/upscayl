@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "Щоб скористатися хмарою, вимкніть власну ширину в налаштуваннях.",
   "Upscayl in Cloud": "Збільшити в хмарі",
   "Could not load your account.": "Не вдалося завантажити дані облікового запису.",
+  "Secure storage is unavailable. You'll need to log in again next time.": "Безпечне сховище недоступне. Наступного разу вам доведеться увійти знову.",
   "Could not log out.": "Не вдалося вийти з облікового запису.",
   "Could not log in. Please try again.": "Не вдалося ввійти. Спробуйте ще раз.",
   "Account and settings": "Обліковий запис і налаштування",

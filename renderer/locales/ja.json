@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "クラウドを使用するには、設定で幅のカスタマイズを無効にしてください。",
   "Upscayl in Cloud": "クラウドで拡大",
   "Could not load your account.": "アカウントを読み込めませんでした。",
+  "Secure storage is unavailable. You'll need to log in again next time.": "安全なストレージが利用できません。次回は再度ログインする必要があります。",
   "Could not log out.": "ログアウトできませんでした。",
   "Could not log in. Please try again.": "ログインできませんでした。もう一度お試しください。",
   "Account and settings": "アカウントと設定",

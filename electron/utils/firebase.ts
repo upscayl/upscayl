@@ -27,7 +27,10 @@ export const functionsUrl = app.isPackaged
 export async function getDesktopUser() {
   await auth.authStateReady();
   const user = auth.currentUser;
-  return user && { displayName: user.displayName, email: user.email };
+  return {
+    user: user && { displayName: user.displayName, email: user.email },
+    secureStorage: AuthPersistence.current?.secureStorage ?? true,
+  };
 }
 
 export function watchDesktopCredits(

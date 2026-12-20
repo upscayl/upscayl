@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "请在设置中关闭自定义宽度以使用云端处理。",
   "Upscayl in Cloud": "在云端放大",
   "Could not load your account.": "无法加载你的账户。",
+  "Secure storage is unavailable. You'll need to log in again next time.": "安全存储不可用。下次您需要重新登录。",
   "Could not log out.": "无法退出登录。",
   "Could not log in. Please try again.": "无法登录，请重试。",
   "Account and settings": "账户和设置",

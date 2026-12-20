@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "Désactivez la largeur personnalisée dans les paramètres pour utiliser le Cloud.",
   "Upscayl in Cloud": "Agrandir dans le Cloud",
   "Could not load your account.": "Impossible de charger votre compte.",
+  "Secure storage is unavailable. You'll need to log in again next time.": "Le stockage sécurisé n'est pas disponible. Vous devrez vous reconnecter la prochaine fois.",
   "Could not log out.": "Impossible de vous déconnecter.",
   "Could not log in. Please try again.": "Impossible de vous connecter. Veuillez réessayer.",
   "Account and settings": "Compte et paramètres",

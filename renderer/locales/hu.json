@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "A felhő használatához kapcsold ki az egyéni szélességet a Beállításokban.",
   "Upscayl in Cloud": "Nagyítás a felhőben",
   "Could not load your account.": "Nem sikerült betölteni a fiókodat.",
+  "Secure storage is unavailable. You'll need to log in again next time.": "A biztonságos tároló nem érhető el. Legközelebb újra be kell jelentkezned.",
   "Could not log out.": "Nem sikerült kijelentkezni.",
   "Could not log in. Please try again.": "Nem sikerült bejelentkezni. Próbáld újra.",
   "Account and settings": "Fiók és beállítások",

@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "Desactiva l’amplària personalitzada en Configuració per a usar el núvol.",
   "Upscayl in Cloud": "Amplia en el núvol",
   "Could not load your account.": "No s’ha pogut carregar el teu compte.",
+  "Secure storage is unavailable. You'll need to log in again next time.": "L'emmagatzematge segur no està disponible. Hauràs de tornar a iniciar sessió la propera vegada.",
   "Could not log out.": "No s’ha pogut tancar la sessió.",
   "Could not log in. Please try again.": "No s’ha pogut iniciar la sessió. Torna-ho a provar.",
   "Account and settings": "Compte i configuració",

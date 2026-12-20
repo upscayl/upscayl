@@ -361,6 +361,7 @@
   "Disable custom width in Settings to use Cloud.": "ปิดการกำหนดความกว้างเองในการตั้งค่าเพื่อใช้คลาวด์",
   "Upscayl in Cloud": "ขยายภาพบนคลาวด์",
   "Could not load your account.": "ไม่สามารถโหลดบัญชีของคุณได้",
+  "Secure storage is unavailable. You'll need to log in again next time.": "ที่จัดเก็บข้อมูลแบบปลอดภัยไม่พร้อมใช้งาน คุณจะต้องเข้าสู่ระบบอีกครั้งในครั้งถัดไป",
   "Could not log out.": "ไม่สามารถออกจากระบบได้",
   "Could not log in. Please try again.": "ไม่สามารถเข้าสู่ระบบได้ โปรดลองอีกครั้ง",
   "Account and settings": "บัญชีและการตั้งค่า",
