@@ -19,6 +19,7 @@ const locales = {
   caVAL: "Català (Valencià)",
   hu: "Magyar",
   pl: "Polski",
+  bn: "বাংলা",
 };
 
 const LanguageSwitcher = ({ hideLabel = false }: { hideLabel?: boolean }) => {
