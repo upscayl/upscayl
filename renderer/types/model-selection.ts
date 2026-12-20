@@ -7,10 +7,11 @@ export type ModelOption = {
   name: string;
   description: string;
   kind: Exclude<ModelFilter, "all"> | "cloud";
-  afterPreviewSrc?: string;
+  thumbnailSrc?: string;
 };
 
 export type PreviewPaths = {
+  thumbnail: string;
   before: string;
   after: string;
 };

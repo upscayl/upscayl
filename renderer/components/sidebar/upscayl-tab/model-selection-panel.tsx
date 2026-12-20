@@ -36,13 +36,15 @@ const ModelSelectionPanel = ({
                 isSelected && "border border-border/40 bg-secondary",
               )}
             >
-              <div className="aspect-square size-11 shrink-0 overflow-hidden rounded-xl">
+              {model.thumbnailSrc && (
                 <img
-                  src={model.afterPreviewSrc}
-                  alt={model.name}
-                  className="size-full object-cover"
+                  src={model.thumbnailSrc}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="size-11 shrink-0 rounded-xl object-cover"
                 />
-              </div>
+              )}
 
               <div className="flex min-w-0 flex-col text-start">
                 <p className="truncate text-xs">{model.name}</p>

@@ -107,7 +107,7 @@ const SelectModelDialog = ({
       name: t(name),
       description: t(description),
       kind: cloud ? "cloud" : "built-in",
-      afterPreviewSrc: getModelPreviewPaths(id).after,
+      thumbnailSrc: getModelPreviewPaths(id).thumbnail,
     })),
     ...(cloud ? [] : customModelIds).map((modelId) => ({
       id: modelId,
