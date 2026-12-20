@@ -176,15 +176,15 @@ export const composeCutout = async ({
   shadow,
 }: ComposeOptions): Promise<Blob> => {
   const fill = backdrop === ALPHA_BACKDROP ? null : backdrop;
-  const target = getWorker();
   let file: Blob | null = null;
-  if (target) {
+  if (getWorker()) {
     try {
       file = await loadFile(url);
     } catch {
       file = null;
     }
   }
+  const target = getWorker();
   if (target && file) {
     const key = `${url}|${maxSide ?? "full"}`;
     const keep = Boolean(maxSide);

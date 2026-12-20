@@ -383,8 +383,12 @@ const RemoveBackground = ({
     !!outputDir &&
     savedLook !== lookKey({ backdrop, feather, shadow: shadowKey });
 
-  const writeResult = async (look: Look, data?: Uint8Array) => {
-    const request = ++saveRequest.current;
+  const writeResult = async (
+    look: Look,
+    request: number,
+    data?: Uint8Array,
+  ) => {
+    if (request !== saveRequest.current) return;
     setSaveState("saving");
     try {
       const payload: SaveRemoveBackgroundPayload = {
@@ -414,11 +418,13 @@ const RemoveBackground = ({
   const saveResult = async () => {
     if (status !== "complete" || !resultPath || !outputDir) return;
     const look = { backdrop, feather, shadow: shadowKey };
+    const request = ++saveRequest.current;
     setSaveState("saving");
     let data: Uint8Array | undefined;
     try {
       data = await renderResultData();
     } catch (renderError) {
+      if (request !== saveRequest.current) return;
       setSaveState("error");
       toast(t("Couldn't save the image"), {
         description:
@@ -428,7 +434,7 @@ const RemoveBackground = ({
       });
       return;
     }
-    await writeResult(look, data);
+    await writeResult(look, request, data);
   };
 
   useEffect(() => {
@@ -444,8 +450,10 @@ const RemoveBackground = ({
       return;
     }
     if (!outputDir) return;
-    void writeResult({ backdrop: ALPHA_BACKDROP, feather: 0, shadow: "off" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    void writeResult(
+      { backdrop: ALPHA_BACKDROP, feather: 0, shadow: "off" },
+      ++saveRequest.current,
+    );
   }, [status, resultPath]);
 
   const exportResult = async () => {

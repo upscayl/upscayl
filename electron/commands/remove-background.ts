@@ -1,5 +1,15 @@
 import { app, dialog } from "electron";
-import { copyFile, mkdir, rm, stat, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import {
+  copyFile,
+  lstat,
+  mkdir,
+  open,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { homedir } from "node:os";
 import { randomUUID } from "node:crypto";
 import {
@@ -36,13 +46,84 @@ let activeJob: ReturnType<typeof removeBackground> | null = null;
 let activeOutputPath = "";
 let activeRun: Promise<void> | null = null;
 let latestRequest = 0;
+type SavedTarget = { path: string; dev: number; ino: number };
+const savedTargets = new Map<string, SavedTarget>();
+let saveQueue: Promise<unknown> = Promise.resolve();
+
+const isExistsError = (error: unknown) =>
+  error instanceof Error && (error as NodeJS.ErrnoException).code === "EEXIST";
+
+const writeNewTarget = async (
+  targetPath: string,
+  sourcePath: string,
+  data: Uint8Array | undefined,
+) => {
+  if (data) {
+    await writeFile(targetPath, Buffer.from(data), { flag: "wx" });
+  } else {
+    await copyFile(sourcePath, targetPath, constants.COPYFILE_EXCL);
+  }
+};
+
+const rewriteOwnTarget = async (
+  target: SavedTarget,
+  sourcePath: string,
+  data: Uint8Array | undefined,
+) => {
+  let handle;
+  try {
+    handle = await open(
+      target.path,
+      constants.O_WRONLY | (constants.O_NOFOLLOW ?? 0),
+    );
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    if (code === "ENOENT" || code === "ELOOP") return false;
+    throw error;
+  }
+  try {
+    const info = await handle.stat();
+    if (!info.isFile() || info.dev !== target.dev || info.ino !== target.ino) {
+      return false;
+    }
+    const bytes = data ? Buffer.from(data) : await readFile(sourcePath);
+    await handle.truncate(0);
+    await handle.write(bytes, 0, bytes.length, 0);
+    return true;
+  } finally {
+    await handle.close();
+  }
+};
+
+const writeWithoutOverwriting = async (
+  outputDir: string,
+  fileName: string,
+  sourcePath: string,
+  data: Uint8Array | undefined,
+) => {
+  const stem = fileName.slice(0, -extname(fileName).length);
+  const ext = extname(fileName);
+  for (let index = 0; index < 1000; index++) {
+    const candidate = join(
+      outputDir,
+      index === 0 ? fileName : `${stem} (${index})${ext}`,
+    );
+    if (candidate === sourcePath) continue;
+    try {
+      await writeNewTarget(candidate, sourcePath, data);
+      return candidate;
+    } catch (error) {
+      if (!isExistsError(error)) throw error;
+    }
+  }
+  throw new Error("Could not find a free file name in the output folder.");
+};
 
 const getRemoveBackgroundDir = () => {
   const xdgDataHome = process.env.XDG_DATA_HOME;
   const base =
     process.platform === "linux"
       ? join(
-          // XDG spec: ignore relative paths.
           xdgDataHome && isAbsolute(xdgDataHome)
             ? xdgDataHome
             : join(homedir(), ".local", "share"),
@@ -303,16 +384,35 @@ export const saveRemoveBackground = async (
     throw new Error("Invalid file name.");
   }
 
-  const targetPath = join(outputDir, fileName);
-  if (targetPath === sourcePath) {
+  if (join(outputDir, fileName) === sourcePath) {
     throw new Error("Invalid file name.");
   }
 
-  if (data) {
-    await writeFile(targetPath, Buffer.from(data));
-  } else {
-    await copyFile(sourcePath, targetPath);
-  }
+  const saveKey = `${sourcePath}\0${outputDir}\0${fileName}`;
+  const run = saveQueue.then(async () => {
+    const previous = savedTargets.get(saveKey);
+    if (previous) {
+      if (await rewriteOwnTarget(previous, sourcePath, data)) {
+        return previous.path;
+      }
+      savedTargets.delete(saveKey);
+    }
+    const targetPath = await writeWithoutOverwriting(
+      outputDir,
+      fileName,
+      sourcePath,
+      data,
+    );
+    const info = await lstat(targetPath);
+    savedTargets.set(saveKey, {
+      path: targetPath,
+      dev: info.dev,
+      ino: info.ino,
+    });
+    return targetPath;
+  });
+  saveQueue = run.catch(() => undefined);
+  const targetPath = await run;
   logit("💾 Remove Background saved: ", targetPath);
   return targetPath;
 };
