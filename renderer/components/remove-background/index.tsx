@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { historyAtom, loadHistoryItems } from "@/atoms/history-atom";
+import { useAtom } from "jotai";
+import { useHistoryPage, thumbnailUrl } from "@/atoms/history-atom";
 import {
   removeBgSettingsAtom,
   type RemoveBgBackground,
@@ -87,6 +87,7 @@ const imageUrl = (filePath: string) =>
 export type RemoveBackgroundIncoming = { path: string; id: number };
 
 type RemoveBackgroundProps = {
+  active: boolean;
   incoming?: RemoveBackgroundIncoming | null;
   onSendToUpscayl?: (path: string) => void;
   upscaylBusy?: boolean;
@@ -94,6 +95,7 @@ type RemoveBackgroundProps = {
 };
 
 const RemoveBackground = ({
+  active,
   incoming,
   onSendToUpscayl,
   upscaylBusy = false,
@@ -122,22 +124,12 @@ const RemoveBackground = ({
   };
   // One hover hook per feature tile; keep in sync with the tile list below.
   const [tip] = useState(() => TIPS[Math.floor(Math.random() * TIPS.length)]);
-  const history = useAtomValue(historyAtom);
-  const loadHistory = useSetAtom(loadHistoryItems);
-  const recent = useMemo(
-    () =>
-      history
-        .filter(
-          (entry) => entry.kind === "remove-background" && entry.outputPath,
-        )
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .slice(0, 6),
-    [history],
+  const { items: recent } = useHistoryPage(
+    "recent",
+    "newest",
+    undefined,
+    active,
   );
-
-  useEffect(() => {
-    loadHistory();
-  }, [loadHistory]);
 
   const openRecent = (entry: (typeof recent)[number]) => {
     latestImportPath.current = entry.inputPath;
@@ -682,7 +674,7 @@ const RemoveBackground = ({
         </div>
       </button>
 
-      {recent.length > 0 && (
+      {active && recent.length > 0 && (
         <div className="flex flex-col gap-2">
           <p className="px-1 text-xs font-medium text-muted-foreground">
             {t("Recent")}
@@ -697,7 +689,9 @@ const RemoveBackground = ({
                   className="group/recent aspect-square w-full overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/5 outline-none hover:border-foreground/25 focus-visible:ring-2"
                 >
                   <img
-                    src={imageUrl(entry.thumbPath || entry.outputPath)}
+                    src={thumbnailUrl(entry)}
+                    loading="lazy"
+                    decoding="async"
                     alt={getFilenameFromPath(entry.inputPath)}
                     className="size-full object-contain p-1 transition-transform duration-200 group-hover/recent:scale-105"
                     draggable={false}

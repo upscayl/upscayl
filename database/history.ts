@@ -2,6 +2,7 @@ import {
   HistoryEntrySettings,
   HistoryEntry,
   HistoryEntryKind,
+  HistoryQuery,
 } from "../common/types/types";
 import db from "./index";
 
@@ -124,7 +125,7 @@ const upsert = () =>
     batch_id      = excluded.batch_id,
     parent_run_id = excluded.parent_run_id,
     created_at    = excluded.created_at
-  RETURNING id
+  RETURNING *
 `);
 
 const selectById = () =>
@@ -174,13 +175,7 @@ const buildWhere = (options: ListHistoryOptions) => {
 
 /** Record a single run and return the stored history entry. */
 export const createHistoryEntry = (entry: NewHistoryEntry): HistoryEntry => {
-  // Re-recording the same output path (e.g. re-upscaling) updates in place
-  // instead of tripping the UNIQUE constraint. RETURNING id also stays correct
-  // on the DO UPDATE branch, unlike lastInsertRowid.
-  const { id } = upsert().get(toRunParams(entry)) as { id: number };
-  const row = selectById().get(id);
-  if (!row) throw new Error("Failed to read back inserted history entry");
-  return toHistoryEntry(row);
+  return toHistoryEntry(upsert().get(toRunParams(entry)) as RunRow);
 };
 
 /** Record many runs atomically (batch jobs). */
@@ -188,16 +183,83 @@ export const createHistoryEntries = (
   entries: NewHistoryEntry[],
 ): HistoryEntry[] => {
   const statement = upsert();
-  const ids = db.transaction((items: NewHistoryEntry[]) =>
-    items.map(
-      (item) => (statement.get(toRunParams(item)) as { id: number }).id,
+  return db.transaction((items: NewHistoryEntry[]) =>
+    items.map((item) =>
+      toHistoryEntry(statement.get(toRunParams(item)) as RunRow),
     ),
   )(entries);
+};
 
-  return ids
-    .map((id) => selectById().get(id))
-    .filter((row): row is RunRow => Boolean(row))
-    .map(toHistoryEntry);
+export const historyOutputPath = (id: number) =>
+  selectById().get(id)?.output_path;
+
+export const historyPage = ({
+  filter,
+  sorting,
+  page,
+  batchId,
+}: HistoryQuery) => {
+  const filters = {
+    all: "1",
+    upscayl: "kind = 'upscale'",
+    "batch-upscayl": "batch_id IS NOT NULL",
+    "remove-background": "kind = 'bg_remove'",
+    recent: "kind = 'bg_remove'",
+  };
+  if (
+    !Object.keys(filters).includes(filter) ||
+    !Number.isSafeInteger(page) ||
+    page < 0 ||
+    page > 1e9 ||
+    (batchId !== undefined && typeof batchId !== "string")
+  ) {
+    throw new Error("Invalid history query");
+  }
+
+  const limit = filter === "recent" ? 6 : 20;
+  const total =
+    filter === "recent"
+      ? limit
+      : db
+          .prepare<{ batchId?: string }, { total: number }>(
+            batchId
+              ? "SELECT COUNT(*) AS total FROM runs WHERE batch_id = @batchId AND output_path <> ''"
+              : `SELECT COUNT(DISTINCT COALESCE(batch_id, id)) AS total FROM runs
+         WHERE ${filters[filter]} AND output_path <> ''`,
+          )
+          .get({ batchId })!.total;
+  const direction = sorting === "oldest" ? "ASC" : "DESC";
+  const where = batchId
+    ? "batch_id = @batchId"
+    : `${filters[filter]} AND
+    (batch_id IS NULL OR id = (
+      SELECT id FROM runs b WHERE b.batch_id = r.batch_id
+      ORDER BY created_at, id LIMIT 1
+    ))`;
+  const count = batchId
+    ? "0"
+    : `CASE WHEN batch_id IS NULL THEN 0 ELSE
+    (SELECT COUNT(*) FROM runs b WHERE b.batch_id = r.batch_id) END`;
+  const rows = db
+    .prepare(
+      `
+    SELECT r.*, ${count} AS batchCount FROM runs r
+    WHERE ${where} AND output_path <> ''
+    ORDER BY created_at ${direction}, id ${direction}
+    LIMIT @limit OFFSET @offset
+  `,
+    )
+    .all({ batchId, limit, offset: page * limit }) as (RunRow & {
+    batchCount: number;
+  })[];
+
+  return {
+    items: rows.map((row) => ({
+      ...toHistoryEntry(row),
+      batchCount: row.batchCount,
+    })),
+    pageCount: Math.ceil(total / limit),
+  };
 };
 
 export const listHistoryEntries = (

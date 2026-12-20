@@ -6,7 +6,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 
 const ModelDetailsPanel = ({
-  modelId,
+  mode,
   modelName,
   modelDescription,
   previewPaths,
@@ -17,11 +17,10 @@ const ModelDetailsPanel = ({
   onZoom,
 }: ModelDetailsPanelProps) => {
   const t = useTranslation();
-  const isBuiltInModel = modelId !== null && previewPaths !== null;
 
   return (
     <ScrollArea className="h-full min-h-0 min-w-0 flex-1 pr-3">
-      {isBuiltInModel ? (
+      {previewPaths ? (
         <div className="flex flex-col gap-3">
           <div className="relative">
             <ModelImageComparison
@@ -40,7 +39,7 @@ const ModelDetailsPanel = ({
               <Button
                 className="absolute top-2 right-2 z-20"
                 size="icon-sm"
-                onClick={() => onZoom(modelId)}
+                onClick={onZoom}
               >
                 <MaximizeIcon />
               </Button>
@@ -56,7 +55,7 @@ const ModelDetailsPanel = ({
               <div className="flex items-center justify-between gap-4 py-2 text-xs">
                 <span className="text-muted-foreground">Model Type</span>
                 <span className="flex items-center gap-2 text-foreground">
-                  Built-in model
+                  {mode === "cloud" ? "Cloud model" : "Built-in model"}
                 </span>
               </div>
 

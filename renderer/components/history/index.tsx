@@ -1,15 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useState } from "react";
 import { HistoryIcon } from "lucide-react";
-import {
-  historyAtom,
-  HistoryItem,
-  loadHistoryItems,
-} from "@/atoms/history-atom";
+import { useHistoryPage } from "@/atoms/history-atom";
 import { Button } from "@/components/ui/button";
 import useTranslation from "../hooks/use-translation";
 import { ClearHistoryDialog } from "./clear-history-dialog";
-import { HistoryCard } from "./history-card";
+import { HistoryGrid } from "./history-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "@/lib/utils";
 import { HistoryEntryKind } from "@common/types/types";
@@ -25,24 +20,6 @@ import {
   useIconHover,
   type AnimatedIcon,
 } from "@/components/animated-icons";
-
-type HistoryGroup = {
-  type: "single" | "batch";
-  key: string;
-  createdAt: number;
-  items: HistoryItem[];
-};
-
-const toGroup = (
-  type: HistoryGroup["type"],
-  id: string,
-  group: HistoryItem[],
-): HistoryGroup => ({
-  type,
-  key: `${type}-${id}`,
-  createdAt: group[group.length - 1].createdAt,
-  items: group,
-});
 
 const FILTERS = [
   { key: "all", label: "All", icon: LayoutGridIcon },
@@ -70,7 +47,7 @@ type Sorting = (typeof SORTING)[number]["key"];
 const History = () => {
   const [showClearDialog, setShowClearDialog] = useState(false);
   const t = useTranslation();
-  const load = useSetAtom(loadHistoryItems);
+
   // One hover handle per tab. Hook order stays fixed: the keys never change.
   const filterHovers: Record<Filter, ReturnType<typeof useIconHover>> = {
     all: useIconHover(),
@@ -86,56 +63,7 @@ const History = () => {
   const [selectedFilter, setSelectedFilter] = useState<Filter>("all");
   const [selectedSorting, setSelectedSorting] = useState<Sorting>("newest");
 
-  const items = useAtomValue(historyAtom).filter(
-    (item) => item.kind && item.outputPath,
-  );
-
-  const entries = useMemo((): HistoryGroup[] => {
-    const batches: Record<string, HistoryItem[]> = {};
-    const singles: HistoryItem[] = [];
-
-    for (const item of items) {
-      if (item.settings.entryKind === "batch-upscayl") {
-        (batches[item.batchId] ??= []).push(item);
-      } else {
-        singles.push(item);
-      }
-    }
-
-    let historyItems = [
-      ...Object.entries(batches).map(([batchId, items]) =>
-        toGroup("batch", batchId, items),
-      ),
-      ...(singles.map((item) =>
-        toGroup("single", item.id.toString(), [item]),
-      ) as HistoryGroup[]),
-    ];
-
-    if (selectedFilter !== "all") {
-      historyItems = historyItems.map((item) =>
-        item.type === "batch" && selectedFilter !== "remove-background"
-          ? item
-          : {
-              ...item,
-              items: item.items.filter(
-                (i) => i.settings.entryKind === selectedFilter,
-              ),
-            },
-      );
-    }
-
-    return historyItems
-      .filter((item) => item.items.length !== 0)
-      .sort((a, b) =>
-        selectedSorting === "newest"
-          ? b.createdAt - a.createdAt
-          : a.createdAt - b.createdAt,
-      );
-  }, [items, selectedFilter, selectedSorting]);
-
-  useEffect(() => {
-    load();
-  }, []);
+  const history = useHistoryPage(selectedFilter, selectedSorting);
 
   return (
     <section className="flex size-full min-h-0 flex-col overflow-y-auto rounded-4xl border bg-secondary glass-panel">
@@ -153,7 +81,12 @@ const History = () => {
                     aria-selected={isActive}
                     variant="ghost"
                     size="icon"
-                    onClick={() => setSelectedFilter(filter.key)}
+                    onClick={() => {
+                      if (!isActive) {
+                        history.goTo(0);
+                        setSelectedFilter(filter.key);
+                      }
+                    }}
                     className={cn(
                       "relative isolate rounded-full px-4 transition-colors duration-200 hover:bg-transparent!",
                       isActive
@@ -197,7 +130,12 @@ const History = () => {
                       aria-selected={isActive}
                       variant="ghost"
                       size="icon"
-                      onClick={() => setSelectedSorting(sort.key)}
+                      onClick={() => {
+                        if (!isActive) {
+                          history.goTo(0);
+                          setSelectedSorting(sort.key);
+                        }
+                      }}
                       className={cn(
                         "relative isolate rounded-full px-4 transition-colors duration-200 hover:bg-transparent!",
                         isActive
@@ -227,7 +165,7 @@ const History = () => {
               );
             })}
           </div>
-          {items.length > 0 && (
+          {history.items.length > 0 && (
             <div className="rounded-full bg-background p-1">
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -248,8 +186,8 @@ const History = () => {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
-        {entries.length === 0 ? (
+      <div className="flex min-h-0 flex-1 flex-col p-3">
+        {!history.loading && !history.error && history.items.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
             <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <HistoryIcon
@@ -264,11 +202,7 @@ const History = () => {
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-            {entries.map((entry) => (
-              <HistoryCard key={entry.key} items={entry.items} />
-            ))}
-          </div>
+          <HistoryGrid history={history} />
         )}
       </div>
 

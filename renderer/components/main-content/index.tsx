@@ -13,6 +13,7 @@ import {
   customWidthAtom,
   useCustomWidthAtom,
   doubleUpscaylAtom,
+  cloudModeAtom,
 } from "../../atoms/user-settings-atom";
 import { toast } from "sonner";
 import { sanitizePath } from "@common/sanitize-path";
@@ -109,12 +110,13 @@ const MainContent = ({
   const customWidth = useAtomValue(customWidthAtom);
   const useCustomWidth = useAtomValue(useCustomWidthAtom);
   const doubleUpscayl = useAtomValue(doubleUpscaylAtom);
+  const cloudMode = useAtomValue(cloudModeAtom);
 
   const upscaylResolution = useUpscaylResolution({
     dimensions,
     customWidth,
     useCustomWidth,
-    doubleUpscayl,
+    doubleUpscayl: doubleUpscayl && !cloudMode,
     scale,
   });
 

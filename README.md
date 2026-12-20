@@ -65,6 +65,7 @@ Enlarge images without losing quality. It's almost like magic! 🎩🪄
 
 - [👨‍💻 Installation](#-installation)
   - [🐧 Linux](#-linux)
+    - [🔐 Secure storage (libsecret)](#-secure-storage-libsecret)
   - [🍎 macOS](#-macos)
   - [🐌 Windows](#-windows)
 - [👨‍🏫 Documentation - Tutorials and Guides](#-documentation---tutorials-and-guides)
@@ -111,6 +112,24 @@ Upscayl should be available on the software listings of most Linux operating sys
 3. Right Click AppImage -> Go to Permissions tab -> Check 'allow file to execute' and then double click the file to run Upscayl.
 
 *You can also choose to install using other formats like RPM (Fedora), DEB (Debian/Ubuntu based), and ZIP (Any x86 Linux OS).*
+
+### 🔐 Secure storage (libsecret)
+
+Upscayl Cloud sign-in is kept in your system keyring through the [Secret Service API](https://specifications.freedesktop.org/secret-service-spec/latest/), which Electron/Chromium reaches via **libsecret**. To stay signed in between launches on Linux you need:
+
+- the **`libsecret`** library installed, and
+- a running Secret Service provider, e.g. **GNOME Keyring** (`gnome-keyring`) or **KWallet** (`kwallet`).
+
+Without libsecret or a keyring, Upscayl can't encrypt your session and you'll be signed out when you quit. Chromium's `basic_text` fallback is not real encryption, so Upscayl deliberately does not persist the session in that mode.
+
+| Distro | Install |
+| --- | --- |
+| Debian/Ubuntu | `sudo apt install libsecret-1-0 gnome-keyring` |
+| Fedora | `sudo dnf install libsecret gnome-keyring` |
+| Arch | `sudo pacman -S libsecret gnome-keyring` |
+
+> [!NOTE]
+> On tiling/Wayland compositors (e.g. Niri) that Chromium doesn't detect automatically, Upscayl already forces `--password-store=gnome-libsecret`. Just make sure `gnome-keyring` is installed and unlocked at login.
 
 ## 🍎 macOS
 (MacOS 12 and later)

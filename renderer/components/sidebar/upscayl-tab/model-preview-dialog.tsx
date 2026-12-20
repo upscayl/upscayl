@@ -1,4 +1,3 @@
-import { MODELS } from "@common/models-list";
 import useTranslation from "@/components/hooks/use-translation";
 import {
   Dialog,
@@ -11,7 +10,7 @@ import type { ModelPreviewDialogProps } from "@/types/model-selection";
 import ModelImageComparison from "./model-image-comparison";
 
 const ModelPreviewDialog = ({
-  modelId,
+  modelName,
   previewPaths,
   isBeforePreviewUnavailable,
   isAfterPreviewUnavailable,
@@ -20,7 +19,9 @@ const ModelPreviewDialog = ({
 }: ModelPreviewDialogProps) => {
   const t = useTranslation();
 
-  if (!modelId || !previewPaths) return null;
+  if (!previewPaths) {
+    return null;
+  }
 
   return (
     <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
@@ -30,7 +31,7 @@ const ModelPreviewDialog = ({
       >
         <DialogHeader className="gap-0 p-3">
           <DialogTitle className="font-semibold tracking-tight">
-            {t(MODELS[modelId].name)}
+            {modelName}
           </DialogTitle>
           <DialogDescription>
             Compare the bundled before and after preview

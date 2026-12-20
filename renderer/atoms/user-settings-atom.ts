@@ -1,5 +1,6 @@
 import { ImageFormat } from "@/lib/valid-formats";
 import { ModelId } from "@common/models-list";
+import type { CloudEnhancements } from "@common/types/types";
 import { atom } from "jotai";
 import { atomWithStorage, selectAtom } from "jotai/utils";
 
@@ -26,6 +27,12 @@ export const dialogSizesAtom = atomWithStorage<
 >("dialogSizes", {}, undefined, { getOnInit: true });
 
 export const batchModeAtom = atom<boolean>(false);
+export const desktopUserAtom = atom<{
+  displayName: string | null;
+  email: string | null;
+}>();
+export const cloudModeAtom = atom(false);
+export const cloudEnhancementsAtom = atom<CloudEnhancements>();
 
 /**
  * The path to the last folder the user saved an image to.

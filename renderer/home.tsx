@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
-import { HistoryEntry } from "@common/types/types";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { customModelIdsAtom } from "./atoms/models-list-atom";
 import {
@@ -33,7 +32,7 @@ import useUpscaylVersion from "./components/hooks/use-upscayl-version";
 import CommandPalette from "./components/command-palette";
 import MainContent from "./components/main-content";
 import History from "./components/history";
-import { addHistoryItemAtom, addHistoryItemsAtom } from "./atoms/history-atom";
+import { historyRevisionAtom } from "./atoms/history-atom";
 import RemoveBackground, {
   type RemoveBackgroundIncoming,
   type RemoveBackgroundStatus,
@@ -70,8 +69,7 @@ const Home = () => {
   const [doubleUpscaylCounter, setDoubleUpscaylCounter] = useState(0);
   const setModelIds = useSetAtom(customModelIdsAtom);
   const setUserStats = useSetAtom(userStatsAtom);
-  const addHistoryItem = useSetAtom(addHistoryItemAtom);
-  const addHistoryItems = useSetAtom(addHistoryItemsAtom);
+  const setHistoryRevision = useSetAtom(historyRevisionAtom);
   const setViewType = useSetAtom(viewTypeAtom);
 
   const selectImageHandler = async () => {
@@ -394,16 +392,14 @@ const Home = () => {
         setModelIds(data);
       },
     );
-    // HISTORY ENTRY ADDED
-    window.electron.on(
-      ELECTRON_COMMANDS.HISTORY_ENTRY_ADDED,
-      (_, entry: HistoryEntry) => addHistoryItem(entry),
-    );
-
-    window.electron.on(
-      ELECTRON_COMMANDS.HISTORY_ENTRIES_ADDED,
-      (_, entries: HistoryEntry[]) => addHistoryItems(entries),
-    );
+    const refreshHistory = () => setHistoryRevision((value) => value + 1);
+    window.electron.on(ELECTRON_COMMANDS.HISTORY_ENTRIES_ADDED, refreshHistory);
+    return () => {
+      window.electron.off(
+        ELECTRON_COMMANDS.HISTORY_ENTRIES_ADDED,
+        refreshHistory,
+      );
+    };
   }, []);
 
   // LOADING STATE
@@ -498,15 +494,14 @@ const Home = () => {
             )}
           >
             <RemoveBackground
+              active={activeTab === "remove-background"}
               incoming={removeBgIncoming}
               onSendToUpscayl={sendToUpscayl}
               upscaylBusy={upscaylRunning}
               onStatusChange={setRemoveBgStatus}
             />
           </div>
-          <div className={cn("size-full", activeTab !== "history" && "hidden")}>
-            <History />
-          </div>
+          {activeTab === "history" && <History />}
         </div>
         {activeTab === "home" && <OnboardingDialog />}
       </div>
