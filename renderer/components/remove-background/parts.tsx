@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import type { AnimatedIcon, AnimatedIconHandle } from "../animated-icons";
 import useTranslation from "../hooks/use-translation";
 import { ALPHA_BACKDROP } from "./compose-cutout";
 import type { RemoveBackgroundStatus } from "./index";
@@ -6,13 +7,12 @@ import type { RemoveBackgroundStatus } from "./index";
 export const PanelCard = ({
   className,
   children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) => (
+  ...props
+}: React.ComponentProps<"div">) => (
   <div
+    {...props}
     className={cn(
-      "rounded-2xl border border-foreground/10 bg-foreground/7 p-3 shadow-sm",
+      "rounded-2xl border border-foreground/10 bg-foreground/7 p-3 shadow-sm [@media(max-height:879px)]:p-2",
       className,
     )}
   >
@@ -24,18 +24,27 @@ export const CardHeading = ({
   title,
   value,
   icon: Icon,
+  iconRef,
+  className,
 }: {
+  className?: string;
   title: string;
   value?: string;
-  icon?: React.ComponentType<{ className?: string }>;
+  icon?: AnimatedIcon;
+  iconRef?: React.Ref<AnimatedIconHandle>;
 }) => (
-  <div className="flex items-center justify-between gap-2">
-    <p className="flex items-center gap-2 px-px text-sm font-medium">
-      {Icon && <Icon className="size-4 text-muted-foreground" />}
-      {title}
+  <div className={cn("flex items-center justify-between gap-2", className)}>
+    <p className="flex min-w-0 items-center gap-2 px-px text-sm font-medium">
+      {Icon && (
+        <Icon
+          ref={iconRef}
+          className="size-4 shrink-0 text-muted-foreground"
+        />
+      )}
+      <span className="truncate">{title}</span>
     </p>
     {value && (
-      <span className="font-mono text-xs text-muted-foreground uppercase">
+      <span className="shrink-0 font-mono text-xs text-muted-foreground uppercase">
         {value}
       </span>
     )}

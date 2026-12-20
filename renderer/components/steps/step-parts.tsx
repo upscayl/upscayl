@@ -117,29 +117,61 @@ export const SelectedImageCard = ({
   width,
   height,
   fileSize,
+  compact = false,
+  className,
 }: {
   src: string;
   name: string;
   width?: number | null;
   height?: number | null;
   fileSize: number | null;
+  compact?: boolean;
+  className?: string;
 }) => (
-  <div className="flex items-center gap-2 rounded-2xl border bg-background/40 p-2">
+  <div
+    className={cn(
+      "flex items-center gap-2 rounded-2xl border bg-background/40 p-2",
+      className,
+    )}
+  >
     <img
       src={src}
       alt=""
-      className="size-16 shrink-0 rounded-xl object-cover"
+      className={cn(
+        "size-16 shrink-0 rounded-xl object-cover",
+        compact && "[@media(max-height:1011px)]:size-12",
+      )}
     />
     <div className="min-w-0 space-y-1 text-xs">
       <p className="truncate font-medium">{name}</p>
       {width && height ? (
-        <p className="text-muted-foreground">
+        <p
+          className={cn(
+            "text-muted-foreground",
+            compact && "[@media(max-height:1011px)]:hidden",
+          )}
+        >
           {width} × {height} px
         </p>
       ) : null}
       {fileSize !== null && (
-        <p className="mt-auto text-muted-foreground">
+        <p
+          className={cn(
+            "mt-auto text-muted-foreground",
+            compact && "[@media(max-height:1011px)]:hidden",
+          )}
+        >
           {formatFileSize(fileSize)}
+        </p>
+      )}
+      {compact && (
+        <p className="hidden truncate text-muted-foreground [@media(max-height:1011px)]:block">
+          {[
+            width && height ? `${width} × ${height} px` : null,
+            fileSize !== null ? formatFileSize(fileSize) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       )}
     </div>
@@ -150,7 +182,9 @@ export const OutputFolderButton = ({
   path,
   emptyHint = "",
   onClick,
+  className,
 }: {
+  className?: string;
   path: string | null | undefined;
   emptyHint?: string;
   onClick: () => void;
@@ -172,7 +206,10 @@ export const OutputFolderButton = ({
       <TooltipTrigger asChild>
         <Button
           variant="secondary"
-          className="h-auto w-full min-w-0 justify-start gap-3 rounded-2xl p-2 pr-3 text-left shadow-sm"
+          className={cn(
+            "h-auto w-full min-w-0 justify-start gap-3 rounded-2xl p-2 pr-3 text-left shadow-sm",
+            className,
+          )}
           onClick={onClick}
           {...outputHover.hoverProps}
         >

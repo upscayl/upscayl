@@ -1,4 +1,5 @@
 import {
+  AnimatePresence,
   motion,
   useAnimation,
   type Transition,
@@ -18,8 +19,12 @@ import {
   CopyCheckIcon as StaticCopyCheckIcon,
   CopyIcon as StaticCopyIcon,
   CpuIcon as StaticCpuIcon,
+  DownloadIcon as StaticDownloadIcon,
   EraserIcon as StaticEraserIcon,
   ExternalLinkIcon as StaticExternalLinkIcon,
+  EyeIcon as StaticEyeIcon,
+  EyeClosedIcon as StaticEyeClosedIcon,
+  FeatherIcon as StaticFeatherIcon,
   FileImageIcon as StaticFileImageIcon,
   FolderSearchIcon as StaticFolderSearchIcon,
   HistoryIcon as StaticHistoryIcon,
@@ -27,11 +32,13 @@ import {
   ImageIcon as StaticImageIcon,
   ImageOffIcon as StaticImageOffIcon,
   ImagesIcon as StaticImagesIcon,
+  LayersIcon as StaticLayersIcon,
   LayoutGridIcon as StaticLayoutGridIcon,
   MonitorCogIcon as StaticMonitorCogIcon,
   PaletteIcon as StaticPaletteIcon,
   ScrollTextIcon as StaticScrollTextIcon,
   SearchIcon as StaticSearchIcon,
+  Settings2Icon as StaticSettings2Icon,
   SettingsIcon as StaticSettingsIcon,
   ShieldCheckIcon as StaticShieldCheckIcon,
   SparklesIcon as StaticSparklesIcon,
@@ -39,13 +46,17 @@ import {
   UploadIcon as StaticUploadIcon,
   XIcon as StaticXIcon,
   ZoomInIcon as StaticZoomInIcon,
+  ChevronRightIcon as LucideChevronRight,
   CircleHelpIcon as LucideHelp,
   Columns2Icon as LucideColumns2,
+  FolderOpenIcon as LucideFolderOpen,
   InfoIcon as LucideInfo,
   Lens as LucideLens,
   MaximizeIcon as LucideMaximize,
   MinimizeIcon as LucideMinimize,
+  RefreshCwIcon as LucideRefreshCw,
   RotateCcwIcon as LucideRotateCcw,
+  SaveIcon as LucideSave,
   type LucideIcon,
 } from "lucide-react";
 import { useAtomValue } from "jotai";
@@ -54,10 +65,6 @@ import { reduceAnimationsAtom } from "@/atoms/user-settings-atom";
 
 import { cn } from "@/lib/utils";
 
-/**
- * Animated icons. A parent (usually a button) plays the animation on hover
- * through the ref handle. Size comes from `className`, e.g. "size-5".
- */
 export type AnimatedIconHandle = {
   startAnimation: () => void;
   stopAnimation: () => void;
@@ -69,7 +76,6 @@ export type AnimatedIcon = React.ForwardRefExoticComponent<
   AnimatedIconProps & React.RefAttributes<AnimatedIconHandle>
 >;
 
-/** Ref + handlers that play an icon's animation while its button is hovered/focused. */
 export function useIconHover() {
   const ref = useRef<AnimatedIconHandle>(null);
   return {
@@ -110,13 +116,11 @@ export function useIconActive(delay = 200) {
   };
 }
 
-// Rotate/scale around the middle of the shape instead of the SVG origin.
 const centered = {
   transformBox: "fill-box",
   transformOrigin: "center",
 } as const;
 
-/** Ref handle; a no-op while animations are reduced (nothing is mounted). */
 const controlsHandle = (
   controls: ReturnType<typeof useAnimation>,
   reduced: boolean,
@@ -129,7 +133,6 @@ const controlsHandle = (
   },
 });
 
-/** Icon drawn as SVG with individually animated parts. */
 function createSvgIcon(
   displayName: string,
   render: (controls: ReturnType<typeof useAnimation>) => ReactNode,
@@ -145,7 +148,6 @@ function createSvgIcon(
         reduced,
       ]);
 
-      // "Reduce animations" setting: show the plain lucide icon instead.
       if (reduced) {
         return <StaticIcon className={cn("shrink-0", className)} />;
       }
@@ -173,7 +175,6 @@ function createSvgIcon(
   return Icon;
 }
 
-/** Lucide icon animated as a whole. */
 function createLucideAnimatedIcon(
   displayName: string,
   LucideSvg: LucideIcon,
@@ -208,9 +209,6 @@ function createLucideAnimatedIcon(
   return Icon;
 }
 
-/* -------------------------------------------------------------------------- */
-/* SVG icons with per-part animation                                          */
-/* -------------------------------------------------------------------------- */
 
 const DRAW: Variants = {
   normal: { pathLength: 1, opacity: 1 },
@@ -490,9 +488,6 @@ export const MonitorCogIcon = createSvgIcon(
   StaticMonitorCogIcon,
 );
 
-/* -------------------------------------------------------------------------- */
-/* Action icons                                                               */
-/* -------------------------------------------------------------------------- */
 
 export const SearchIcon = createSvgIcon(
   "SearchIcon",
@@ -951,8 +946,6 @@ const SPARKLE_STAR_VARIANTS: Variants = {
 };
 const SPARKLE_STARS = ["M20 3v4", "M22 5h-4", "M4 17v2", "M5 18H3"];
 
-// Two animation tracks (sparkle fill + blinking stars), so not built by
-// createSvgIcon.
 export const SparklesIcon = forwardRef<AnimatedIconHandle, AnimatedIconProps>(
   ({ className }, ref) => {
     const sparkleControls = useAnimation();
@@ -1059,7 +1052,6 @@ const COPY_TEXT_LINES = [
   { d: "M12 17h4", delay: 0.4 },
 ];
 
-// Back sheet kicks away, front sheet pops forward, then text lines type in.
 export const CopyIcon = createSvgIcon(
   "CopyIcon",
   (controls) => (
@@ -1111,7 +1103,6 @@ export const CopyIcon = createSvgIcon(
   StaticCopyIcon,
 );
 
-// Sheets lock together, front sheet pulses, check draws with a pop.
 export const CopyCheckIcon = createSvgIcon(
   "CopyCheckIcon",
   (controls) => (
@@ -1147,9 +1138,6 @@ export const CopyCheckIcon = createSvgIcon(
   StaticCopyCheckIcon,
 );
 
-/* -------------------------------------------------------------------------- */
-/* Lucide icons animated as a whole                                           */
-/* -------------------------------------------------------------------------- */
 
 const SHAKE_TRANSITION: Transition = { duration: 0.5, ease: "easeInOut" };
 
@@ -1324,7 +1312,14 @@ const toolbarVariants = (
   animate: Record<string, number[]>,
   duration = 0.5,
 ): Variants => ({
-  normal: { scale: 1, scaleX: 1, rotate: 0, y: 0, transition: { duration: 0 } },
+  normal: {
+    scale: 1,
+    scaleX: 1,
+    rotate: 0,
+    x: 0,
+    y: 0,
+    transition: { duration: 0 },
+  },
   animate: { ...animate, transition: { duration, ease: "easeInOut" } },
 });
 
@@ -1428,3 +1423,240 @@ export const FileImageIcon = createSvgIcon(
   ),
   StaticFileImageIcon,
 );
+
+export const FolderOpenIcon = createLucideAnimatedIcon(
+  "FolderOpenIcon",
+  LucideFolderOpen,
+  toolbarVariants({ rotate: [0, -8, 4, 0], y: [0, -1.5, 0] }),
+);
+export const SaveIcon = createLucideAnimatedIcon(
+  "SaveIcon",
+  LucideSave,
+  toolbarVariants({ scale: [1, 0.82, 1.08, 1] }, 0.45),
+);
+export const RefreshCwIcon = createLucideAnimatedIcon(
+  "RefreshCwIcon",
+  LucideRefreshCw,
+  toolbarVariants({ rotate: [0, 360] }, 0.6),
+);
+export const ChevronRightIcon = createLucideAnimatedIcon(
+  "ChevronRightIcon",
+  LucideChevronRight,
+  toolbarVariants({ x: [0, 3, 0, 1.5, 0] }, 0.6),
+);
+
+const EYE_TRANSITION: Transition = { duration: 0.4, ease: "easeInOut" };
+const EYE_LID: Variants = {
+  normal: { scaleY: 1, opacity: 1 },
+  animate: { scaleY: [1, 0.1, 1], opacity: [1, 0.3, 1] },
+};
+const EYE_PUPIL: Variants = {
+  normal: { scale: 1, opacity: 1 },
+  animate: { scale: [1, 0.3, 1], opacity: [1, 0.3, 1] },
+};
+
+const FEATHER_SWAY: Variants = {
+  normal: { rotate: 0, x: 0, y: 0 },
+  animate: {
+    rotate: [0, -12, 8, -4, 0],
+    x: [0, -0.5, 0.5, 0],
+    y: [0, -1.5, -0.5, -1, 0],
+    transition: { duration: 0.6, ease: "easeInOut" },
+  },
+};
+
+export const FeatherIcon = createSvgIcon(
+  "FeatherIcon",
+  (controls) => (
+    <motion.g
+      animate={controls}
+      initial="normal"
+      style={{ transformBox: "view-box", originX: "5px", originY: "19px" }}
+      variants={FEATHER_SWAY}
+    >
+      <path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z" />
+      <path d="M16 8 2 22" />
+      <path d="M17.488 15H9" />
+    </motion.g>
+  ),
+  StaticFeatherIcon,
+);
+
+const layersLift = (y: number, delay = 0): Variants => ({
+  normal: { y: 0 },
+  animate: {
+    y: [0, y, 0],
+    transition: { duration: 0.5, ease: "easeInOut", delay },
+  },
+});
+const LAYERS_TOP = layersLift(-2.5);
+const LAYERS_MIDDLE = layersLift(-1.25, 0.05);
+
+export const LayersIcon = createSvgIcon(
+  "LayersIcon",
+  (controls) => (
+    <>
+      <motion.path
+        animate={controls}
+        d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+        initial="normal"
+        variants={LAYERS_TOP}
+      />
+      <motion.path
+        animate={controls}
+        d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+        initial="normal"
+        variants={LAYERS_MIDDLE}
+      />
+      <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+    </>
+  ),
+  StaticLayersIcon,
+);
+
+const SETTINGS2_TRANSITION: Transition = { duration: 0.5, ease: "easeInOut" };
+const settings2Knob = (x: number): Variants => ({
+  normal: { x: 0 },
+  animate: { x: [0, x, 0], transition: SETTINGS2_TRANSITION },
+});
+const SETTINGS2_TRACK: Variants = {
+  normal: { pathLength: 1 },
+  animate: { pathLength: [1, 2 / 3, 1], transition: SETTINGS2_TRANSITION },
+};
+
+export const Settings2Icon = createSvgIcon(
+  "Settings2Icon",
+  (controls) => (
+    <>
+      <motion.path
+        animate={controls}
+        d="M5 17h9"
+        initial="normal"
+        variants={SETTINGS2_TRACK}
+      />
+      <motion.path
+        animate={controls}
+        d="M19 7h-9"
+        initial="normal"
+        variants={SETTINGS2_TRACK}
+      />
+      <motion.circle
+        animate={controls}
+        cx="17"
+        cy="17"
+        r="3"
+        initial="normal"
+        variants={settings2Knob(-3)}
+      />
+      <motion.circle
+        animate={controls}
+        cx="7"
+        cy="7"
+        r="3"
+        initial="normal"
+        variants={settings2Knob(3)}
+      />
+    </>
+  ),
+  StaticSettings2Icon,
+);
+
+const DOWNLOAD_ARROW: Variants = {
+  normal: { y: 0 },
+  animate: {
+    y: [0, 2.5, 0],
+    transition: { duration: 0.5, ease: "easeInOut" },
+  },
+};
+
+export const DownloadIcon = createSvgIcon(
+  "DownloadIcon",
+  (controls) => (
+    <>
+      <motion.g animate={controls} initial="normal" variants={DOWNLOAD_ARROW}>
+        <path d="M12 15V3" />
+        <path d="m7 10 5 5 5-5" />
+      </motion.g>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    </>
+  ),
+  StaticDownloadIcon,
+);
+
+const EYE_SWAP_TRANSITION: Transition = { duration: 0.12, ease: "easeInOut" };
+
+export const EyeToggleIcon = forwardRef<
+  AnimatedIconHandle,
+  AnimatedIconProps & { closed: boolean }
+>(({ className, closed }, ref) => {
+  const controls = useAnimation();
+  const reduced = useAtomValue(reduceAnimationsAtom);
+
+  useImperativeHandle(ref, () => controlsHandle(controls, reduced), [
+    controls,
+    reduced,
+  ]);
+
+  if (reduced) {
+    const Static = closed ? StaticEyeClosedIcon : StaticEyeIcon;
+    return <Static className={cn("shrink-0", className)} />;
+  }
+
+  return (
+    <span className={cn("inline-flex shrink-0", className)}>
+      <svg
+        className="size-full"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ overflow: "visible" }}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.g
+            key={closed ? "closed" : "open"}
+            initial={{ scaleY: 0.1 }}
+            animate={{ scaleY: 1 }}
+            exit={{ scaleY: 0.1 }}
+            transition={EYE_SWAP_TRANSITION}
+            style={{ transformBox: "view-box", transformOrigin: "12px 12px" }}
+          >
+            {closed ? (
+              <>
+                <path d="m15 18-.722-3.25" />
+                <path d="M2 8a10.645 10.645 0 0 0 20 0" />
+                <path d="m20 15-1.726-2.05" />
+                <path d="m4 15 1.726-2.05" />
+                <path d="m9 18 .722-3.25" />
+              </>
+            ) : (
+              <>
+                <motion.path
+                  animate={controls}
+                  d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+                  initial="normal"
+                  style={{ originY: "50%" }}
+                  transition={EYE_TRANSITION}
+                  variants={EYE_LID}
+                />
+                <motion.circle
+                  animate={controls}
+                  cx="12"
+                  cy="12"
+                  r="3"
+                  initial="normal"
+                  transition={EYE_TRANSITION}
+                  variants={EYE_PUPIL}
+                />
+              </>
+            )}
+          </motion.g>
+        </AnimatePresence>
+      </svg>
+    </span>
+  );
+});
+EyeToggleIcon.displayName = "EyeToggleIcon";

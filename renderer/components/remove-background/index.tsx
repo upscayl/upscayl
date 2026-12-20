@@ -6,9 +6,20 @@ import { historyAtom, loadHistoryItems } from "@/atoms/history-atom";
 import UpscaylSVGLogo from "@/components/icons/upscayl-logo-svg";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  ChevronRightIcon,
+  DownloadIcon,
   EraserIcon,
+  EyeToggleIcon,
+  FeatherIcon,
   FileImageIcon as AnimatedFileImageIcon,
+  FolderOpenIcon,
+  HelpIcon,
+  LayersIcon,
+  PaletteIcon,
+  RefreshCwIcon,
   RotateCcwIcon,
+  SaveIcon,
+  Settings2Icon,
   SliderViewIcon,
   ShieldCheckIcon as AnimatedShieldCheckIcon,
   SparklesIcon as AnimatedSparklesIcon,
@@ -17,21 +28,9 @@ import {
 import { toast } from "sonner";
 import {
   AlertCircleIcon,
-  BlendIcon,
   CheckCircle2Icon,
-  ChevronRightIcon,
-  DownloadIcon,
-  EyeIcon,
-  FolderOpenIcon,
-  LayersIcon,
   LoaderCircleIcon,
-  CircleHelpIcon,
-  PaletteIcon,
   PlusIcon,
-  RefreshCwIcon,
-  SaveIcon,
-  Settings2Icon,
-  SparklesIcon,
 } from "lucide-react";
 import {
   Tooltip,
@@ -158,8 +157,6 @@ const PREVIEW_MAX_SIDE = 1600;
 const imageUrl = (filePath: string) =>
   filePath ? `file:///${sanitizePath(filePath)}` : "";
 
-// An image sent here from another tool. `id` changes on every send so the
-// same path can be sent twice in a row.
 export type RemoveBackgroundIncoming = { path: string; id: number };
 
 type RemoveBackgroundProps = {
@@ -196,11 +193,25 @@ const RemoveBackground = ({
       el.style.removeProperty(name);
     }
   };
-  // One hover hook per feature tile; keep in sync with the tile list below.
   const tileHovers = [useIconHover(), useIconHover(), useIconHover()];
   const resetHover = useIconHover();
   const sliderHover = useIconHover();
   const cutoutHover = useIconHover();
+  const backdropHover = useIconHover();
+  const customColorHover = useIconHover();
+  const featherHover = useIconHover();
+  const featherLabelHover = useIconHover();
+  const shadowHover = useIconHover();
+  const shadowSettingsHover = useIconHover();
+  const shadowPopoverHover = useIconHover();
+  const showFolderHover = useIconHover();
+  const saveHover = useIconHover();
+  const sendHover = useIconHover();
+  const originalHover = useIconHover();
+  const exportHover = useIconHover();
+  const retryHover = useIconHover();
+  const helpHover = useIconHover();
+  const removeHover = useIconHover();
   const t = useTranslation();
   const [outputPath, setOutputPath] = useAtom(savedOutputPathAtom);
   const rememberOutputFolder = useAtomValue(rememberOutputFolderAtom);
@@ -259,7 +270,6 @@ const RemoveBackground = ({
   statusRef.current = status;
   const tRef = useRef(t);
   tRef.current = t;
-  // Latest path asked for. Lets a slow import notice it was superseded.
   const latestImportPath = useRef("");
   const skipAutoSave = useRef(false);
 
@@ -288,7 +298,7 @@ const RemoveBackground = ({
     () => getFilenameFromPath(inputPath) || t("No image selected"),
     [inputPath, t],
   );
-  const showingCutout = status === "complete" && !showOriginal && !peek;
+  const showingCutout = status === "complete" && showOriginal === peek;
   const previewPath = showingCutout ? resultPath : inputPath;
   const previewUrl =
     showingCutout && featheredUrl ? featheredUrl : imageUrl(previewPath);
@@ -350,7 +360,6 @@ const RemoveBackground = ({
     return () => {
       window.clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, resultPath, feather, shadowKey]);
   useEffect(
     () => () => {
@@ -543,10 +552,8 @@ const RemoveBackground = ({
   useEffect(() => {
     if (zoomLevel <= MIN_ZOOM) setPan({ x: 0, y: 0 });
     else setPan((current) => clampPan(current, zoomLevel));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoomLevel]);
 
-  // Returns true when the image was accepted and is ready to process.
   const importImage = async (path: string): Promise<boolean> => {
     if (!path) return false;
 
@@ -598,7 +605,6 @@ const RemoveBackground = ({
     } catch {
       setFileSize(null);
     }
-    // A newer import or a reset replaced this one while the size lookup ran.
     return latestImportPath.current === path;
   };
 
@@ -641,16 +647,12 @@ const RemoveBackground = ({
       .catch(() => {});
   };
 
-  // Load an image handed over from the upscale tool and start removing its
-  // background right away, so one click does the whole handoff.
   useEffect(() => {
     if (!incoming?.path) return;
     const path = incoming.path;
     void importImage(path).then((ready) => {
       if (ready) startProcessing(path);
     });
-    // Only react to a new send, not to importImage being recreated.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incoming?.id]);
 
   useEffect(() => {
@@ -695,7 +697,6 @@ const RemoveBackground = ({
     await importImage(path);
   };
 
-  // `path` lets a freshly imported image start before `inputPath` state updates.
   const startProcessing = (path: string = inputPath) => {
     if (!path || statusRef.current === "processing") return;
     const runId = ++nextRunId.current;
@@ -859,7 +860,6 @@ const RemoveBackground = ({
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, inputPath, viewMode]);
 
   const hasCutout = status === "complete";
@@ -1185,7 +1185,10 @@ const RemoveBackground = ({
                 </div>
               </div>
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center px-6 pt-6 pb-2 sm:px-10 sm:pt-10">
+              <div
+                className="absolute inset-0 flex items-center justify-center px-6 pt-6 pb-2 sm:px-10 sm:pt-10"
+                style={{ containerType: "size" }}
+              >
                 {previewPath && (
                   <img
                     src={previewUrl}
@@ -1204,6 +1207,16 @@ const RemoveBackground = ({
                     }}
                     style={{
                       transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomLevel / 100})`,
+                      ...(showingCutout &&
+                      featheredUrl &&
+                      dimensions.width > 0 &&
+                      dimensions.height > 0
+                        ? {
+                            aspectRatio: `${dimensions.width} / ${dimensions.height}`,
+                            width: `min(100cqw, 100cqh * ${dimensions.width / dimensions.height}, ${dimensions.width}px)`,
+                            height: "auto",
+                          }
+                        : {}),
                       ...(showingCutout && backdrop !== ALPHA_BACKDROP
                         ? { backgroundColor: backdrop }
                         : {}),
@@ -1260,19 +1273,26 @@ const RemoveBackground = ({
                     </Button>
                   </ToolbarHint>
                 ))}
-                <ToolbarHint label={t("Compare (hold Space)")}>
+                <ToolbarHint
+                  label={showOriginal ? t("Show Cutout") : t("Show Original")}
+                >
                   <Button
-                    aria-label={t("Compare")}
-                    aria-pressed={peek}
+                    {...originalHover.hoverProps}
+                    aria-label={t("Show Original")}
+                    aria-pressed={showOriginal}
                     disabled={!hasCutout || sliderActive}
-                    variant={peek ? "default" : "ghost"}
+                    variant={showOriginal ? "default" : "ghost"}
                     size="icon-sm"
-                    className="select-none"
-                    onPointerDown={() => setPeek(true)}
-                    onPointerUp={() => setPeek(false)}
-                    onPointerLeave={() => setPeek(false)}
+                    onClick={() => {
+                      setShowOriginal((current) => !current);
+                      setPeek(false);
+                    }}
                   >
-                    <EyeIcon className="size-4" aria-hidden="true" />
+                    <EyeToggleIcon
+                      ref={originalHover.ref}
+                      closed={showOriginal}
+                      className="size-4"
+                    />
                   </Button>
                 </ToolbarHint>
               </div>
@@ -1432,50 +1452,61 @@ const RemoveBackground = ({
           ref={setPanelEl}
           className="relative flex min-w-xs flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel"
         >
-          <div className="animate-step-in animate flex h-full min-h-0 max-w-[320px] flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
-            <Step>
+          <div className="animate-step-in animate flex h-full min-h-0 max-w-[320px] flex-col gap-3 overflow-hidden px-3 py-3 [@media(max-height:639px)]:overflow-y-auto [@media(max-height:679px)]:gap-1.5! [@media(max-height:879px)]:gap-2 [@media(max-height:879px)]:py-2">
+            <Step className="min-h-0 shrink gap-2 [@media(max-height:879px)]:gap-1.5">
               <StepHeading step={t("Step 1")} title={t("Select Image")} />
-              <StepDropzone
-                isDragging={isStepDragging}
-                title={t("Drag & drop an image")}
-                subtitle={t("or click to browse")}
-                onClick={() => void browseForImage()}
-                onDragEnter={(event) => {
-                  event.preventDefault();
-                  setIsStepDragging(true);
-                }}
-                onDragLeave={(event) => {
-                  event.preventDefault();
-                  setIsStepDragging(false);
-                }}
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={(event) => {
-                  setIsStepDragging(false);
-                  void handleDrop(event);
-                }}
-              />
-              {inputPath && (
-                <SelectedImageCard
-                  src={imageUrl(inputPath)}
-                  name={getFilenameFromPath(inputPath)}
-                  width={dimensions.width}
-                  height={dimensions.height}
-                  fileSize={fileSize}
+              <div className="flex min-h-0 flex-1 flex-col gap-2 [@media(max-height:879px)]:gap-1.5">
+                <StepDropzone
+                  isDragging={isStepDragging}
+                  aria-label={t("Drag & drop an image")}
+                  className={cn(
+                    "[container-type:size] min-h-14 shrink overflow-hidden",
+                    "[@container(max-height:103px)]:[&>svg]:hidden [@container(max-height:135px)]:[&>div:last-child]:hidden",
+                  )}
+                  title={t("Drag & drop an image")}
+                  subtitle={t("or click to browse")}
+                  onClick={() => void browseForImage()}
+                  onDragEnter={(event) => {
+                    event.preventDefault();
+                    setIsStepDragging(true);
+                  }}
+                  onDragLeave={(event) => {
+                    event.preventDefault();
+                    setIsStepDragging(false);
+                  }}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    setIsStepDragging(false);
+                    void handleDrop(event);
+                  }}
                 />
-              )}
+                {inputPath && (
+                  <SelectedImageCard
+                    src={imageUrl(inputPath)}
+                    name={getFilenameFromPath(inputPath)}
+                    width={dimensions.width}
+                    height={dimensions.height}
+                    fileSize={fileSize}
+                    compact
+                    className="shrink-0 [@media(max-height:679px)]:[&>img]:size-10"
+                  />
+                )}
+              </div>
             </Step>
 
             {hasCutout && (
-              <Step>
+              <Step className="shrink-0 gap-2 [@media(max-height:879px)]:gap-1.5">
                 <StepHeading step={t("Step 2")} title={t("Adjust Cutout")} />
-                <div className="flex flex-col gap-3">
-                  <PanelCard>
+                <div className="flex flex-col gap-2">
+                  <PanelCard {...backdropHover.hoverProps}>
                     <CardHeading
                       title={t("Backdrop Fill")}
                       value={backdropLabel}
                       icon={PaletteIcon}
+                      iconRef={backdropHover.ref}
+                      className="[@media(max-height:879px)]:hidden"
                     />
-                    <div className="mt-3 grid grid-cols-4 gap-2">
+                    <div className="mt-2 grid grid-cols-4 gap-2 [@media(max-height:1011px)]:grid-cols-8 [@media(max-height:1011px)]:gap-1.5 [@media(max-height:879px)]:mt-0">
                       {[ALPHA_BACKDROP, ...BACKDROP_PRESETS].map((value) => (
                         <BackdropSwatch
                           key={value}
@@ -1487,7 +1518,7 @@ const RemoveBackground = ({
                           }
                           showLabel
                           className={cn(
-                            "h-11 rounded-lg",
+                            "h-9 rounded-lg [@media(max-height:1011px)]:h-8 [@media(max-height:1011px)]:[&>span]:hidden",
                             backdrop === value &&
                               "border-foreground/0 ring-2 ring-foreground ring-inset",
                           )}
@@ -1513,6 +1544,7 @@ const RemoveBackground = ({
                         }
                       >
                         <ColorPickerTrigger
+                          {...customColorHover.hoverProps}
                           aria-label={t("Custom color")}
                           style={
                             isCustomBackdrop
@@ -1520,18 +1552,18 @@ const RemoveBackground = ({
                               : undefined
                           }
                           className={cn(
-                            "flex h-11 w-full items-center justify-center rounded-lg border border-foreground/10 bg-foreground/[0.03] text-muted-foreground transition-colors hover:text-foreground",
+                            "flex h-9 w-full items-center justify-center rounded-lg border border-foreground/10 bg-foreground/[0.03] text-muted-foreground transition-colors hover:text-foreground [@media(max-height:1011px)]:h-8",
                             isCustomBackdrop &&
                               "ring-2 ring-foreground ring-inset",
                           )}
                         >
                           <PaletteIcon
+                            ref={customColorHover.ref}
                             className={cn(
                               "size-4",
                               isCustomBackdrop &&
                                 "text-white mix-blend-difference",
                             )}
-                            aria-hidden="true"
                           />
                         </ColorPickerTrigger>
                         <ColorPickerContent className="rounded-2xl">
@@ -1557,12 +1589,23 @@ const RemoveBackground = ({
                     </div>
                   </PanelCard>
 
-                  <PanelCard>
+                  <PanelCard
+                    onMouseEnter={() => {
+                      featherHover.hoverProps.onMouseEnter();
+                      featherLabelHover.hoverProps.onMouseEnter();
+                    }}
+                    onMouseLeave={() => {
+                      featherHover.hoverProps.onMouseLeave();
+                      featherLabelHover.hoverProps.onMouseLeave();
+                    }}
+                  >
                     <CardHeading
                       title={t("Edge Feathering")}
-                      icon={BlendIcon}
+                      icon={FeatherIcon}
+                      iconRef={featherHover.ref}
+                      className="[@media(max-height:1011px)]:hidden"
                     />
-                    <div className="relative mt-3">
+                    <div className="relative mt-2 [@media(max-height:1011px)]:mt-0">
                       <FilledSlider
                         aria-label={t("Edge Feathering")}
                         min={0}
@@ -1578,6 +1621,10 @@ const RemoveBackground = ({
                           "font-medium text-white mix-blend-difference",
                         )}
                       >
+                        <FeatherIcon
+                          ref={featherLabelHover.ref}
+                          className="hidden size-3.5 [@media(max-height:1011px)]:inline-flex"
+                        />
                         <b>{t("Feather")}</b>
                         <span className="ms-auto tabular-nums">
                           {feather.toFixed(1)}
@@ -1590,25 +1637,32 @@ const RemoveBackground = ({
                   <Popover open={shadowOpen} onOpenChange={setShadowOpen}>
                     <PopoverAnchor asChild>
                       <div>
-                        <PanelCard>
+                        <PanelCard {...shadowHover.hoverProps}>
                           <div className="flex items-center justify-between gap-2">
                             <label
                               htmlFor="remove-bg-shadow"
                               className="flex items-center gap-2 px-px text-sm font-medium"
                             >
-                              <LayersIcon className="size-4 text-muted-foreground" />
+                              <LayersIcon
+                                ref={shadowHover.ref}
+                                className="size-4 text-muted-foreground"
+                              />
                               {t("Shadow")}
                             </label>
                             <div className="flex items-center gap-2">
                               {shadow.enabled && (
                                 <PopoverTrigger asChild>
                                   <Button
+                                    {...shadowSettingsHover.hoverProps}
                                     variant="ghost"
                                     size="icon-sm"
                                     aria-label={t("Shadow")}
                                     className="-my-1 size-6 text-muted-foreground"
                                   >
-                                    <Settings2Icon className="size-3.5" />
+                                    <Settings2Icon
+                                      ref={shadowSettingsHover.ref}
+                                      className="size-3.5"
+                                    />
                                   </Button>
                                 </PopoverTrigger>
                               )}
@@ -1626,13 +1680,17 @@ const RemoveBackground = ({
                       </div>
                     </PopoverAnchor>
                     <PopoverContent
+                      {...shadowPopoverHover.hoverProps}
                       side="left"
                       align="start"
                       sideOffset={20}
                       collisionPadding={12}
                     >
                       <p className="flex items-center gap-2 px-1 pt-1 text-sm font-medium">
-                        <LayersIcon className="size-4 text-muted-foreground" />
+                        <LayersIcon
+                          ref={shadowPopoverHover.ref}
+                          className="size-4 text-muted-foreground"
+                        />
                         {t("Shadow")}
                       </p>
                       {(
@@ -1674,7 +1732,7 @@ const RemoveBackground = ({
               </Step>
             )}
 
-            <Step>
+            <Step className="shrink-0 gap-2 [@media(max-height:879px)]:gap-1.5">
               <StepHeading
                 step={hasCutout ? t("Step 3") : t("Step 2")}
                 title={t("Set Output Folder")}
@@ -1686,10 +1744,11 @@ const RemoveBackground = ({
                     ? ""
                     : t("Defaults to Image's path")
                 }
+                className="[@media(max-height:679px)]:py-1.5 [@media(max-height:679px)]:[&>span:first-child]:size-8"
                 onClick={() => void chooseOutputFolder()}
               />
               {hasCutout && (
-                <div className="flex min-h-8 items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
+                <div className="flex min-h-7 items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
                   <span className="flex min-w-0 items-center gap-1.5">
                     {saveState === "saving" ? (
                       <LoaderCircleIcon
@@ -1732,6 +1791,7 @@ const RemoveBackground = ({
                     {savedPath && (
                       <ToolbarHint label={t("Show in folder")}>
                         <Button
+                          {...showFolderHover.hoverProps}
                           variant="ghost"
                           size="icon-xs"
                           className="rounded-lg"
@@ -1743,11 +1803,15 @@ const RemoveBackground = ({
                             )
                           }
                         >
-                          <FolderOpenIcon aria-hidden="true" />
+                          <FolderOpenIcon
+                            ref={showFolderHover.ref}
+                            className="size-3"
+                          />
                         </Button>
                       </ToolbarHint>
                     )}
                     <Button
+                      {...saveHover.hoverProps}
                       variant="secondary"
                       size="xs"
                       className="rounded-lg"
@@ -1758,7 +1822,7 @@ const RemoveBackground = ({
                       }
                       onClick={() => void saveResult()}
                     >
-                      <SaveIcon aria-hidden="true" />
+                      <SaveIcon ref={saveHover.ref} className="size-3" />
                       {t("Save")}
                     </Button>
                   </span>
@@ -1766,8 +1830,10 @@ const RemoveBackground = ({
               )}
             </Step>
 
-            <div className="animate-step-in flex h-full flex-col justify-end gap-2">
-              <p className="step-heading sr-only">{t("Step 4")}</p>
+            <div className="animate-step-in flex flex-1 flex-col justify-end gap-2">
+              <p className="step-heading sr-only">
+                {hasCutout ? t("Step 4") : t("Step 3")}
+              </p>
               {status === "processing" ? (
                 <>
                   <div className="flex items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
@@ -1820,6 +1886,7 @@ const RemoveBackground = ({
                 <>
                   {onSendToUpscayl && (
                     <button
+                      {...sendHover.hoverProps}
                       type="button"
                       disabled={upscaylBusy || sendingToUpscayl}
                       title={
@@ -1828,39 +1895,31 @@ const RemoveBackground = ({
                           : undefined
                       }
                       onClick={() => void sendResultToUpscayl()}
-                      className="group flex w-full items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-3 text-left shadow-sm transition-colors hover:border-primary/40 hover:from-primary/25 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                      className="group flex w-full items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-3 text-left shadow-sm transition-colors hover:border-primary/40 hover:from-primary/25 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [@media(max-height:1011px)]:gap-2 [@media(max-height:1011px)]:p-2"
                     >
                       <UpscaylSVGLogo
-                        className="size-10 shrink-0"
+                        className="size-10 shrink-0 [@media(max-height:1011px)]:size-8"
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">
+                        <span className="block truncate text-sm font-medium">
                           {t("Send to Upscayl")}
                         </span>
-                        <span className="block truncate text-xs text-muted-foreground">
+                        <span className="block truncate text-xs text-muted-foreground [@media(max-height:1011px)]:hidden">
                           {upscaylBusy
                             ? t("Finish the current job first")
                             : t("Upscale this cutout next")}
                         </span>
                       </span>
                       <ChevronRightIcon
-                        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                        aria-hidden="true"
+                        ref={sendHover.ref}
+                        className="size-4 shrink-0 text-muted-foreground"
                       />
                     </button>
                   )}
-                  <Button
-                    variant="secondary"
-                    className="w-full rounded-2xl shadow-sm"
-                    aria-pressed={showOriginal}
-                    disabled={sliderActive}
-                    onClick={() => setShowOriginal((current) => !current)}
-                  >
-                    <EyeIcon aria-hidden="true" />
-                    {showOriginal ? t("Show Cutout") : t("Show Original")}
-                  </Button>
                   <StepActionButton
+                    {...exportHover.hoverProps}
+                    className="w-full [@media(max-height:679px)]:h-12!"
                     disabled={exporting}
                     onClick={() => void exportResult()}
                   >
@@ -1870,9 +1929,9 @@ const RemoveBackground = ({
                         aria-hidden="true"
                       />
                     ) : (
-                      <DownloadIcon aria-hidden="true" />
+                      <DownloadIcon ref={exportHover.ref} className="size-4" />
                     )}
-                    <span>{t("Export PNG")}</span>
+                    <span className="truncate">{t("Export PNG")}</span>
                   </StepActionButton>
                 </>
               ) : status === "error" ? (
@@ -1881,7 +1940,10 @@ const RemoveBackground = ({
                     <p className="text-sm font-medium text-destructive">
                       {t("Something went wrong")}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    <p
+                      title={error}
+                      className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted-foreground"
+                    >
                       {error}
                     </p>
                   </PanelCard>
@@ -1893,10 +1955,11 @@ const RemoveBackground = ({
                     {t("Choose another image")}
                   </Button>
                   <StepActionButton
+                    {...retryHover.hoverProps}
                     onClick={() => startProcessing()}
                     disabled={!inputPath}
                   >
-                    <RefreshCwIcon aria-hidden="true" />
+                    <RefreshCwIcon ref={retryHover.ref} className="size-4" />
                     <span>{t("Try again")}</span>
                   </StepActionButton>
                 </>
@@ -1907,14 +1970,12 @@ const RemoveBackground = ({
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button
+                          {...helpHover.hoverProps}
                           type="button"
                           aria-label={t("What stays the same")}
                           className="shrink-0 rounded-full transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                         >
-                          <CircleHelpIcon
-                            className="size-3.5"
-                            aria-hidden="true"
-                          />
+                          <HelpIcon ref={helpHover.ref} className="size-3.5" />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent
@@ -1945,6 +2006,7 @@ const RemoveBackground = ({
                     </Tooltip>
                   </p>
                   <StepActionButton
+                    {...removeHover.hoverProps}
                     onClick={() => {
                       if (!inputPath) {
                         toast(t("No image selected"), {
@@ -1955,7 +2017,10 @@ const RemoveBackground = ({
                       startProcessing();
                     }}
                   >
-                    <SparklesIcon aria-hidden="true" />
+                    <AnimatedSparklesIcon
+                      ref={removeHover.ref}
+                      className="size-4"
+                    />
                     <span>{t("Remove background")}</span>
                   </StepActionButton>
                 </>
