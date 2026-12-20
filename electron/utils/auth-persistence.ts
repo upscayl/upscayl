@@ -17,28 +17,49 @@ function sessionPath(key: string) {
   return join(app.getPath("userData"), `firebase-${id}.enc`);
 }
 
-// Firebase Auth's persistence adapter runs only in the Electron main process.
+async function writeSession(key: string, data: Buffer) {
+  const file = sessionPath(key);
+  const temp = `${file}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temp, data, { mode: 0o600, flag: "wx" });
+    await rename(temp, file);
+  } catch (error) {
+    await rm(temp, { force: true }).catch(() => {});
+    throw error;
+  }
+}
+
+// Firebase constructs one adapter for the main process's desktop Auth instance.
+// Without a real OS keystore the session stays in memory only — never on disk.
 export class AuthPersistence {
   static readonly type = "LOCAL";
   readonly type = AuthPersistence.type;
-  private available = false;
+  private secure = false;
+  private memory?: { key: string; value: unknown };
+  private active = false;
 
   async _isAvailable() {
     await app.whenReady();
-    this.available =
+    this.secure =
       safeStorage.isEncryptionAvailable() &&
       (process.platform !== "linux" ||
         !["basic_text", "unknown"].includes(
           safeStorage.getSelectedStorageBackend(),
         ));
-    return this.available;
+    // Always selectable: falls back to an in-memory session when unavailable.
+    return true;
   }
 
   async _get(key: string) {
-    // Firebase also probes unavailable adapters when looking for previous users.
-    if (!this.available) return null;
+    if (this.memory?.key === key) {
+      return this.memory.value;
+    }
+    if (!this.secure) {
+      return null;
+    }
     try {
       const data = await readFile(sessionPath(key));
+      this.active = true;
       return JSON.parse(safeStorage.decryptString(data));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
@@ -49,23 +70,31 @@ export class AuthPersistence {
   }
 
   async _set(key: string, value: unknown) {
-    const file = sessionPath(key);
-    const temp = `${file}.${randomUUID()}.tmp`;
-    try {
-      const data = safeStorage.encryptString(JSON.stringify(value));
-      await writeFile(temp, data, { mode: 0o600, flag: "wx" });
-      await rename(temp, file);
-    } catch {
-      await rm(temp, { force: true }).catch(() => {});
-      console.warn("Could not persist the desktop session.");
+    this.active = true;
+    if (this.secure) {
+      try {
+        await writeSession(
+          key,
+          safeStorage.encryptString(JSON.stringify(value)),
+        );
+        this.memory = undefined;
+        return;
+      } catch {
+        console.warn("Could not persist the desktop session.");
+      }
     }
+    this.memory = { key, value };
   }
 
   async _remove(key: string) {
-    await rm(sessionPath(key), { force: true });
+    // Firebase calls _remove during startup even when no session could be read.
+    if (this.active) {
+      await rm(sessionPath(key), { force: true });
+    }
+    this.memory = undefined;
+    this.active = false;
   }
 
-  // The renderer never accesses storage directly.
   _addListener() {}
   _removeListener() {}
 }
