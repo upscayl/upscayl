@@ -1,0 +1,315 @@
+{
+  "APP": {
+    "BATCH_MODE": {
+      "DESCRIPTION": "এতে একটি ফোল্ডারের সব ফাইল একসঙ্গে Upscayl করা যাবে",
+      "TITLE": "ব্যাচ Upscayl"
+    },
+    "DIALOG_BOX": {
+      "CLOSE": "বন্ধ করুন"
+    },
+    "DOUBLE_UPSCAYL": {
+      "DESCRIPTION": "একটি ইমেজে দুইবার upscayl চালাতে এই অপশনটি চালু করুন। মনে রাখবেন, এতে প্রসেসিং সময় উল্লেখযোগ্যভাবে বাড়তে পারে এবং 4X-এর বেশি স্কেলে পারফরম্যান্স সমস্যাও হতে পারে।",
+      "TITLE": "Double Upscayl"
+    },
+    "FILE_SELECTION": {
+      "BATCH_MODE_TYPE": "ফোল্ডার বেছে নিন",
+      "SINGLE_MODE_TYPE": "ইমেজ বেছে নিন",
+      "TITLE": "ধাপ 1"
+    },
+    "MODEL_SELECTION": {
+      "AFTER": "পরে",
+      "BEFORE": "আগে",
+      "DESCRIPTION": "AI মডেল বেছে নিন",
+      "IMPORTED_CUSTOM_MODELS": "আমদানি করা কাস্টম মডেল",
+      "MODELS": {
+        "digital-art-4x": {
+          "DESCRIPTION": "ডিজিটাল আর্ট ও ইলাস্ট্রেশনের জন্য।",
+          "NAME": "Digital Art"
+        },
+        "high-fidelity-4x": {
+          "DESCRIPTION": "বাস্তবসম্মত বিস্তারিত ও মসৃণ টেক্সচারের ওপর জোর দিয়ে সব ধরনের ইমেজের জন্য।",
+          "NAME": "High Fidelity"
+        },
+        "remacri-4x": {
+          "DESCRIPTION": "প্রাকৃতিক ইমেজের জন্য। বাড়তি তীক্ষ্ণতা ও বিস্তারিত। বাণিজ্যিক ব্যবহার নয়।",
+          "NAME": "Remacri (অবাণিজ্যিক)"
+        },
+        "ultramix-balanced-4x": {
+          "DESCRIPTION": "তীক্ষ্ণতা ও বিস্তারিতের ভারসাম্যসহ প্রাকৃতিক ইমেজের জন্য।",
+          "NAME": "Ultramix (অবাণিজ্যিক)"
+        },
+        "ultrasharp-4x": {
+          "DESCRIPTION": "তীক্ষ্ণতার ওপর জোর দিয়ে প্রাকৃতিক ইমেজের জন্য।",
+          "NAME": "Ultrasharp (অবাণিজ্যিক)"
+        },
+        "upscayl-lite-4x": {
+          "DESCRIPTION": "বেশিরভাগ ইমেজের জন্য উপযুক্ত। মানের সামান্য ক্ষতিতে উচ্চ গতির আপস্কেলিং।",
+          "NAME": "Upscayl Lite"
+        },
+        "upscayl-standard-4x": {
+          "DESCRIPTION": "বেশিরভাগ ইমেজের জন্য উপযুক্ত।",
+          "NAME": "Upscayl Standard"
+        }
+      },
+      "TITLE": "ধাপ 2",
+      "ZOOM": "জুম"
+    },
+    "MORE_OPTIONS_DRAWER": {
+      "AVERAGE_UPSCAYL_TIME": "গড় Upscayl সময়",
+      "LAST_UPSCAYL_DURATION": "শেষ Upscayl-এর সময়কাল",
+      "LAST_USED_AT": "সর্বশেষ ব্যবহৃত",
+      "LENS_VIEW_TITLE": "লেন্স ভিউ",
+      "RESET_BUTTON_TITLE": "ইমেজ রিসেট করুন",
+      "SLIDER_VIEW_TITLE": "স্লাইডার ভিউ",
+      "TOTAL_BATCH_UPSCAYLS": "মোট ব্যাচ Upscayl",
+      "TOTAL_DOUBLE_UPSCAYLS": "মোট Double Upscayl",
+      "TOTAL_IMAGE_UPSCAYLS": "মোট ইমেজ Upscayl",
+      "TOTAL_UPSCAYLS": "মোট Upscayl",
+      "ZOOM_AMOUNT_TITLE": "জুমের পরিমাণ"
+    },
+    "OUTPUT_PATH_SELECTION": {
+      "BUTTON_TITLE": "আউটপুট ফোল্ডার সেট করুন",
+      "DEFAULT_FOLDER_PATH": "ডিফল্ট হিসেবে ফোল্ডারের পাথ",
+      "DEFAULT_IMG_PATH": "ডিফল্ট হিসেবে ইমেজের পাথ",
+      "MAC_APP_STORE_ALERT": "MacOS App Store-এর নিরাপত্তা বিধিনিষেধের কারণে, Upscayl শুরু করার প্রতিবার আপনাকে একটি আউটপুট ফোল্ডার বেছে নিতে হয়।\n\nএটি এড়াতে, Upscayl-এর 'Settings' ট্যাবে একটি ডিফল্ট আউটপুট ফোল্ডার স্থায়ীভাবে সংরক্ষণ করতে পারেন।",
+      "NOT_SELECTED": "বেছে নেওয়া হয়নি",
+      "TITLE": "ধাপ 3"
+    },
+    "PROGRESS": {
+      "BATCH": {
+        "DONE_TITLE": "সব হয়ে গেছে!",
+        "OPEN_UPSCAYLED_FOLDER_TITLE": "Upscayl করা ফোল্ডার খুলুন",
+        "SELECTED_FOLDER_TITLE": "বেছে নেওয়া ফোল্ডার:"
+      },
+      "PROCESSING_TITLE": "ইমেজ প্রসেস হচ্ছে...",
+      "SCALING_CONVERTING_TITLE": "ইমেজ স্কেল ও রূপান্তর হচ্ছে...",
+      "SUCCESS_TITLE": "Upscayl সফল!",
+      "WAIT_TITLE": "একটু অপেক্ষা করুন..."
+    },
+    "PROGRESS_BAR": {
+      "BATCH_UPSCAYL_IN_PROGRESS_TITLE": "ব্যাচ Upscayl চলছে:",
+      "IN_PROGRESS_TITLE": "Upscayl-এর জাদু চলছে...",
+      "STOP_BUTTON_TITLE": "থামুন"
+    },
+    "RESET_BUTTON_TITLE": "রিসেট",
+    "RIGHT_PANE_INFO": {
+      "PASTE_IMAGE_DESCRIPTION": "ক্লিপবোর্ড থেকে ইমেজ পেস্ট করতে Ctrl+V বা ⌘+V চাপুন",
+      "SELECT_FOLDER": "একটি ফোল্ডার বেছে নিন",
+      "SELECT_FOLDER_DESCRIPTION": "নিশ্চিত করুন ফোল্ডারে PNG, JPG, JPEG ও WEBP ইমেজ ছাড়া আর কিছু নেই।",
+      "SELECT_IMAGE": "একটি ইমেজ বেছে নিন",
+      "SELECT_IMAGES_DESCRIPTION": "একটি PNG, JPG, JPEG বা WEBP ইমেজ বেছে নিন অথবা ড্র্যাগ করে ছাড়ুন।"
+    },
+    "SCALE_SELECTION": {
+      "FROM_TITLE": "Upscayl ",
+      "IN_PROGRESS_BUTTON_TITLE": "Upscayl হচ্ছে ⏳",
+      "NO_OUTPUT_FOLDER_ALERT": "অনুগ্রহ করে আগে একটি আউটপুট ফোল্ডার বেছে নিন",
+      "START_BUTTON_TITLE": "Upscayl 🚀",
+      "TITLE": "ধাপ 4",
+      "TO_TITLE": " থেকে "
+    },
+    "SLIDER": {
+      "ORIGINAL_TITLE": "মূল",
+      "UPSCAYLED_TITLE": "Upscayl করা"
+    },
+    "TITLE": "Upscayl"
+  },
+  "ERRORS": {
+    "COPY_ERROR": {
+      "DESCRIPTION": "",
+      "TITLE": "কপি ত্রুটি"
+    },
+    "EXCEPTION_ERROR": {
+      "DESCRIPTION": "Upscayl-এ একটি ত্রুটি হয়েছে। সম্ভবত upscayl বাইনারি ঠিকমতো কমান্ড চালাতে পারেনি। কোনো তথ্য পাওয়া যায় কিনা লগ দেখুন। আরও সাহায্যের জন্য Upscayl-এর GitHub রিপোজিটরিতে একটি ইস্যু খুলতে পারেন।",
+      "TITLE": "ব্যতিক্রম ত্রুটি"
+    },
+    "GENERIC_ERROR": {
+      "TITLE": "ত্রুটি"
+    },
+    "GPU_ERROR": {
+      "DESCRIPTION": "GPU নিয়ে সমস্যা হয়েছে। সমস্যা সমাধানের জন্য ডকস পড়ুন! ({data})",
+      "TITLE": "GPU ত্রুটি"
+    },
+    "INVALID_IMAGE_ERROR": {
+      "ADDITIONAL_DESCRIPTION": "অনুগ্রহ করে একটি ইমেজ ড্র্যাগ করে ছাড়ুন",
+      "CLIPBOARD_DESCRIPTION": "পেস্ট করার জন্য ক্লিপবোর্ডে কোনো ইমেজ ফাইল পাওয়া যায়নি!",
+      "DESCRIPTION": "PNG, JPG, JPEG, JFIF বা WEBP-এর মতো বৈধ এক্সটেনশনসহ একটি ইমেজ বেছে নিন/পেস্ট করুন।",
+      "TITLE": "অবৈধ ইমেজ"
+    },
+    "METADATA_ERROR": {
+      "DESCRIPTION": "মূল ইমেজ থেকে তৈরি ইমেজে মেটাডেটা কপি করা যায়নি। ({data})",
+      "TITLE": "মেটাডেটা কপি ত্রুটি"
+    },
+    "NO_IMAGE_ERROR": {
+      "DESCRIPTION": "আপস্কেল করার জন্য একটি ইমেজ বেছে নিন",
+      "TITLE": "কোনো ইমেজ বেছে নেওয়া হয়নি"
+    },
+    "NO_OUTPUT_FOLDER_ERROR": {
+      "DESCRIPTION": "অনুগ্রহ করে আগে একটি আউটপুট ফোল্ডার বেছে নিন",
+      "TITLE": "আউটপুট ফোল্ডার সেট করুন"
+    },
+    "OPEN_DOCS_BUTTON_TITLE": "সমস্যা সমাধান",
+    "OPEN_DOCS_TITLE": "ডকস খুলুন",
+    "READ_WRITE_ERROR": {
+      "DESCRIPTION": "পাথটি সঠিক কিনা এবং আপনার পড়া/লেখার অনুমতি আছে কিনা নিশ্চিত করুন \n({data})",
+      "TITLE": "পড়া/লেখার ত্রুটি"
+    },
+    "TILE_SIZE_ERROR": {
+      "DESCRIPTION": "টাইল সাইজ ভুল। অনুগ্রহ করে সেটিংসে টাইল সাইজ বদলান অথবা 0 সেট করুন ({data})",
+      "TITLE": "ত্রুটি"
+    }
+  },
+  "FOOTER": {
+    "COPYRIGHT": "কপিরাইট ©",
+    "LINK_TITLE": "The Upscayl Team",
+    "NEWS_TITLE": "UPSCAYL সংবাদ",
+    "TITLE": "তৈরি করেছেন "
+  },
+  "HEADER": {
+    "DESCRIPTION": "AI ইমেজ আপস্কেলার",
+    "GITHUB_BUTTON_TITLE": "GitHub-এ আমাদের স্টার দিন 😁"
+  },
+  "INTRO": "Upscayl Cloud আসছে!",
+  "ONBOARDING_DIALOG": {
+    "BACK_BUTTON_TITLE": "পেছনে",
+    "GET_STARTED_BUTTON_TITLE": "শুরু করুন",
+    "NEXT_BUTTON_TITLE": "পরবর্তী",
+    "SETTINGS_NOTE": "আপনি পরে যেকোনো সময় এই সেটিংস বদলাতে পারবেন।",
+    "STEP_1": {
+      "DESCRIPTION": "কয়েকটি দ্রুত ধাপে শুরু করা যাক।",
+      "TITLE": "Upscayl-এ স্বাগতম 🎉"
+    },
+    "STEP_2": {
+      "DESCRIPTION": "আপনার প্রাথমিক সেটিংস কনফিগার করুন।",
+      "TITLE": "আপনার পছন্দ বেছে নিন 🎨"
+    },
+    "STEP_3": {
+      "DESCRIPTION": "নতুন ফিচারগুলো সম্পর্কে জানতে এই ছোট ভিডিওটি দেখুন।",
+      "TITLE": "আমি কীভাবে Upscayl ব্যবহার করব? 🚀"
+    },
+    "STEP_4": {
+      "DESCRIPTION": "আপনি Upscayl দিয়ে ইমেজ আপস্কেল শুরু করতে প্রস্তুত!",
+      "TITLE": "আপনি সম্পূর্ণ প্রস্তুত! 🎉"
+    }
+  },
+  "SETTINGS": {
+    "AUTO_UPDATE": {
+      "DESCRIPTION": "চালু থাকলে, অ্যাপ্লিকেশনটি নতুন আপডেট খুঁজবে এবং আপনাকে জানাবে।",
+      "TITLE": "UPSCAYL অটো আপডেট"
+    },
+    "CHANGE_LANGUAGE": {
+      "TITLE": "ভাষা বদলান"
+    },
+    "COPY_METADATA": {
+      "CHANGE_TO_JPG": "JPG-তে বদলান",
+      "DESCRIPTION": "আপস্কেল করা ইমেজে মূল ইমেজের মেটাডেটা (EXIF) রাখুন।",
+      "KEEP_CURRENT_FORMAT": "{format} রাখুন",
+      "SUGGEST_JPG_DESCRIPTION": "বিভিন্ন সিস্টেমে মেটাডেটার ভালো সামঞ্জস্যের জন্য আমরা JPG ফরম্যাট ব্যবহারের পরামর্শ দিই। আপনি কি বদলাতে চান?",
+      "SUGGEST_JPG_TITLE": "প্রস্তাবিত ফরম্যাট পরিবর্তন",
+      "TITLE": "ইমেজ মেটাডেটা কপি করুন"
+    },
+    "CUSTOM_INPUT_RESOLUTION": {
+      "DESCRIPTION": "আউটপুট ইমেজের জন্য কাস্টম প্রস্থ ব্যবহার করুন। উচ্চতা স্বয়ংক্রিয়ভাবে ঠিক হয়ে যাবে। এটি চালু করলে স্কেল সেটিং বাতিল হয়ে যাবে।",
+      "RESTART": "রিস্টার্ট প্রয়োজন",
+      "TITLE": "কাস্টম আউটপুট প্রস্থ"
+    },
+    "CUSTOM_MODELS": {
+      "BUTTON_FOLDER": "ফোল্ডার বেছে নিন",
+      "DESCRIPTION": "আপনি সহজেই নিজের মডেল যোগ করতে পারেন। বিস্তারিত জানতে:",
+      "LINK_TITLE": "কাস্টম মডেল রিপোজিটরি",
+      "TITLE": "কাস্টম মডেল যোগ করুন"
+    },
+    "CUSTOM_TILE_SIZE": {
+      "DESCRIPTION": "ইমেজ ভাগ করার জন্য কাস্টম টাইল সাইজ ব্যবহার করুন। তৈরি টাইলের সংখ্যা কমিয়ে এটি ইমেজ দ্রুত প্রসেস করতে সাহায্য করতে পারে।",
+      "TITLE": "কাস্টম টাইল সাইজ"
+    },
+    "DONATE": {
+      "BUTTON_TITLE": "💎 অনুদান দিন",
+      "DESCRIPTION": "আমাদের কাজ ভালো লাগলে :)"
+    },
+    "ENABLE_CONTRIBUTION": {
+      "DESCRIPTION": "চালু থাকলে, অ্যাপ্লিকেশনের ইন্টারফেস ও ফিচার উন্নত করতে Upscayl বেনামি ব্যবহারের তথ্য সংগ্রহ করবে।",
+      "TITLE": "UPSCAYL উন্নত করতে সাহায্য করুন"
+    },
+    "GPU_ID_INPUT": {
+      "ADDITIONAL_DESCRIPTION": "ভালো ফলাফলের জন্য Windows-এ পারফরম্যান্স মোড চালু করুন।",
+      "DESCRIPTION": "আরও তথ্যের জন্য Upscayl ডকুমেন্টেশন পড়ুন।",
+      "TITLE": "GPU ID"
+    },
+    "IMAGE_COMPRESSION": {
+      "DESCRIPTION": "PNG কমপ্রেশন লসলেস, তাই ফাইলের আকার খুব একটা কমতে নাও পারে এবং বেশি কমপ্রেশন মান পারফরম্যান্সে প্রভাব ফেলতে পারে। JPG ও WebP কমপ্রেশন লসি।",
+      "TITLE": "ইমেজ কমপ্রেশন"
+    },
+    "IMAGE_FORMAT": {
+      "JPG": "JPG",
+      "PNG": "PNG",
+      "TITLE": "ইমেজ সংরক্ষণের ফরম্যাট",
+      "WEBP": "WEBP"
+    },
+    "IMAGE_SCALE": {
+      "ADDITIONAL_WARNING": "এতে কিছু ডিভাইসে পারফরম্যান্স সমস্যা হতে পারে!",
+      "DESCRIPTION": "4X-এর বেশি (16X Double Upscayl ছাড়া) শুধু ইমেজের আকার বদলায়, AI আপস্কেলিং ব্যবহার করে না।",
+      "TITLE": "ইমেজ স্কেল",
+      "WARNING": "5X-এর বেশি হলে কিছু ডিভাইসে পারফরম্যান্স সমস্যা হতে পারে!"
+    },
+    "LANGUAGE": {
+      "TITLE": "UPSCAYL ভাষা"
+    },
+    "LOG_AREA": {
+      "BUTTON_TITLE": "লগ কপি করুন 📋",
+      "NO_LOGS": "দেখানোর মতো কোনো লগ নেই",
+      "ON_COPY": "কপি হয়েছে ✅"
+    },
+    "OVERWRITE_TOGGLE": {
+      "DESCRIPTION": "চালু থাকলে, Upscayl সরাসরি লোড না করে ইমেজটি আবার প্রসেস করবে।",
+      "TITLE": "আগের আপস্কেল ওভাররাইট করুন"
+    },
+    "RESET_SETTINGS": {
+      "ALERT": "Upscayl রিসেট হয়েছে। অনুগ্রহ করে অ্যাপটি রিস্টার্ট করুন।",
+      "BUTTON_TITLE": "UPSCAYL রিসেট করুন"
+    },
+    "SAVE_OUTPUT_FOLDER": {
+      "DESCRIPTION": "চালু থাকলে, সেশনগুলোর মধ্যে আউটপুট ফোল্ডার মনে রাখা হবে।",
+      "TITLE": "আউটপুট ফোল্ডার মনে রাখুন"
+    },
+    "SUPPORT": {
+      "DOCS_BUTTON_TITLE": "🙏 সাহায্য নিন",
+      "EMAIL_BUTTON_TITLE": "📧 ডেভেলপারকে ইমেইল করুন",
+      "TITLE": "সমস্যা হচ্ছে?"
+    },
+    "SYSTEM_INFO": {
+      "TITLE": "সিস্টেম তথ্য"
+    },
+    "THEME": {
+      "TITLE": "UPSCAYL থিম"
+    },
+    "TITLE": "সেটিংস",
+    "TTA_MODE": {
+      "DESCRIPTION": "আর্টিফ্যাক্ট দূর করার মতো ভালো ফলাফলের জন্য Test Time Augmentation চালু করুন, কিন্তু এতে প্রসেসিং সময় 8 গুণ বেড়ে যাবে!",
+      "TITLE": "TTA মোড"
+    },
+    "TURN_OFF_NOTIFICATIONS": {
+      "DESCRIPTION": "চালু থাকলে, সফল বা ব্যর্থ হলে Upscayl কোনো সিস্টেম নোটিফিকেশন পাঠাবে না।",
+      "TITLE": "নোটিফিকেশন বন্ধ করুন"
+    }
+  },
+  "TITLE": "Upscayl",
+  "UPSCAYL_CLOUD": {
+    "ADD_SUCCESS": "অপেক্ষা তালিকায় যোগ দেওয়ার জন্য ধন্যবাদ! Upscayl Cloud আপনার জন্য প্রস্তুত হলে আমরা জানাব।",
+    "ALREADY_REGISTERED_ALERT": "ধন্যবাদ {name}! মনে হচ্ছে আপনার ইমেইল ইতিমধ্যে নিবন্ধিত হয়েছে :D যদি তা না হয়, অনুগ্রহ করে আবার চেষ্টা করুন।",
+    "CATCHY_PHRASE_1": "আর কোনো ত্রুটি, হার্ডওয়্যার সমস্যা, মানের আপস বা দীর্ঘ লোডিং সময় নয়!",
+    "CATCHY_PHRASE_2": "🌐 যেকোনো জায়গায়, যেকোনো সময়, যেকোনো ডিভাইসে Upscayl\n☁️ গ্রাফিক্স কার্ড বা হার্ডওয়্যার লাগবে না\n👩 ফেস এনহ্যান্সমেন্ট\n🦋 বেছে নেওয়ার জন্য 10+ মডেল\n🏎 Upscayl Desktop-এর চেয়ে 5 গুণ দ্রুত\n🎞 ভিডিও আপস্কেলিং\n💰 বাণিজ্যিক ব্যবহার\n😴 ঘুমের মধ্যেও Upscayl",
+    "COMING_SOON": "শীঘ্রই আসছে!",
+    "DONT_SHOW_AGAIN": "আর দেখাবেন না",
+    "INCORRECT_FIELDS_ALERT": "অনুগ্রহ করে সব ফিল্ড সঠিকভাবে পূরণ করুন।",
+    "JOIN_WAITLIST": "অপেক্ষা তালিকায় যোগ দিন"
+  },
+  "WARNING": {
+    "GENERIC_WARNING": {
+      "TITLE": "সতর্কতা"
+    },
+    "METADATA_FORMAT": {
+      "DESCRIPTION": "কিছু সিস্টেমে JPG ছাড়া অন্য ফরম্যাটে মেটাডেটা দেখা নাও যেতে পারে। প্রয়োজনে মেটাডেটা দেখতে নির্দিষ্ট টুল ব্যবহার করুন।",
+      "TITLE": "মেটাডেটা সতর্কতা"
+    }
+  }
+}
