@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   batchModeAtom,
@@ -10,6 +10,7 @@ import {
   savedOutputPathAtom,
   overwriteAtom,
   progressAtom,
+  reduceAnimationsAtom,
   scaleAtom,
   customWidthAtom,
   useCustomWidthAtom,
@@ -72,6 +73,9 @@ const Sidebar = ({
   const [saveImageAs, setSaveImageAs] = useAtom(saveImageAsAtom);
 
   const [selectedTab, setSelectedTab] = useState(0);
+  const header = useRef<HTMLDivElement>(null);
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const reduceAnimations = useAtomValue(reduceAnimationsAtom);
   const [showCloudModal, setShowCloudModal] = useState(false);
 
   // ATOMIC STATES
@@ -217,9 +221,31 @@ const Sidebar = ({
 
   return (
     <div className="relative flex min-w-xs flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel">
-      <Header version={version} />
+      <div
+        className={`grid shrink-0 ${reduceAnimations ? "" : "transition-[grid-template-rows] duration-200 ease-out"}`}
+        style={{ gridTemplateRows: headerCollapsed ? "0fr" : "1fr" }}
+        inert={headerCollapsed}
+      >
+        <div ref={header} className="overflow-hidden">
+          <Header version={version} />
+        </div>
+      </div>
       {selectedTab === 0 && (
         <UpscaylSteps
+          onStepsScroll={({ currentTarget }) => {
+            const { scrollTop, scrollHeight, clientHeight } = currentTarget;
+
+            if (scrollTop <= 0) {
+              setHeaderCollapsed(false);
+            } else if (
+              !headerCollapsed &&
+              scrollTop >= 24 &&
+              header.current &&
+              scrollHeight - clientHeight > header.current.scrollHeight
+            ) {
+              setHeaderCollapsed(true);
+            }
+          }}
           selectImageHandler={selectImageHandler}
           selectFolderHandler={selectFolderHandler}
           importDroppedPath={importDroppedPath}

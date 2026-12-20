@@ -1,9 +1,13 @@
-import { useSetAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
 import { LogIn, LogOut, UserIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
-import { cloudEnhancementsAtom } from "@/atoms/user-settings-atom";
+import {
+  cloudEnhancementsAtom,
+  cloudModeAtom,
+  desktopUserAtom,
+} from "@/atoms/user-settings-atom";
 import {
   HistoryIcon,
   HomeIcon,
@@ -26,7 +30,6 @@ import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 
 export type AppTab = "home" | "remove-background" | "history";
-type DesktopUser = { displayName: string | null; email: string | null };
 
 const Sidenav = ({
   activeTab,
@@ -80,7 +83,8 @@ const Sidenav = ({
 function AccountMenu() {
   const t = useTranslation();
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
-  const [user, setUser] = useState<DesktopUser | null>(null);
+  const [user, setUser] = useAtom(desktopUserAtom);
+  const setCloud = useSetAtom(cloudModeAtom);
   const [credits, setCredits] = useState<number | null>();
   const setEnhancements = useSetAtom(cloudEnhancementsAtom);
   const [busy, setBusy] = useState(true);
@@ -88,7 +92,7 @@ function AccountMenu() {
   useEffect(() => {
     window.electron
       .invoke(ELECTRON_COMMANDS.GET_DESKTOP_USER)
-      .then(setUser)
+      .then((account) => setUser(account ?? undefined))
       .catch(() => toast.error(t("Could not load your account.")))
       .finally(() => setBusy(false));
   }, []);
@@ -97,34 +101,45 @@ function AccountMenu() {
     setCredits(undefined);
     setEnhancements(undefined);
 
-    if (user) {
-      return window.electron.onDesktopCredits(
-        ({ credits, canUseEnhancements }) => {
-          setCredits(credits);
-
-          setEnhancements((current) => {
-            if (!canUseEnhancements) {
-              return undefined;
-            }
-
-            return current ?? { enhanceFace: "off", restoreDetails: "off" };
-          });
-        },
-      );
+    if (!user) {
+      setCloud(false);
+      return;
     }
-  }, [user, setEnhancements]);
+
+    return window.electron.onDesktopCredits((data) => {
+      if (!data) {
+        setUser(undefined);
+        return;
+      }
+
+      setCredits(data.credits);
+
+      setEnhancements((current) => {
+        if (!data.canUseEnhancements) {
+          return undefined;
+        }
+
+        return current ?? { enhanceFace: "off", restoreDetails: "off" };
+      });
+    });
+  }, [user, setCloud, setEnhancements, setUser]);
 
   const handleAuth = async () => {
     setBusy(true);
 
     try {
-      await window.electron.invoke(
-        user
-          ? ELECTRON_COMMANDS.LOGOUT_DESKTOP
-          : ELECTRON_COMMANDS.GENERATE_PKCE_CHALLENGE,
+      if (user) {
+        await window.electron.invoke(ELECTRON_COMMANDS.LOGOUT_DESKTOP);
+        setUser(undefined);
+        return;
+      }
+
+      await window.electron.invoke(ELECTRON_COMMANDS.GENERATE_PKCE_CHALLENGE);
+      const account = await window.electron.invoke(
+        ELECTRON_COMMANDS.GET_DESKTOP_USER,
       );
 
-      setUser(await window.electron.invoke(ELECTRON_COMMANDS.GET_DESKTOP_USER));
+      setUser(account ?? undefined);
     } catch {
       toast.error(
         user

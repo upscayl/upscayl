@@ -30,14 +30,23 @@ export async function getDesktopUser() {
   return user && { displayName: user.displayName, email: user.email };
 }
 
-export function watchDesktopCredits(send: (data: DesktopCredits) => void) {
+export function watchDesktopCredits(
+  send: (data: DesktopCredits | null) => void,
+) {
   const user = auth.currentUser;
 
   if (!user) {
+    send(null);
     return;
   }
 
-  return onSnapshot(
+  const stopAuth = auth.onAuthStateChanged((current) => {
+    if (current?.uid !== user.uid) {
+      send(null);
+    }
+  });
+
+  const stopCredits = onSnapshot(
     doc(desktopDb, "users", user.uid),
     (snapshot) => {
       const profile = snapshot.data();
@@ -55,6 +64,11 @@ export function watchDesktopCredits(send: (data: DesktopCredits) => void) {
     },
     () => send({ credits: null, canUseEnhancements: false }),
   );
+
+  return () => {
+    stopAuth();
+    stopCredits();
+  };
 }
 
 export async function logoutDesktop() {

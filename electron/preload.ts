@@ -16,10 +16,10 @@ contextBridge.exposeInMainWorld("electron", {
     ipcRenderer.removeListener(command, func),
   invoke: (command: string, payload: any) =>
     ipcRenderer.invoke(command, payload),
-  onDesktopCredits: (callback: (data: DesktopCredits) => void) => {
+  onDesktopCredits: (callback: (data: DesktopCredits | null) => void) => {
     const listener = (
       _event: Electron.IpcRendererEvent,
-      data: DesktopCredits,
+      data: DesktopCredits | null,
     ) => callback(data);
 
     ipcRenderer.on(ELECTRON_COMMANDS.DESKTOP_CREDITS, listener);
