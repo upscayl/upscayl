@@ -1,5 +1,17 @@
 import { ImageFormat } from "@electron/types/types";
 
+export type DesktopCredits = {
+  credits: number | null;
+  canUseEnhancements: boolean;
+};
+
+export type EnhancementTier = "off" | "pro" | "max";
+
+export type CloudEnhancements = {
+  enhanceFace: EnhancementTier;
+  restoreDetails: EnhancementTier;
+};
+
 export type ImageUpscaylPayload = {
   imagePath: string;
   outputPath: string;
@@ -81,6 +93,15 @@ export type HistoryEntrySettings = {
   width?: number;
   height?: number;
 };
+
+export type HistoryQuery = {
+  filter: "all" | "upscayl" | "batch-upscayl" | "remove-background" | "recent";
+  sorting: "newest" | "oldest";
+  page: number;
+  batchId?: string;
+};
+
+export type HistoryItem = HistoryEntry & { batchCount: number };
 
 export type HistoryEntry = {
   id: number;

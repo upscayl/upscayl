@@ -1,4 +1,4 @@
-import type { ModelId } from "@common/models-list";
+export type ModelMode = "cloud" | "desktop";
 
 export type ModelFilter = "all" | "built-in" | "custom";
 
@@ -6,11 +6,12 @@ export type ModelOption = {
   id: string;
   name: string;
   description: string;
-  kind: Exclude<ModelFilter, "all">;
-  afterPreviewSrc?: string;
+  kind: Exclude<ModelFilter, "all"> | "cloud";
+  thumbnailSrc?: string;
 };
 
 export type PreviewPaths = {
+  thumbnail: string;
   before: string;
   after: string;
 };
@@ -22,7 +23,7 @@ export type ModelSelectionPanelProps = {
 };
 
 export type ModelDetailsPanelProps = {
-  modelId: ModelId | null;
+  mode: ModelMode;
   modelName: string;
   modelDescription: string;
   previewPaths: PreviewPaths | null;
@@ -30,11 +31,11 @@ export type ModelDetailsPanelProps = {
   isBeforePreviewUnavailable: boolean;
   isAfterPreviewUnavailable: boolean;
   onPreviewUnavailable: (path: string) => void;
-  onZoom: (modelId: ModelId) => void;
+  onZoom: () => void;
 };
 
 export type ModelPreviewDialogProps = {
-  modelId: ModelId | null;
+  modelName: string;
   previewPaths: PreviewPaths | null;
   isBeforePreviewUnavailable: boolean;
   isAfterPreviewUnavailable: boolean;

@@ -3,10 +3,10 @@ import { CheckIcon, FolderOpenIcon } from "lucide-react";
 import useTranslation from "@/components/hooks/use-translation";
 
 const batchPreviewImages = [
-  "./model-comparison/upscayl-standard-4x/after.webp",
-  "./model-comparison/digital-art-4x/after.webp",
-  "./model-comparison/high-fidelity-4x/after.webp",
-  "./model-comparison/ultrasharp-4x/after.webp",
+  "./model-comparison/upscayl-standard-4x/thumbnail.webp",
+  "./model-comparison/digital-art-4x/thumbnail.webp",
+  "./model-comparison/high-fidelity-4x/thumbnail.webp",
+  "./model-comparison/ultrasharp-4x/thumbnail.webp",
 ];
 
 export default function BatchVisual() {
@@ -24,7 +24,13 @@ export default function BatchVisual() {
             key={src}
             className="relative aspect-square overflow-hidden rounded-lg ring-1 ring-foreground/10"
           >
-            <img src={src} alt="" className="size-full object-cover" />
+            <img
+              src={src}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover"
+            />
             <span className="absolute right-1 bottom-1 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <CheckIcon className="size-2.5" strokeWidth={3} />
             </span>

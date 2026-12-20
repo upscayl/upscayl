@@ -9,7 +9,9 @@ export default function RemoveBgVisual() {
   return (
     <div className="relative flex size-full items-center justify-center overflow-hidden rounded-xl bg-muted [background-image:repeating-conic-gradient(color-mix(in_oklch,var(--foreground)_8%,transparent)_0%_25%,transparent_0%_50%)] [background-size:16px_16px]">
       <img
-        src={`./model-comparison/${id}/after.webp`}
+        src={`./model-comparison/${id}/thumbnail.webp`}
+        loading="lazy"
+        decoding="async"
         alt=""
         className="-mt-8 size-16 rounded-full object-cover shadow-xl ring-4 ring-background lg:size-20"
       />

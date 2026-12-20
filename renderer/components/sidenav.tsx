@@ -1,4 +1,13 @@
-import { useSetAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
+import { LogIn, LogOut, UserIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { ELECTRON_COMMANDS } from "@common/electron-commands";
+import {
+  cloudEnhancementsAtom,
+  cloudModeAtom,
+  desktopUserAtom,
+} from "@/atoms/user-settings-atom";
 import {
   HistoryIcon,
   HomeIcon,
@@ -9,6 +18,16 @@ import {
 import { showSettingsDialogAtom } from "@/atoms/toggle-settings";
 import useTranslation from "@/components/hooks/use-translation";
 import NavItem from "@/components/nav-item";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
 
 export type AppTab = "home" | "remove-background" | "history";
 
@@ -26,7 +45,7 @@ const Sidenav = ({
 
   return (
     <nav className="relative flex shrink-0 flex-col items-center justify-between gap-3 py-2 pl-2">
-      <div className="flex flex-col gap-2 rounded-full border border-border/60 bg-card p-1">
+      <div className="flex flex-col gap-1 rounded-full border border-border/60 bg-card p-1">
         {children}
         <NavItem
           label={t("Home")}
@@ -48,14 +67,159 @@ const Sidenav = ({
         />
       </div>
 
-      <NavItem
-        variant="outline"
-        label={t("Settings")}
-        icon={SettingsIcon}
-        onClick={() => setShowSettings(true)}
-      />
+      <div className="flex flex-col gap-2 rounded-full border border-border/60 bg-card p-1">
+        <NavItem
+          label={t("Settings")}
+          icon={SettingsIcon}
+          onClick={() => setShowSettings(true)}
+        />
+
+        <AccountMenu />
+      </div>
     </nav>
   );
 };
+
+function AccountMenu() {
+  const t = useTranslation();
+  const setShowSettings = useSetAtom(showSettingsDialogAtom);
+  const [user, setUser] = useAtom(desktopUserAtom);
+  const setCloud = useSetAtom(cloudModeAtom);
+  const [credits, setCredits] = useState<number | null>();
+  const setEnhancements = useSetAtom(cloudEnhancementsAtom);
+  const [busy, setBusy] = useState(true);
+  const warnedInsecure = useRef(false);
+
+  const loadAccount = async () => {
+    const account = await window.electron.invoke(
+      ELECTRON_COMMANDS.GET_DESKTOP_USER,
+    );
+    setUser(account?.user ?? undefined);
+
+    if (account?.user && !account.secureStorage && !warnedInsecure.current) {
+      warnedInsecure.current = true;
+      toast.warning(
+        t(
+          "Secure storage is unavailable. You'll need to log in again next time.",
+        ),
+      );
+    }
+  };
+
+  useEffect(() => {
+    loadAccount()
+      .catch(() => toast.error(t("Could not load your account.")))
+      .finally(() => setBusy(false));
+  }, []);
+
+  useEffect(() => {
+    setCredits(undefined);
+    setEnhancements(undefined);
+
+    if (!user) {
+      setCloud(false);
+      return;
+    }
+
+    return window.electron.onDesktopCredits((data) => {
+      if (!data) {
+        setUser(undefined);
+        return;
+      }
+
+      setCredits(data.credits);
+
+      setEnhancements((current) => {
+        if (!data.canUseEnhancements) {
+          return undefined;
+        }
+
+        return current ?? { enhanceFace: "off", restoreDetails: "off" };
+      });
+    });
+  }, [user, setCloud, setEnhancements, setUser]);
+
+  const handleAuth = async () => {
+    setBusy(true);
+
+    try {
+      if (user) {
+        await window.electron.invoke(ELECTRON_COMMANDS.LOGOUT_DESKTOP);
+        setUser(undefined);
+        return;
+      }
+
+      await window.electron.invoke(ELECTRON_COMMANDS.GENERATE_PKCE_CHALLENGE);
+      await loadAccount();
+    } catch {
+      toast.error(
+        user
+          ? t("Could not log out.")
+          : t("Could not log in. Please try again."),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="icon-lg"
+          aria-label={t("Account and settings")}
+        >
+          <UserIcon className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        className="w-60"
+        side="right"
+        align="end"
+        sideOffset={8}
+      >
+        {user && (
+          <>
+            <DropdownMenuLabel className="space-y-1 px-3 py-2">
+              <div
+                className="truncate text-sm text-foreground"
+                title={user.displayName || undefined}
+              >
+                {user.displayName ||
+                  user.email?.split("@")[0] ||
+                  t("Upscayl user")}
+              </div>
+              {user.email && (
+                <div
+                  className="truncate text-xs font-normal text-muted-foreground"
+                  title={user.email}
+                >
+                  {user.email}
+                </div>
+              )}
+              <Badge variant="outline" aria-live="polite">
+                {credits === undefined
+                  ? t("Loading credits…")
+                  : credits === null
+                    ? t("Credits unavailable")
+                    : `${credits.toLocaleString()} ${t("credits")}`}
+              </Badge>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+          </>
+        )}
+        <DropdownMenuItem onSelect={() => setShowSettings(true)}>
+          <SettingsIcon className="size-4" />
+          {t("Settings")}
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={busy} onSelect={handleAuth}>
+          {user ? <LogOut /> : <LogIn />}
+          {busy ? t("Please wait…") : user ? t("Log Out") : t("Log In")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export default Sidenav;

@@ -3,6 +3,7 @@ import log from "electron-log";
 import { app, ipcMain, protocol } from "electron";
 import { ELECTRON_COMMANDS } from "../common/electron-commands";
 import logit from "./utils/logit";
+import { historyThumbnail } from "./utils/history-thumbnail";
 import openFolder from "./commands/open-folder";
 import showInFolder from "./commands/show-in-folder";
 import {
@@ -13,6 +14,7 @@ import {
   selectHistoryFolder,
 } from "./commands/history-folder";
 import stop from "./commands/stop";
+import { cloudUpscayl } from "./commands/cloud-upscayl";
 import selectFolder from "./commands/select-folder";
 import selectFile from "./commands/select-file";
 import getModelsList from "./commands/get-models-list";
@@ -43,6 +45,12 @@ import removeBackground, {
   saveRemoveBackground,
   stopRemoveBackground,
 } from "./commands/remove-background";
+import { generatePKCEChallenge } from "./commands/generate-pkce-challenge";
+import {
+  getDesktopUser,
+  logoutDesktop,
+  watchDesktopCredits,
+} from "./utils/firebase";
 
 // INITIALIZATION
 log.initialize({ preload: true });
@@ -52,6 +60,7 @@ app.whenReady().then(async () => {
     app.dock?.setIcon(path.join(app.getAppPath(), "build/icon.png"));
   }
 
+  protocol.handle("history-thumbnail", historyThumbnail);
   protocol.registerFileProtocol("file", (request, callback) => {
     callback(fileUrlToPath(request.url));
   });
@@ -139,15 +148,43 @@ ipcMain.handle(ELECTRON_COMMANDS.GET_FILE_SIZE, getFileSize);
 ipcMain.on(ELECTRON_COMMANDS.GET_MODELS_LIST, getModelsList);
 
 ipcMain.handle(
+  ELECTRON_COMMANDS.GENERATE_PKCE_CHALLENGE,
+  generatePKCEChallenge,
+);
+ipcMain.handle(ELECTRON_COMMANDS.GET_DESKTOP_USER, getDesktopUser);
+ipcMain.handle(ELECTRON_COMMANDS.LOGOUT_DESKTOP, logoutDesktop);
+
+let stopCredits: (() => void) | undefined;
+
+ipcMain.on(
+  ELECTRON_COMMANDS.WATCH_DESKTOP_CREDITS,
+  ({ sender }, enabled: boolean) => {
+    stopCredits?.();
+
+    stopCredits = enabled
+      ? watchDesktopCredits((credits) => {
+          if (!sender.isDestroyed()) {
+            sender.send(ELECTRON_COMMANDS.DESKTOP_CREDITS, credits);
+          }
+        })
+      : undefined;
+  },
+);
+
+ipcMain.handle(
   ELECTRON_COMMANDS.SELECT_CUSTOM_MODEL_FOLDER,
   customModelsSelect,
 );
 
 ipcMain.on(ELECTRON_COMMANDS.UPSCAYL, guardUpscaylHandler(imageUpscayl));
+ipcMain.handle(ELECTRON_COMMANDS.CLOUD_UPSCAYL, cloudUpscayl);
 
 ipcMain.on(ELECTRON_COMMANDS.FOLDER_UPSCAYL, guardUpscaylHandler(batchUpscayl));
 
-ipcMain.on(ELECTRON_COMMANDS.DOUBLE_UPSCAYL, guardUpscaylHandler(doubleUpscayl));
+ipcMain.on(
+  ELECTRON_COMMANDS.DOUBLE_UPSCAYL,
+  guardUpscaylHandler(doubleUpscayl),
+);
 
 ipcMain.on(ELECTRON_COMMANDS.PASTE_IMAGE, pasteImage);
 
@@ -180,7 +217,7 @@ ipcMain.on(ELECTRON_COMMANDS.SET_VIBRANCY, setVibrancy);
 
 ipcMain.on(ELECTRON_COMMANDS.GET_IMAGE_PATHS, getImagePaths);
 
-ipcMain.handle("get-gpu-info", async () => {
+ipcMain.handle(ELECTRON_COMMANDS.GET_GPU_INFO, async () => {
   try {
     return await app.getGPUInfo("complete");
   } catch (error) {
@@ -189,7 +226,7 @@ ipcMain.handle("get-gpu-info", async () => {
   }
 });
 
-ipcMain.handle("get-app-version", () => {
+ipcMain.handle(ELECTRON_COMMANDS.GET_APP_VERSION, () => {
   return `${app.getVersion()} ${
     FEATURE_FLAGS.APP_STORE_BUILD ? "MAC-APP-STORE" : "FOSS"
   }`;

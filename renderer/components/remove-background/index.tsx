@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { historyAtom, loadHistoryItems } from "@/atoms/history-atom";
+import { useAtom, useAtomValue } from "jotai";
+import { thumbnailUrl, useHistoryPage } from "@/atoms/history-atom";
 import UpscaylSVGLogo from "@/components/icons/upscayl-logo-svg";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -160,6 +160,7 @@ const imageUrl = (filePath: string) =>
 export type RemoveBackgroundIncoming = { path: string; id: number };
 
 type RemoveBackgroundProps = {
+  active: boolean;
   incoming?: RemoveBackgroundIncoming | null;
   onSendToUpscayl?: (path: string) => void;
   upscaylBusy?: boolean;
@@ -167,6 +168,7 @@ type RemoveBackgroundProps = {
 };
 
 const RemoveBackground = ({
+  active,
   incoming,
   onSendToUpscayl,
   upscaylBusy = false,
@@ -273,8 +275,12 @@ const RemoveBackground = ({
   const latestImportPath = useRef("");
   const skipAutoSave = useRef(false);
 
-  const history = useAtomValue(historyAtom);
-  const loadHistory = useSetAtom(loadHistoryItems);
+  const { items: history } = useHistoryPage(
+    "recent",
+    "newest",
+    undefined,
+    active,
+  );
   const [brokenRecents, setBrokenRecents] = useState<Set<number>>(new Set());
   const recent = useMemo(
     () =>
@@ -289,9 +295,6 @@ const RemoveBackground = ({
         .slice(0, MAX_RECENTS),
     [history, brokenRecents],
   );
-  useEffect(() => {
-    loadHistory();
-  }, [loadHistory]);
 
   const zoomLevel = parseInt(zoom) || MIN_ZOOM;
   const filename = useMemo(
@@ -1031,7 +1034,7 @@ const RemoveBackground = ({
                 </div>
               </button>
 
-              {recent.length > 0 && (
+              {active && recent.length > 0 && (
                 <div className="flex flex-col gap-2">
                   <p className="px-1 text-xs font-medium text-muted-foreground">
                     {t("Recent")}
@@ -1046,7 +1049,7 @@ const RemoveBackground = ({
                           className="group/recent transparency-grid aspect-square w-full overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/5 outline-none hover:border-foreground/25 focus-visible:ring-2"
                         >
                           <img
-                            src={imageUrl(entry.thumbPath || entry.outputPath)}
+                            src={thumbnailUrl(entry)}
                             alt={getFilenameFromPath(entry.inputPath)}
                             loading="lazy"
                             decoding="async"
@@ -1065,7 +1068,7 @@ const RemoveBackground = ({
                 </div>
               )}
 
-              {recent.length === 0 && (
+              {!(active && recent.length > 0) && (
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
                     [AnimatedShieldCheckIcon, t("Private by design")],

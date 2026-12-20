@@ -23,7 +23,9 @@ export default function ModelsVisual() {
           )}
         >
           <img
-            src={`./model-comparison/${id}/after.webp`}
+            src={`./model-comparison/${id}/thumbnail.webp`}
+            loading="lazy"
+            decoding="async"
             alt=""
             className="size-6 shrink-0 rounded-md object-cover"
           />

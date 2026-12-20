@@ -329,6 +329,8 @@ const CommandPalette = ({
         label={`${t("Search")} (${isMac ? "⌘" : "Ctrl+"}K)`}
         icon={AnimatedSearchIcon}
         onClick={() => setOpen(true)}
+        variant="outline"
+        className="border border-border/40"
       />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent

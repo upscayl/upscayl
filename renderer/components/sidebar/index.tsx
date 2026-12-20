@@ -1,14 +1,16 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   batchModeAtom,
+  cloudEnhancementsAtom,
   compressionAtom,
   dontShowCloudModalAtom,
   noImageProcessingAtom,
   savedOutputPathAtom,
   overwriteAtom,
   progressAtom,
+  reduceAnimationsAtom,
   scaleAtom,
   customWidthAtom,
   useCustomWidthAtom,
@@ -71,6 +73,9 @@ const Sidebar = ({
   const [saveImageAs, setSaveImageAs] = useAtom(saveImageAsAtom);
 
   const [selectedTab, setSelectedTab] = useState(0);
+  const header = useRef<HTMLDivElement>(null);
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const reduceAnimations = useAtomValue(reduceAnimationsAtom);
   const [showCloudModal, setShowCloudModal] = useState(false);
 
   // ATOMIC STATES
@@ -90,15 +95,16 @@ const Sidebar = ({
   const setUserStats = useSetAtom(userStatsAtom);
   const ttaMode = useAtomValue(ttaModeAtom);
   const [copyMetadata] = useAtom(copyMetadataAtom);
+  const cloudEnhancements = useAtomValue(cloudEnhancementsAtom);
 
-  const upscaylHandler = async () => {
+  const upscaylHandler = async (cloudModel?: string) => {
     logit("🔄 Resetting Upscaled Image Path");
     setUpscaledImagePath("");
     setUpscaledBatchFolderPath("");
     if (imagePath !== "" || batchFolderPath !== "") {
       setProgress(t("Hold on..."));
       // Double Upscayl
-      if (doubleUpscayl) {
+      if (doubleUpscayl && !cloudModel) {
         window.electron.send<DoubleUpscaylPayload>(
           ELECTRON_COMMANDS.DOUBLE_UPSCAYL,
           {
@@ -155,10 +161,10 @@ const Sidebar = ({
         logit("🏁 FOLDER_UPSCAYL");
       } else {
         // Single Image Upscayl
-        window.electron.send<ImageUpscaylPayload>(ELECTRON_COMMANDS.UPSCAYL, {
+        const payload: ImageUpscaylPayload = {
           imagePath,
           outputPath,
-          model: selectedModelId,
+          model: cloudModel ?? selectedModelId,
           gpuId: gpuId.length === 0 ? null : gpuId,
           saveImageAs,
           scale,
@@ -170,7 +176,33 @@ const Sidebar = ({
           tileSize,
           ttaMode,
           copyMetadata,
-        });
+        };
+        if (cloudModel) {
+          setProgress(t("Uploading to Upscayl Cloud…"));
+
+          try {
+            const result = await window.electron.invoke(
+              ELECTRON_COMMANDS.CLOUD_UPSCAYL,
+              { ...payload, ...cloudEnhancements },
+            );
+
+            if (result.error) {
+              toast.error(result.error);
+              return;
+            }
+            setUpscaledImagePath(result.outputPath);
+          } catch {
+            toast.error(t("Could not run Upscayl Cloud."));
+            return;
+          } finally {
+            setProgress("");
+          }
+        } else {
+          window.electron.send<ImageUpscaylPayload>(
+            ELECTRON_COMMANDS.UPSCAYL,
+            payload,
+          );
+        }
         setUserStats((prev) => ({
           ...prev,
           totalUpscayls: prev.totalUpscayls + 1,
@@ -189,9 +221,31 @@ const Sidebar = ({
 
   return (
     <div className="relative flex min-w-xs flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel">
-      <Header version={version} />
+      <div
+        className={`grid shrink-0 ${reduceAnimations ? "" : "transition-[grid-template-rows] duration-200 ease-out"}`}
+        style={{ gridTemplateRows: headerCollapsed ? "0fr" : "1fr" }}
+        inert={headerCollapsed}
+      >
+        <div ref={header} className="overflow-hidden">
+          <Header version={version} />
+        </div>
+      </div>
       {selectedTab === 0 && (
         <UpscaylSteps
+          onStepsScroll={({ currentTarget }) => {
+            const { scrollTop, scrollHeight, clientHeight } = currentTarget;
+
+            if (scrollTop <= 0) {
+              setHeaderCollapsed(false);
+            } else if (
+              !headerCollapsed &&
+              scrollTop >= 24 &&
+              header.current &&
+              scrollHeight - clientHeight > header.current.scrollHeight
+            ) {
+              setHeaderCollapsed(true);
+            }
+          }}
           selectImageHandler={selectImageHandler}
           selectFolderHandler={selectFolderHandler}
           importDroppedPath={importDroppedPath}

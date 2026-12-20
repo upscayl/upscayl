@@ -1,23 +1,36 @@
-import { useState, type CSSProperties } from "react";
-import { useSetAtom } from "jotai";
+import { memo, useState, type CSSProperties } from "react";
+import { useAtomValue, useSetAtom } from "jotai";
+import { motion, useReducedMotion, type Variants } from "motion/react";
+import { reduceAnimationsAtom } from "@/atoms/user-settings-atom";
 import dayjs from "dayjs";
-import { FolderIcon, ImageOffIcon } from "lucide-react";
-import { EasingDefinition, motion } from "motion/react";
+import {
+  LoaderCircleIcon,
+  FolderIcon,
+  ImageOffIcon,
+  FolderSearchIcon,
+  SquareArrowOutUpRightIcon,
+  TrashIcon,
+} from "lucide-react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import getFilenameFromPath from "@common/get-file-name";
 import {
   HistoryItem,
-  removeHistoryBatchAtom,
-  removeHistoryItemAtom,
+  deleteHistoryAtom,
+  thumbnailUrl,
+  useHistoryPage,
 } from "@/atoms/history-atom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  FolderSearchIcon,
-  SquareArrowOutUpRightIcon,
-  TrashIcon,
-  useIconHover,
-} from "@/components/animated-icons";
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import {
   Dialog,
   DialogClose,
@@ -30,45 +43,183 @@ import useTranslation from "../hooks/use-translation";
 import { HistoryViewer } from "./history-viewer";
 import { imageUrl } from "./image-utils";
 import { Separator } from "../ui/separator";
-import { ScrollArea } from "../ui/scroll-area";
 
-const EASE = [0.25, 0.46, 0.45, 0.94] as EasingDefinition;
-const SOFT_MASK = "linear-gradient(to top, #000 45%, transparent 100%)";
+const cardEntrance: Variants = {
+  hidden: { opacity: 0, transform: "translateY(56px)" },
+  visible: {
+    opacity: 1,
+    transform: "translateY(0px)",
+    transition: {
+      opacity: { duration: 0.32, ease: "easeOut" },
+      transform: { duration: 0.6, ease: [0.22, 1.12, 0.36, 1] },
+    },
+  },
+};
 
-export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
+function pageNumbers(page: number, count: number) {
+  if (count <= 7) {
+    return Array.from({ length: count }, (_, i) => i);
+  }
+  const last = count - 1;
+  if (page <= 3) {
+    return [0, 1, 2, 3, 4, null, last];
+  }
+  if (page >= last - 3) {
+    return [0, null, last - 4, last - 3, last - 2, last - 1, last];
+  }
+  return [0, null, page - 1, page, page + 1, null, last];
+}
+
+export function HistoryGrid({
+  history,
+  batch = false,
+}: {
+  history: ReturnType<typeof useHistoryPage>;
+  batch?: boolean;
+}) {
   const t = useTranslation();
-  const removeHistoryItem = useSetAtom(removeHistoryItemAtom);
-  const removeHistoryBatch = useSetAtom(removeHistoryBatchAtom);
-  const [missing, setMissing] = useState(false);
-  const [open, setOpen] = useState(false);
-  const openHover = useIconHover();
-  const showHover = useIconHover();
-  const removeHover = useIconHover();
-  const showDialogHover = useIconHover();
-  const [showDetails, setShowDetails] = useState(false);
+  const reduceAnimations = useAtomValue(reduceAnimationsAtom);
+  const prefersReducedMotion = useReducedMotion();
+  const reduceMotion = batch || reduceAnimations || !!prefersReducedMotion;
+  const [selected, select] = useState<string | number | null>(null);
+  const { items, page, pageCount, goTo, error, retry, loading } = history;
+  if (error) {
+    return <Button onClick={retry}>{t("Try again")}</Button>;
+  }
+  if (loading) {
+    return <LoaderCircleIcon className="mx-auto animate-spin" />;
+  }
+  return (
+    <>
+      <div
+        key={history.gridKey}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      >
+        <motion.div
+          initial={reduceMotion ? false : "hidden"}
+          animate="visible"
+          variants={{
+            visible: {
+              transition: {
+                delayChildren: (index) => Math.min(index, 8) * 0.05,
+              },
+            },
+          }}
+          className={cn(
+            "grid min-h-full content-start overflow-clip",
+            batch
+              ? "grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3"
+              : "gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
+          )}
+        >
+          {items.map((item) => {
+            const id = item.batchCount > 1 ? item.batchId : item.id;
+            return (
+              <HistoryCard
+                key={
+                  item.batchCount > 1
+                    ? item.batchId
+                    : `${item.id}:${item.createdAt}`
+                }
+                item={item}
+                reduceMotion={reduceMotion}
+                open={selected === id}
+                select={select}
+              />
+            );
+          })}
+        </motion.div>
+      </div>
+      {pageCount > 1 && (
+        <Pagination
+          aria-label={t("History")}
+          className="@container shrink-0 pt-3"
+        >
+          <PaginationContent className="rounded-full border border-border/50 bg-card p-1">
+            <PaginationItem>
+              <PaginationPrevious
+                text={t("Back")}
+                disabled={page === 0}
+                onClick={() => goTo(page - 1)}
+              />
+            </PaginationItem>
+            {pageNumbers(page, pageCount).map((number, index) => (
+              <PaginationItem key={number ?? `gap-${index}`}>
+                {number === null ? (
+                  <PaginationEllipsis />
+                ) : (
+                  <PaginationLink
+                    isActive={number === page}
+                    className="tabular-nums aria-[current=page]:bg-background aria-[current=page]:shadow-sm"
+                    onClick={() => {
+                      if (number !== page) {
+                        goTo(number);
+                      }
+                    }}
+                  >
+                    {number + 1}
+                  </PaginationLink>
+                )}
+              </PaginationItem>
+            ))}
+            <PaginationItem>
+              <PaginationNext
+                text={t("Next")}
+                disabled={page === pageCount - 1}
+                onClick={() => goTo(page + 1)}
+              />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      )}
+    </>
+  );
+}
 
-  const isBatch = items.length > 1;
-  const item = items[items.length - 1];
-  const batchId = items[0]?.batchId;
-  const targetPath = items[0]?.outputPath;
+function BatchGrid({ batchId }: { batchId: string }) {
+  const history = useHistoryPage("batch-upscayl", "newest", batchId);
+  return <HistoryGrid history={history} batch />;
+}
+
+const HistoryCard = memo(function HistoryCard({
+  item,
+  reduceMotion,
+  open,
+  select,
+}: {
+  item: HistoryItem;
+  reduceMotion: boolean;
+  open: boolean;
+  select: (id: string | number | null) => void;
+}) {
+  const t = useTranslation();
+  const remove = useSetAtom(deleteHistoryAtom);
+  const [imageState, setImageState] = useState<"loading" | "ready" | "missing">(
+    "loading",
+  );
+  const missing = imageState === "missing";
+  const isBatch = item.batchCount > 1;
+  const { batchId, outputPath: targetPath } = item;
   const isRemoveBackground = !isBatch && item.kind === "remove-background";
 
   const title = isBatch
-    ? `${t("Batch Upscayl")} · ${items.length}`
+    ? `${t("Batch Upscayl")} · ${item.batchCount}`
     : getFilenameFromPath(item.inputPath);
   const date = new Date(item.createdAt).toLocaleString();
 
   const kindLabel = {
     upscayl: t("Upscayl"),
     "double-upscayl": t("Double Upscayl"),
-    // "batch-upscayl": t("Batch Upscayl"),
+    "batch-upscayl": t("Batch Upscayl"),
     "remove-background": t("Remove background"),
   }[item.kind];
 
   const details = (() => {
     // Remove-background entries have no model or scale.
     const model = item.settings?.model;
-    if (!model) return [];
+    if (!model) {
+      return [];
+    }
     const shortModel = model.replace(/-x?\d+(x|plus)?.*$/i, "") || model;
     return [
       shortModel.replace("-", " "),
@@ -115,29 +266,29 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
       };
 
   const removeItem = () => {
-    if (isBatch) {
-      if (batchId) removeHistoryBatch(batchId);
-      return;
+    if (isBatch && batchId) {
+      remove({ mode: "batch", batch_id: batchId });
+    } else {
+      remove({ mode: "single", id: item.id });
     }
-    removeHistoryItem(item.id);
   };
 
   return (
-    <div className="rounded-4xl border border-border/40 bg-card p-1">
+    <motion.div
+      variants={cardEntrance}
+      className="rounded-4xl border border-border/40 bg-card p-1"
+    >
       <div
         className="group relative overflow-hidden rounded-3xl bg-card shadow-sm transition-all duration-300 hover:ring-primary/40"
         style={{ clipPath: "inset(0 round 0.5rem)", isolation: "isolate" }}
-        onFocus={() => setShowDetails(true)}
-        onMouseEnter={() => setShowDetails(true)}
-        onMouseLeave={() => setShowDetails(false)}
-        onBlur={() => setShowDetails(false)}
       >
         <button
           type="button"
           disabled={missing}
           // A single image opens straight into the fullscreen preview; the dialog
           // is only there to browse a batch.
-          onClick={() => setOpen(true)}
+          aria-label={title}
+          onClick={() => select(isBatch ? batchId : item.id)}
           className="block w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <div
@@ -160,17 +311,38 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
                 {t("File not found")}
               </div>
             ) : (
-              <img
-                src={imageUrl(item.outputPath)}
-                alt={title}
-                loading="lazy"
-                draggable={false}
-                onError={() => setMissing(true)}
-                className={cn(
-                  "size-full transition-transform duration-500",
-                  isRemoveBackground ? "object-contain p-3" : "object-cover",
+              <>
+                {imageState === "loading" && (
+                  <Skeleton
+                    aria-hidden
+                    className={cn(
+                      "absolute inset-0 rounded-none bg-foreground/10",
+                      reduceMotion && "animate-none",
+                    )}
+                  />
                 )}
-              />
+                <img
+                  src={thumbnailUrl(item)}
+                  decoding="async"
+                  alt={title}
+                  loading="lazy"
+                  draggable={false}
+                  onLoad={() => setImageState("ready")}
+                  onError={({ currentTarget }) => {
+                    if (currentTarget.src.startsWith("history-thumbnail:")) {
+                      currentTarget.src = imageUrl(item.outputPath);
+                    } else {
+                      setImageState("missing");
+                    }
+                  }}
+                  className={cn(
+                    "size-full",
+                    !reduceMotion && "transition-opacity duration-200 ease-out",
+                    imageState === "loading" && "opacity-0",
+                    isRemoveBackground ? "object-contain p-3" : "object-cover",
+                  )}
+                />
+              </>
             )}
           </div>
         </button>
@@ -180,12 +352,12 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
             <div className="rounded-full bg-primary p-1 text-primary-foreground">
               <FolderIcon className="size-4" />
             </div>
-            {items.length} Images
+            {item.batchCount} Images
           </div>
         ) : (
           kindLabel && (
             <>
-              <div className="absolute top-2 left-3 z-1 font-semibold">
+              <div className="absolute top-2 left-3 z-1 font-semibold text-white drop-shadow-sm">
                 {dayjs(item.createdAt).format("DD.MM.YYYY")}
               </div>
 
@@ -194,36 +366,12 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
           )
         )}
 
-        <motion.div
-          initial={false}
-          animate={{ opacity: showDetails ? 1 : 0 }}
-          transition={{ duration: 0.3, ease: EASE }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[38%] backdrop-blur-[6px]"
-          style={{ maskImage: SOFT_MASK, WebkitMaskImage: SOFT_MASK }}
-        />
-
-        <motion.div
-          initial={false}
-          animate={{ opacity: showDetails ? 1 : 0 }}
-          transition={{ duration: 0.3, ease: EASE }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-1 h-[38%] bg-linear-to-t from-black/80 via-black/40 to-transparent"
-        />
-
-        <motion.div
-          initial={false}
-          animate={
-            showDetails
-              ? { opacity: 1, y: 0, scale: 1 }
-              : { opacity: 0, y: 6, scale: 0.99 }
-          }
-          transition={{ duration: showDetails ? 0.3 : 0.18, ease: "easeOut" }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-2 px-4 pt-10 pb-3 text-white"
-        >
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-2 bg-linear-to-t from-black/80 via-black/40 to-transparent px-4 pt-10 pb-3 text-white opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100">
           <p className="truncate text-sm font-semibold capitalize">{title}</p>
           <p className="mt-0.5 truncate text-xs text-white/70 capitalize">
             {summary}
           </p>
-        </motion.div>
+        </div>
 
         <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
           {!isBatch && (
@@ -234,12 +382,8 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
               aria-label={t("Open image")}
               className="bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
               onClick={openItem}
-              {...openHover.hoverProps}
             >
-              <SquareArrowOutUpRightIcon
-                ref={openHover.ref}
-                className="size-4"
-              />
+              <SquareArrowOutUpRightIcon className="size-4" />
             </Button>
           )}
           <Button
@@ -249,9 +393,8 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
             aria-label={t("Show in folder")}
             className="bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
             onClick={showItem}
-            {...showHover.hoverProps}
           >
-            <FolderSearchIcon ref={showHover.ref} className="size-4" />
+            <FolderSearchIcon className="size-4" />
           </Button>
           <Button
             variant="ghost"
@@ -260,86 +403,86 @@ export const HistoryCard = ({ items }: { items: HistoryItem[] }) => {
             aria-label={t("Remove from history")}
             className="bg-black/40 text-white backdrop-blur-md hover:bg-destructive hover:text-white"
             onClick={removeItem}
-            {...removeHover.hoverProps}
           >
-            <TrashIcon ref={removeHover.ref} className="size-4" />
+            <TrashIcon className="size-4" />
           </Button>
         </div>
 
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent
-            style={dialogStyle}
-            resize={
-              isBatch
-                ? { id: "history-batch", minSize: { width: 480, height: 320 } }
-                : undefined
-            }
-            className={cn("max-h-screen", isBatch && "shadow-2xl")}
-          >
-            <div className="flex items-center justify-between gap-4 pr-8 pl-1">
-              <div className={cn("min-w-0", !isBatch && "sr-only")}>
-                <DialogTitle
-                  className={cn(
-                    "truncate font-semibold",
-                    isBatch ? "text-sm" : "text-base",
-                  )}
-                >
-                  {title}
-                </DialogTitle>
-                <DialogDescription
-                  className={cn(
-                    "mt-0.5 truncate text-xs",
-                    isBatch && "text-muted-foreground",
-                  )}
-                >
-                  {isBatch
-                    ? summary
-                    : [kindLabel, date, ...details].join(" · ")}
-                </DialogDescription>
-              </div>
-            </div>
-
-            {isBatch && <Separator />}
-
-            <div className={cn("min-h-0 flex-1", isBatch && "overflow-y-auto")}>
-              {isBatch ? (
-                <ScrollArea className="max-h-[40vh] group-data-resized/dialog:h-full group-data-resized/dialog:max-h-none">
-                  <div className="grid grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3">
-                    {items.map((child) => (
-                      <HistoryCard key={child.id} items={[child]} />
-                    ))}
-                  </div>
-                </ScrollArea>
-              ) : (
-                <HistoryViewer
-                  item={item}
-                  maximize
-                  onMissing={() => {
-                    setMissing(true);
-                    setOpen(false);
-                  }}
-                />
+        {open && (
+          <Dialog open onOpenChange={() => select(null)}>
+            <DialogContent
+              style={dialogStyle}
+              resize={
+                isBatch
+                  ? {
+                      id: "history-batch",
+                      minSize: { width: 480, height: 320 },
+                    }
+                  : undefined
+              }
+              overlayClassName={batchId ? "animate-none!" : undefined}
+              className={cn(
+                "max-h-screen",
+                isBatch && "overflow-hidden shadow-2xl",
+                batchId && "animate-none!",
               )}
-            </div>
-            {isBatch && (
-              <DialogFooter>
-                <div className="flex shrink-0 gap-1">
-                  <DialogClose>
-                    <Button variant="secondary">Close</Button>
-                  </DialogClose>
-                  <Button onClick={showItem} {...showDialogHover.hoverProps}>
-                    <FolderSearchIcon
-                      ref={showDialogHover.ref}
-                      className="size-4"
-                    />
-                    {t("Show in folder")}
-                  </Button>
+            >
+              <div className="flex shrink-0 items-center justify-between gap-4 pr-8 pl-1">
+                <div className={cn("min-w-0", !isBatch && "sr-only")}>
+                  <DialogTitle
+                    className={cn(
+                      "truncate font-semibold",
+                      isBatch ? "text-sm" : "text-base",
+                    )}
+                  >
+                    {title}
+                  </DialogTitle>
+                  <DialogDescription
+                    className={cn(
+                      "mt-0.5 truncate text-xs",
+                      isBatch && "text-muted-foreground",
+                    )}
+                  >
+                    {isBatch
+                      ? summary
+                      : [kindLabel, date, ...details].join(" · ")}
+                  </DialogDescription>
                 </div>
-              </DialogFooter>
-            )}
-          </DialogContent>
-        </Dialog>
+              </div>
+
+              {isBatch && <Separator />}
+
+              <div className={cn("min-h-0 flex-1", isBatch && "flex flex-col")}>
+                {isBatch ? (
+                  <BatchGrid batchId={batchId} />
+                ) : (
+                  <HistoryViewer
+                    item={item}
+                    maximize
+                    onMissing={() => {
+                      setImageState("missing");
+                      select(null);
+                    }}
+                  />
+                )}
+              </div>
+              {isBatch && (
+                <DialogFooter className="mt-0 mb-0 shrink-0 py-0">
+                  <div className="flex shrink-0 gap-1">
+                    <DialogClose asChild>
+                      <Button variant="secondary">{t("Close")}</Button>
+                    </DialogClose>
+                    <Button onClick={showItem}>
+                      <FolderSearchIcon className="size-4" />
+                      {t("Show in folder")}
+                    </Button>
+                  </div>
+                </DialogFooter>
+              )}
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
-    </div>
+    </motion.div>
   );
-};
+});

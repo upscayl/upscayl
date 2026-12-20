@@ -5,14 +5,18 @@ import { FEATURE_FLAGS } from "../../common/feature-flags";
 import { getHistoryDir } from "../utils/history";
 import logit from "../utils/logit";
 import {
-  listHistoryEntries,
+  historyPage,
   deleteHistoryEntry as deleteEntry,
   deleteHistoryEntriesByBatch,
   clearHistoryEntries,
 } from "../../database/history";
-import { DeleteHistoryTarget } from "@common/types/types";
+import { DeleteHistoryTarget, HistoryQuery } from "@common/types/types";
+import { clearThumbnails } from "../utils/history-thumbnail";
 
-export const getHistoryEntries = () => listHistoryEntries();
+export const getHistoryEntries = (
+  _: Electron.IpcMainInvokeEvent,
+  query: HistoryQuery,
+) => historyPage(query);
 
 export const deleteHistoryEntry = async (
   _: IpcMainEvent,
@@ -25,7 +29,10 @@ export const deleteHistoryEntry = async (
       deleteEntry(payload.id);
     } else if (payload.mode === "batch") {
       deleteHistoryEntriesByBatch(payload.batch_id);
-    } else clearHistoryEntries();
+    } else if (payload.mode === "all") {
+      clearHistoryEntries();
+    }
+    clearThumbnails();
 
     logit(`🗑️ Deleting History Entr${suffix}`);
   } catch (error) {

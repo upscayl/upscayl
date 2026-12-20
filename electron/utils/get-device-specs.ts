@@ -2,6 +2,7 @@
 
 import { ipcRenderer } from "electron";
 import os from "os";
+import { ELECTRON_COMMANDS } from "../../common/electron-commands";
 
 export const getPlatform = () => {
   switch (os.platform()) {
@@ -34,8 +35,9 @@ export const getArch = () => {
 
 export const getAppVersion = async () => {
   let appVersion = process.env.npm_package_version;
+
   try {
-    appVersion = await ipcRenderer.invoke("get-app-version");
+    appVersion = await ipcRenderer.invoke(ELECTRON_COMMANDS.GET_APP_VERSION);
   } catch (error) {
     console.error("Failed to get app version:", error);
   }
@@ -45,8 +47,9 @@ export const getAppVersion = async () => {
 
 export const getDeviceSpecs = async () => {
   let gpuInfo;
+
   try {
-    gpuInfo = await ipcRenderer.invoke("get-gpu-info");
+    gpuInfo = await ipcRenderer.invoke(ELECTRON_COMMANDS.GET_GPU_INFO);
   } catch (error) {
     console.error("Failed to get GPU info:", error);
     gpuInfo = null;

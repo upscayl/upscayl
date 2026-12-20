@@ -40,3 +40,65 @@ export const MODELS = {
 };
 
 export type ModelId = keyof typeof MODELS;
+
+export const CLOUD_MODELS = [
+  {
+    ...MODELS["upscayl-standard-4x"],
+    description: "Standard AI model, works well for most images.",
+  },
+  {
+    ...MODELS["upscayl-lite-4x"],
+    description:
+      "High speed upscaling with minimal quality loss, works well for most images.",
+  },
+  MODELS["digital-art-4x"],
+  {
+    id: "digital-art-plus-4x",
+    name: "Real Resolution",
+    description:
+      "For all types of images, enhances details while giving the image more natural, soft look.",
+  },
+  {
+    id: "quick-clear-4x",
+    name: "Quick Clear",
+    description:
+      "High speed upscaling with minimal quality loss. For all types of images.",
+  },
+  {
+    id: "crystal-plus-4x",
+    name: "Crystal Plus",
+    description: "For cleaner natural images. Removes artifacts and noise.",
+  },
+  {
+    id: "clear-boost-4x",
+    name: "Clear Boost",
+    description:
+      "For compressed images, enhances details and reduces artifacts.",
+  },
+  {
+    id: "natural-max-4x",
+    name: "Natural Max",
+    description: "For compressed, low-resolution images and textures.",
+  },
+  {
+    id: "natural-plus-4x",
+    name: "Natural Plus",
+    description:
+      "For compressed, low-resolution images and textures with a softer look.",
+  },
+  {
+    id: "nature-boost-4x",
+    name: "Nature Boost",
+    description: "For nature images.",
+  },
+  {
+    id: "pure-boost-4x",
+    name: "Pure Boost",
+    description: "Standard upscaling for generic photos.",
+  },
+  {
+    id: "texture-boost-4x",
+    name: "Texture Boost",
+    description: "For textures and patterns. Enhances details and sharpness.",
+  },
+];
