@@ -30,6 +30,7 @@ export const batchModeAtom = atom<boolean>(false);
 export const desktopUserAtom = atom<{
   displayName: string | null;
   email: string | null;
+  photoURL: string | null;
 }>();
 export const cloudModeAtom = atom(false);
 export const cloudEnhancementsAtom = atom<CloudEnhancements>();

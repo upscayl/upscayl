@@ -60,7 +60,11 @@ export async function getDesktopUser() {
   await auth.authStateReady();
   const user = auth.currentUser;
   return {
-    user: user && { displayName: user.displayName, email: user.email },
+    user: user && {
+      displayName: user.displayName,
+      email: user.email,
+      photoURL: user.photoURL,
+    },
     secureStorage: AuthPersistence.current?.secureStorage ?? true,
   };
 }
