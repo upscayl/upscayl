@@ -40,6 +40,7 @@ import getImagePaths from "./commands/get-image-paths";
 import getDroppedPathType from "./commands/get-dropped-path-type";
 import getFileSize from "./commands/get-file-size";
 import removeBackground, {
+  cleanUpCutoutHandoffs,
   exportRemoveBackground,
   prepareRemoveBackgroundHandoff,
   saveRemoveBackground,
@@ -80,6 +81,9 @@ app.whenReady().then(async () => {
   });
   logit("🚃 App Path: ", app.getAppPath());
 
+  void cleanUpCutoutHandoffs().catch((error) =>
+    logit("Handoff cleanup failed:", error),
+  );
   createMainWindow();
 
   log.info(

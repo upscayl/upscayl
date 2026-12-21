@@ -151,11 +151,9 @@ function UpscaylSteps({
 
   const outputHandler = async () => {
     const path = await window.electron.invoke(ELECTRON_COMMANDS.SELECT_FOLDER);
-    if (path !== null) {
+    if (typeof path === "string") {
       logit("🗂 Setting Output Path: ", path);
       setOutputPath(path);
-    } else {
-      setOutputPath(null);
     }
   };
 

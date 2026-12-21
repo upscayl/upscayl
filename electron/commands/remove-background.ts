@@ -1,15 +1,5 @@
 import { app, dialog } from "electron";
-import { constants } from "node:fs";
-import {
-  copyFile,
-  lstat,
-  mkdir,
-  open,
-  readFile,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { lstat, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { randomUUID } from "node:crypto";
 import {
@@ -38,6 +28,13 @@ import {
 import { removeBackground } from "../utils/remove-background";
 import logit from "../utils/logit";
 import { saveHistoryEntry } from "../utils/history";
+import { historyHandoffPaths } from "../../database/history";
+import {
+  cleanUpHandoffs,
+  replacePng,
+  saveCutout,
+  writeNewTarget,
+} from "../utils/cutout-files";
 
 const MAX_EXPORT_BYTES = 512 * 1024 * 1024;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -46,78 +43,6 @@ let activeJob: ReturnType<typeof removeBackground> | null = null;
 let activeOutputPath = "";
 let activeRun: Promise<void> | null = null;
 let latestRequest = 0;
-type SavedTarget = { path: string; dev: number; ino: number };
-const savedTargets = new Map<string, SavedTarget>();
-let saveQueue: Promise<unknown> = Promise.resolve();
-
-const isExistsError = (error: unknown) =>
-  error instanceof Error && (error as NodeJS.ErrnoException).code === "EEXIST";
-
-const writeNewTarget = async (
-  targetPath: string,
-  sourcePath: string,
-  data: Uint8Array | undefined,
-) => {
-  if (data) {
-    await writeFile(targetPath, Buffer.from(data), { flag: "wx" });
-  } else {
-    await copyFile(sourcePath, targetPath, constants.COPYFILE_EXCL);
-  }
-};
-
-const rewriteOwnTarget = async (
-  target: SavedTarget,
-  sourcePath: string,
-  data: Uint8Array | undefined,
-) => {
-  let handle;
-  try {
-    handle = await open(
-      target.path,
-      constants.O_WRONLY | (constants.O_NOFOLLOW ?? 0),
-    );
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException | undefined)?.code;
-    if (code === "ENOENT" || code === "ELOOP") return false;
-    throw error;
-  }
-  try {
-    const info = await handle.stat();
-    if (!info.isFile() || info.dev !== target.dev || info.ino !== target.ino) {
-      return false;
-    }
-    const bytes = data ? Buffer.from(data) : await readFile(sourcePath);
-    await handle.truncate(0);
-    await handle.write(bytes, 0, bytes.length, 0);
-    return true;
-  } finally {
-    await handle.close();
-  }
-};
-
-const writeWithoutOverwriting = async (
-  outputDir: string,
-  fileName: string,
-  sourcePath: string,
-  data: Uint8Array | undefined,
-) => {
-  const stem = fileName.slice(0, -extname(fileName).length);
-  const ext = extname(fileName);
-  for (let index = 0; index < 1000; index++) {
-    const candidate = join(
-      outputDir,
-      index === 0 ? fileName : `${stem} (${index})${ext}`,
-    );
-    if (candidate === sourcePath) continue;
-    try {
-      await writeNewTarget(candidate, sourcePath, data);
-      return candidate;
-    } catch (error) {
-      if (!isExistsError(error)) throw error;
-    }
-  }
-  throw new Error("Could not find a free file name in the output folder.");
-};
 
 const getRemoveBackgroundDir = () => {
   const xdgDataHome = process.env.XDG_DATA_HOME;
@@ -388,34 +313,15 @@ export const saveRemoveBackground = async (
     throw new Error("Invalid file name.");
   }
 
-  const saveKey = `${sourcePath}\0${outputDir}\0${fileName}`;
-  const run = saveQueue.then(async () => {
-    const previous = savedTargets.get(saveKey);
-    if (previous) {
-      if (await rewriteOwnTarget(previous, sourcePath, data)) {
-        return previous.path;
-      }
-      savedTargets.delete(saveKey);
-    }
-    const targetPath = await writeWithoutOverwriting(
-      outputDir,
-      fileName,
-      sourcePath,
-      data,
-    );
-    const info = await lstat(targetPath);
-    savedTargets.set(saveKey, {
-      path: targetPath,
-      dev: info.dev,
-      ino: info.ino,
-    });
-    return targetPath;
-  });
-  saveQueue = run.catch(() => undefined);
-  const targetPath = await run;
+  const targetPath = await saveCutout(outputDir, fileName, sourcePath, data);
   logit("💾 Remove Background saved: ", targetPath);
   return targetPath;
 };
+
+const handoffDir = () => join(app.getPath("userData"), "cutout-handoffs");
+
+export const cleanUpCutoutHandoffs = () =>
+  cleanUpHandoffs(handoffDir(), historyHandoffPaths);
 
 export const prepareRemoveBackgroundHandoff = async (
   _event: Electron.IpcMainInvokeEvent,
@@ -423,11 +329,10 @@ export const prepareRemoveBackgroundHandoff = async (
 ) => {
   const { data } = await validateCutoutPayload(payload);
   if (!data) throw new Error("Invalid image data.");
-  const targetPath = join(
-    getRemoveBackgroundDir(),
-    `upscayl-without-background-${randomUUID()}.png`,
-  );
-  await writeFile(targetPath, Buffer.from(data));
+  const dir = handoffDir();
+  await mkdir(dir, { recursive: true });
+  const targetPath = join(dir, `handoff-${process.pid}-${randomUUID()}.png`);
+  await writeFile(targetPath, data, { flag: "wx" });
   logit("🔁 Remove Background handoff rendered: ", targetPath);
   return targetPath;
 };
@@ -457,23 +362,29 @@ export const exportRemoveBackground = async (
     : await dialog.showSaveDialog(options);
   if (canceled || !filePath) return null;
 
-  let targetPath = resolve(filePath);
-  if (extname(targetPath).toLowerCase() !== ".png") {
-    targetPath += ".png";
-    if (await stat(targetPath).then(() => true, () => false)) {
-      throw new Error(
-        `A file named ${basename(targetPath)} already exists. Export again and choose another name.`,
-      );
-    }
-  }
+  const confirmed = extname(filePath).toLowerCase() === ".png";
+  const targetPath = resolve(confirmed ? filePath : `${filePath}.png`);
   if (targetPath === sourcePath) {
     throw new Error("Choose a different file to export to.");
   }
 
-  if (data) {
-    await writeFile(targetPath, Buffer.from(data));
+  const existing = await lstat(targetPath).catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (existing) {
+    const { dev, ino } = existing;
+    if (
+      !confirmed ||
+      !existing.isFile() ||
+      !(await replacePng({ path: targetPath, dev, ino }, sourcePath, data))
+    ) {
+      throw new Error(
+        `A file named ${basename(targetPath)} already exists. Export again and choose another name.`,
+      );
+    }
   } else {
-    await copyFile(sourcePath, targetPath);
+    await writeNewTarget(targetPath, sourcePath, data);
   }
   logit("📤 Remove Background exported: ", targetPath);
   return targetPath;

@@ -193,6 +193,19 @@ export const createHistoryEntries = (
 export const historyOutputPath = (id: number) =>
   selectById().get(id)?.output_path;
 
+export const historyHandoffPaths = () => {
+  const paths = db
+    .prepare<[], { path: string }>(
+      `
+    SELECT input_path AS path FROM runs WHERE input_path LIKE '%cutout-handoffs%'
+    UNION ALL
+    SELECT output_path AS path FROM runs WHERE output_path LIKE '%cutout-handoffs%'
+  `,
+    )
+    .all();
+  return new Set(paths.map(({ path }) => path));
+};
+
 export const historyPage = ({
   filter,
   sorting,

@@ -44,7 +44,6 @@ import {
   RemoveBackgroundDone,
   RemoveBackgroundError,
   RemoveBackgroundProgress,
-  SaveRemoveBackgroundPayload,
 } from "@common/types/types";
 import { FEATURE_FLAGS } from "@common/feature-flags";
 import { VALID_IMAGE_FORMATS } from "@/lib/valid-formats";
@@ -90,6 +89,7 @@ import {
 } from "@/components/steps/step-parts";
 import useTranslation from "../hooks/use-translation";
 import { ALPHA_BACKDROP, composeCutout } from "./compose-cutout";
+import { useCutoutSave } from "./use-cutout-save";
 import { DEFAULT_DROP_SHADOW, type DropShadow } from "./drop-shadow";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -108,7 +108,6 @@ export type RemoveBackgroundStatus =
   | "complete"
   | "error";
 type RemoveBackgroundStage = "decode" | "inference" | "encode";
-type SaveState = "idle" | "saving" | "saved" | "error";
 
 const TIPS = [
   "Send a cutout to Upscayl to make it bigger.",
@@ -257,8 +256,7 @@ const RemoveBackground = ({
   const [zoom, setZoom] = useState(`${MIN_ZOOM}`);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [pickedOutputDir, setPickedOutputDir] = useState<string | null>(null);
-  const [saveState, setSaveState] = useState<SaveState>("idle");
-  const [savedPath, setSavedPath] = useState("");
+  const [fromHistory, setFromHistory] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [sendingToUpscayl, setSendingToUpscayl] = useState(false);
   const [featheredUrl, setFeatheredUrl] = useState("");
@@ -272,8 +270,7 @@ const RemoveBackground = ({
   statusRef.current = status;
   const tRef = useRef(t);
   tRef.current = t;
-  const latestImportPath = useRef("");
-  const skipAutoSave = useRef(false);
+  const imageVersion = useRef(0);
 
   const { items: history } = useHistoryPage(
     "recent",
@@ -385,88 +382,16 @@ const RemoveBackground = ({
     return new Uint8Array(await blob.arrayBuffer());
   };
 
-  const saveRequest = useRef(0);
-  const [savedLook, setSavedLook] = useState("");
-  type Look = { backdrop: string; feather: number; shadow: string };
-  const lookKey = (look: Look) =>
-    `${resultPath}|${outputDir}|${look.backdrop}|${look.feather}|${look.shadow}`;
-  const hasUnsavedChanges =
-    status === "complete" &&
-    !!outputDir &&
-    savedLook !== lookKey({ backdrop, feather, shadow: shadowKey });
-
-  const writeResult = async (
-    look: Look,
-    request: number,
-    data?: Uint8Array,
-  ) => {
-    if (request !== saveRequest.current) return;
-    setSaveState("saving");
-    try {
-      const payload: SaveRemoveBackgroundPayload = {
-        sourcePath: resultPath,
-        outputDir,
-        fileName: outputFileName,
-        data,
-      };
-      const saved = await window.electron.invoke(
-        ELECTRON_COMMANDS.SAVE_REMOVE_BACKGROUND,
-        payload,
-      );
-      if (request !== saveRequest.current) return;
-      setSavedPath(typeof saved === "string" ? saved : "");
-      setSavedLook(lookKey(look));
-      setSaveState("saved");
-    } catch (saveError) {
-      if (request !== saveRequest.current) return;
-      setSaveState("error");
-      toast(t("Couldn't save the image"), {
-        description:
-          saveError instanceof Error ? saveError.message : String(saveError),
-      });
-    }
-  };
-
-  const saveResult = async () => {
-    if (status !== "complete" || !resultPath || !outputDir) return;
-    const look = { backdrop, feather, shadow: shadowKey };
-    const request = ++saveRequest.current;
-    setSaveState("saving");
-    let data: Uint8Array | undefined;
-    try {
-      data = await renderResultData();
-    } catch (renderError) {
-      if (request !== saveRequest.current) return;
-      setSaveState("error");
-      toast(t("Couldn't save the image"), {
-        description:
-          renderError instanceof Error
-            ? renderError.message
-            : String(renderError),
-      });
-      return;
-    }
-    await writeResult(look, request, data);
-  };
-
-  useEffect(() => {
-    if (status !== "complete" || !resultPath) {
-      saveRequest.current += 1;
-      setSaveState("idle");
-      setSavedPath("");
-      setSavedLook("");
-      return;
-    }
-    if (skipAutoSave.current) {
-      skipAutoSave.current = false;
-      return;
-    }
-    if (!outputDir) return;
-    void writeResult(
-      { backdrop: ALPHA_BACKDROP, feather: 0, shadow: "off" },
-      ++saveRequest.current,
-    );
-  }, [status, resultPath]);
+  const { saveState, savedPath, hasUnsavedChanges, saveResult } = useCutoutSave(
+    {
+      sourcePath: status === "complete" ? resultPath : "",
+      outputDir,
+      fileName: outputFileName,
+      fromHistory,
+      look: `${backdrop}|${feather}|${shadowKey}`,
+      renderResultData,
+    },
+  );
 
   const exportResult = async () => {
     if (status !== "complete" || !resultPath || exporting) return;
@@ -510,9 +435,11 @@ const RemoveBackground = ({
       sendingToUpscayl
     )
       return;
+    const version = imageVersion.current;
     setSendingToUpscayl(true);
     try {
       const data = await renderResultData();
+      if (version !== imageVersion.current) return;
       let path = resultPath;
       if (data) {
         const payload: PrepareRemoveBackgroundHandoffPayload = {
@@ -526,14 +453,15 @@ const RemoveBackground = ({
         if (typeof prepared !== "string") return;
         path = prepared;
       }
-      onSendToUpscayl(path);
+      if (version === imageVersion.current) onSendToUpscayl(path);
     } catch (sendError) {
+      if (version !== imageVersion.current) return;
       toast(t("Couldn't send the image to Upscayl"), {
         description:
           sendError instanceof Error ? sendError.message : String(sendError),
       });
     } finally {
-      setSendingToUpscayl(false);
+      if (version === imageVersion.current) setSendingToUpscayl(false);
     }
   };
 
@@ -557,20 +485,47 @@ const RemoveBackground = ({
     else setPan((current) => clampPan(current, zoomLevel));
   }, [zoomLevel]);
 
-  const importImage = async (path: string): Promise<boolean> => {
-    if (!path) return false;
-
+  const changeImage = (path: string, entry?: (typeof recent)[number]) => {
+    const version = ++imageVersion.current;
     if (statusRef.current === "processing") {
-      activeRunId.current = 0;
       window.electron.send(ELECTRON_COMMANDS.REMOVE_BACKGROUND_STOP);
     }
+    activeRunId.current = 0;
+    setSendingToUpscayl(false);
+    setFromHistory(!!entry);
+    setInputPath(path);
+    setResultPath(entry?.outputPath ?? "");
+    setDimensions({
+      width: entry?.settings.width ?? 0,
+      height: entry?.settings.height ?? 0,
+    });
+    setFileSize(null);
+    statusRef.current = entry ? "complete" : path ? "ready" : "empty";
+    setStatus(statusRef.current);
+    setStage(null);
+    setError("");
+    setShowOriginal(false);
+    setPeek(false);
+    setBackdrop(ALPHA_BACKDROP);
+    setFeather(0);
+    setShadow(DEFAULT_DROP_SHADOW);
+    setShadowOpen(false);
+    setZoom(`${MIN_ZOOM}`);
+    setPan({ x: 0, y: 0 });
+    setPickedOutputDir(null);
+    return version;
+  };
 
+  const importImage = async (path: string, entry?: (typeof recent)[number]) => {
+    if (!path) return false;
     const extension = path.split(".").pop()?.toLowerCase() ?? "";
     if (
+      !entry &&
       !VALID_IMAGE_FORMATS.includes(
         extension as (typeof VALID_IMAGE_FORMATS)[number],
       )
     ) {
+      changeImage("");
       setStatus("error");
       setError(
         t(
@@ -579,75 +534,18 @@ const RemoveBackground = ({
       );
       return false;
     }
-
-    latestImportPath.current = path;
-    setInputPath(path);
-    setResultPath("");
-    setDimensions({ width: 0, height: 0 });
-    setStatus("ready");
-    setStage(null);
-    setError("");
-    setShowOriginal(false);
-    setPeek(false);
-    setBackdrop(ALPHA_BACKDROP);
-    setFeather(0);
-    setShadow(DEFAULT_DROP_SHADOW);
-    setShadowOpen(false);
-    setZoom(`${MIN_ZOOM}`);
-    setPan({ x: 0, y: 0 });
-    setPickedOutputDir(null);
-    activeRunId.current = 0;
-    statusRef.current = "ready";
-
+    const version = changeImage(path, entry);
     try {
       const size = await window.electron.invoke(
         ELECTRON_COMMANDS.GET_FILE_SIZE,
         path,
       );
-      setFileSize(typeof size === "number" ? size : null);
+      if (version === imageVersion.current && typeof size === "number")
+        setFileSize(size);
     } catch {
-      setFileSize(null);
+      // File size is optional for previews.
     }
-    return latestImportPath.current === path;
-  };
-
-  const openRecent = (entry: (typeof recent)[number]) => {
-    if (statusRef.current === "processing") {
-      activeRunId.current = 0;
-      window.electron.send(ELECTRON_COMMANDS.REMOVE_BACKGROUND_STOP);
-    }
-    latestImportPath.current = entry.inputPath;
-    skipAutoSave.current = true;
-    saveRequest.current += 1;
-    setSaveState("idle");
-    setSavedPath("");
-    setInputPath(entry.inputPath);
-    setResultPath(entry.outputPath);
-    setDimensions({
-      width: entry.settings.width ?? 0,
-      height: entry.settings.height ?? 0,
-    });
-    setFileSize(null);
-    setStage(null);
-    setError("");
-    setShowOriginal(false);
-    setPeek(false);
-    setBackdrop(ALPHA_BACKDROP);
-    setFeather(0);
-    setShadow(DEFAULT_DROP_SHADOW);
-    setShadowOpen(false);
-    setZoom(`${MIN_ZOOM}`);
-    setPan({ x: 0, y: 0 });
-    setPickedOutputDir(null);
-    setStatus("complete");
-    statusRef.current = "complete";
-    void window.electron
-      .invoke(ELECTRON_COMMANDS.GET_FILE_SIZE, entry.inputPath)
-      .then((size: unknown) => {
-        if (latestImportPath.current === entry.inputPath)
-          setFileSize(typeof size === "number" ? size : null);
-      })
-      .catch(() => {});
+    return version === imageVersion.current;
   };
 
   useEffect(() => {
@@ -672,9 +570,6 @@ const RemoveBackground = ({
     if (typeof path === "string") {
       setOutputPath(path);
       setPickedOutputDir(path);
-    } else {
-      setOutputPath(null);
-      setPickedOutputDir(null);
     }
   };
 
@@ -691,6 +586,7 @@ const RemoveBackground = ({
       path,
     );
     if (pathType !== "file") {
+      changeImage("");
       setStatus("error");
       setError(
         t("Drop one image file at a time. Folders are not supported here."),
@@ -722,28 +618,7 @@ const RemoveBackground = ({
     setStage(null);
   };
 
-  const reset = () => {
-    if (statusRef.current === "processing")
-      window.electron.send(ELECTRON_COMMANDS.REMOVE_BACKGROUND_STOP);
-    activeRunId.current = 0;
-    latestImportPath.current = "";
-    setStatus("empty");
-    setInputPath("");
-    setResultPath("");
-    setDimensions({ width: 0, height: 0 });
-    setFileSize(null);
-    setStage(null);
-    setError("");
-    setShowOriginal(false);
-    setPeek(false);
-    setBackdrop(ALPHA_BACKDROP);
-    setFeather(0);
-    setShadow(DEFAULT_DROP_SHADOW);
-    setShadowOpen(false);
-    setZoom(`${MIN_ZOOM}`);
-    setPan({ x: 0, y: 0 });
-    setPickedOutputDir(null);
-  };
+  const reset = () => changeImage("");
 
   useEffect(() => {
     const onProgress = (_event: unknown, payload: RemoveBackgroundProgress) => {
@@ -786,6 +661,7 @@ const RemoveBackground = ({
     window.electron.on(ELECTRON_COMMANDS.REMOVE_BACKGROUND_ERROR, onError);
 
     return () => {
+      imageVersion.current++;
       window.electron.off(
         ELECTRON_COMMANDS.REMOVE_BACKGROUND_PROGRESS,
         onProgress,
@@ -1044,7 +920,9 @@ const RemoveBackground = ({
                       <li key={entry.id}>
                         <button
                           type="button"
-                          onClick={() => openRecent(entry)}
+                          onClick={() =>
+                            void importImage(entry.inputPath, entry)
+                          }
                           title={getFilenameFromPath(entry.inputPath)}
                           className="group/recent transparency-grid aspect-square w-full overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/5 outline-none hover:border-foreground/25 focus-visible:ring-2"
                         >
