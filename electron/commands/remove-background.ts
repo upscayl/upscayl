@@ -2,15 +2,7 @@ import { app, dialog } from "electron";
 import { lstat, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { randomUUID } from "node:crypto";
-import {
-  basename,
-  extname,
-  isAbsolute,
-  join,
-  relative,
-  resolve,
-  sep,
-} from "node:path";
+import { basename, extname, isAbsolute, join, resolve } from "node:path";
 import { ELECTRON_COMMANDS } from "../../common/electron-commands";
 import {
   RemoveBackgroundDone,
@@ -31,6 +23,8 @@ import { saveHistoryEntry } from "../utils/history";
 import { historyHandoffPaths } from "../../database/history";
 import {
   cleanUpHandoffs,
+  isGeneratedCutout,
+  numberedName,
   replacePng,
   saveCutout,
   writeNewTarget,
@@ -56,16 +50,6 @@ const getRemoveBackgroundDir = () => {
         )
       : app.getPath("userData");
   return resolve(base, "remove-background");
-};
-
-const isRemoveBackgroundOutput = (filePath: string) => {
-  const rel = relative(getRemoveBackgroundDir(), resolve(filePath));
-  return (
-    rel.length > 0 &&
-    !rel.startsWith("..") &&
-    !isAbsolute(rel) &&
-    !rel.includes(sep)
-  );
 };
 
 const send = (command: string, payload: unknown) => {
@@ -255,13 +239,7 @@ const validateCutoutPayload = async (
   }
 
   const sourcePath = resolve(payload.sourcePath);
-  if (
-    !isRemoveBackgroundOutput(sourcePath) ||
-    !(await stat(sourcePath).then(
-      (s) => s.isFile(),
-      () => false,
-    ))
-  ) {
+  if (!(await isGeneratedCutout(getRemoveBackgroundDir(), sourcePath))) {
     throw new Error(
       "This generated image is no longer available. Process the image again.",
     );
@@ -297,7 +275,7 @@ export const saveRemoveBackground = async (
   if (
     typeof fileName !== "string" ||
     fileName.length === 0 ||
-    fileName.length > 255 ||
+    fileName.length > 255 + "-no-background.png".length ||
     fileName.includes("/") ||
     fileName.includes("\\") ||
     fileName.includes("\0") ||
@@ -347,7 +325,7 @@ export const exportRemoveBackground = async (
     typeof payload.fileName === "string" ? basename(payload.fileName) : "";
   const defaultName =
     requested && extname(requested).toLowerCase() === ".png"
-      ? requested
+      ? numberedName(requested, 0)
       : "image-no-background.png";
 
   const mainWindow = getMainWindow();
@@ -373,11 +351,15 @@ export const exportRemoveBackground = async (
     throw error;
   });
   if (existing) {
-    const { dev, ino } = existing;
+    const { dev, ino, size, mtimeMs } = existing;
     if (
       !confirmed ||
       !existing.isFile() ||
-      !(await replacePng({ path: targetPath, dev, ino }, sourcePath, data))
+      !(await replacePng(
+        { path: targetPath, dev, ino, size, mtimeMs },
+        sourcePath,
+        data,
+      ))
     ) {
       throw new Error(
         `A file named ${basename(targetPath)} already exists. Export again and choose another name.`,

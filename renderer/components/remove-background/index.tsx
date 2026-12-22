@@ -148,7 +148,6 @@ const BACKDROP_PRESETS = [
   "#17235E",
 ] as const;
 const MAX_RECENT_BACKDROPS = 3;
-const MAX_RECENTS = 6;
 const MAX_FEATHER = 10;
 const MIN_ZOOM = 100;
 const PREVIEW_MAX_SIDE = 1600;
@@ -279,19 +278,7 @@ const RemoveBackground = ({
     active,
   );
   const [brokenRecents, setBrokenRecents] = useState<Set<number>>(new Set());
-  const recent = useMemo(
-    () =>
-      history
-        .filter(
-          (entry) =>
-            entry.kind === "remove-background" &&
-            entry.outputPath &&
-            !brokenRecents.has(entry.id),
-        )
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .slice(0, MAX_RECENTS),
-    [history, brokenRecents],
-  );
+  const recent = history.filter((entry) => !brokenRecents.has(entry.id));
 
   const zoomLevel = parseInt(zoom) || MIN_ZOOM;
   const filename = useMemo(
@@ -567,9 +554,12 @@ const RemoveBackground = ({
 
   const chooseOutputFolder = async () => {
     const path = await window.electron.invoke(ELECTRON_COMMANDS.SELECT_FOLDER);
-    if (typeof path === "string") {
+
+    if (typeof path !== "string") return;
+
+    setPickedOutputDir(path);
+    if (rememberOutputFolder || FEATURE_FLAGS.APP_STORE_BUILD) {
       setOutputPath(path);
-      setPickedOutputDir(path);
     }
   };
 
@@ -1406,7 +1396,7 @@ const RemoveBackground = ({
                       ))}
                       <ColorPicker
                         className="w-full"
-                        defaultValue={
+                        value={
                           backdrop === ALPHA_BACKDROP
                             ? BACKDROP_PRESETS[0]
                             : backdrop

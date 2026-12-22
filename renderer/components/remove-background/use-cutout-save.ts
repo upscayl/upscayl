@@ -30,20 +30,22 @@ export function useCutoutSave({
     if (!sourcePath || !outputDir) return;
     const id = ++request.current;
     setSaveState("saving");
+
     try {
       const data = original ? undefined : await renderResultData();
-      if (id !== request.current) return;
       const saved = await window.electron.invoke(
         ELECTRON_COMMANDS.SAVE_REMOVE_BACKGROUND,
         { sourcePath, outputDir, fileName, data },
       );
+
       if (id !== request.current) return;
+
       setSavedPath(typeof saved === "string" ? saved : "");
       setSavedLook(key(original ? `${ALPHA_BACKDROP}|0|off` : look));
       setSaveState("saved");
     } catch (error) {
-      if (id !== request.current) return;
-      setSaveState("error");
+      if (id === request.current) setSaveState("error");
+
       toast(t("Couldn't save the image"), {
         description: error instanceof Error ? error.message : String(error),
       });
