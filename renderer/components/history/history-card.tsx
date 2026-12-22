@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type { CloudHistoryItem } from "@common/types/types";
 import {
   DownloadIcon,
+  HistoryIcon,
   LoaderCircleIcon,
   FolderIcon,
   ImageOffIcon,
@@ -73,15 +74,38 @@ function pageNumbers(page: number, count: number) {
   return [0, null, page - 1, page, page + 1, null, last];
 }
 
+export function HistoryEmpty({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center text-center">
+      <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <HistoryIcon className="size-7" strokeWidth={1.8} aria-hidden="true" />
+      </div>
+
+      <p className="text-base font-semibold">{title}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+    </div>
+  );
+}
+
+const cardClass = "rounded-4xl border border-border/40 bg-card p-1";
+
 export function HistoryGrid({
   history,
   batch = false,
+  floatingPagination = false,
 }: {
   history: Omit<ReturnType<typeof useHistoryPage>, "items" | "goTo"> & {
     items: (HistoryItem | CloudHistoryItem)[];
     goTo: (page: number) => void;
   };
   batch?: boolean;
+  floatingPagination?: boolean;
 }) {
   const t = useTranslation();
 
@@ -92,19 +116,46 @@ export function HistoryGrid({
   const [selected, select] = useState<string | number | null>(null);
   const { items, page, pageCount, goTo, error, retry, loading } = history;
 
+  const gridClass = cn(
+    "grid content-start overflow-clip",
+    batch
+      ? "grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3"
+      : "gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
+  );
+
   if (error) {
     return <Button onClick={retry}>{t("Try again")}</Button>;
   }
 
   if (loading) {
-    return <LoaderCircleIcon className="m-auto animate-spin" />;
+    return (
+      <div
+        role="status"
+        aria-label={t("Loading history")}
+        className={cn(gridClass, "min-h-0 flex-1")}
+      >
+        {Array.from({ length: 12 }, (_, index) => (
+          <div key={index} className={cardClass} aria-hidden="true">
+            <Skeleton
+              className={cn(
+                "aspect-10/7 rounded-3xl bg-foreground/10",
+                reduceMotion && "animate-none",
+              )}
+            />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   return (
     <>
       <div
         key={history.gridKey}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+          floatingPagination && pageCount > 1 && "scroll-pb-16 pb-16",
+        )}
       >
         <motion.div
           initial={reduceMotion ? false : "hidden"}
@@ -116,12 +167,7 @@ export function HistoryGrid({
               },
             },
           }}
-          className={cn(
-            "grid min-h-full content-start overflow-clip",
-            batch
-              ? "grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3"
-              : "gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
-          )}
+          className={cn(gridClass, "min-h-full")}
         >
           {items.map((item) => {
             const id = item.batchCount > 1 ? item.batchId : item.id;
@@ -146,9 +192,21 @@ export function HistoryGrid({
       {pageCount > 1 && (
         <Pagination
           aria-label={t("History")}
-          className="@container shrink-0 pt-3"
+          className={cn(
+            "@container",
+            floatingPagination
+              ? "pointer-events-none absolute inset-x-0 bottom-4 z-10"
+              : "shrink-0 pt-3",
+          )}
         >
-          <PaginationContent className="rounded-full border border-border/50 bg-card p-1">
+          <PaginationContent
+            className={cn(
+              "rounded-full border border-border/50 p-1",
+              floatingPagination
+                ? "pointer-events-auto bg-popover/75 shadow-lg backdrop-blur-xl"
+                : "bg-card",
+            )}
+          >
             <PaginationItem>
               <PaginationPrevious
                 text={t("Back")}
@@ -342,10 +400,7 @@ const HistoryCard = memo(function HistoryCard({
   );
 
   return (
-    <motion.div
-      variants={cardEntrance}
-      className="rounded-4xl border border-border/40 bg-card p-1"
-    >
+    <motion.div variants={cardEntrance} className={cardClass}>
       <div
         className="group relative overflow-hidden rounded-3xl bg-card shadow-sm transition-all duration-300 hover:ring-primary/40"
         style={{ clipPath: "inset(0 round 0.5rem)", isolation: "isolate" }}

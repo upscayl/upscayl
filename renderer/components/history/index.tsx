@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { HistoryIcon, RefreshCw } from "lucide-react";
+import { useAtomValue } from "jotai";
+import { RefreshCw } from "lucide-react";
 import { useHistoryPage } from "@/atoms/history-atom";
+import { desktopUserAtom } from "@/atoms/user-settings-atom";
 import { Button } from "@/components/ui/button";
 import useTranslation from "../hooks/use-translation";
 import { ClearHistoryDialog } from "./clear-history-dialog";
-import { HistoryGrid } from "./history-card";
+import { HistoryEmpty, HistoryGrid } from "./history-card";
 import { CloudHistory } from "./cloud-history";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -71,6 +73,7 @@ const History = () => {
   const [selectedSorting, setSelectedSorting] = useState<Sorting>("newest");
 
   const cloud = selectedFilter === "cloud";
+  const user = useAtomValue(desktopUserAtom);
   const [cloudRevision, refreshCloud] = useState(0);
 
   const history = useHistoryPage(
@@ -134,7 +137,7 @@ const History = () => {
           })}
         </div>
 
-        {cloud && (
+        {cloud && user && (
           <div className="rounded-full bg-background p-1">
             <Button
               variant="ghost"
@@ -220,23 +223,14 @@ const History = () => {
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col p-3">
+      <div className="relative flex min-h-0 flex-1 flex-col p-3">
         {cloud ? (
           <CloudHistory key={cloudRevision} />
         ) : !history.loading && !history.error && history.items.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center text-center">
-            <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <HistoryIcon
-                className="size-7"
-                strokeWidth={1.8}
-                aria-hidden="true"
-              />
-            </div>
-            <p className="text-base font-semibold">{t("No history yet")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("Finished images will show up here.")}
-            </p>
-          </div>
+          <HistoryEmpty
+            title={t("No history yet")}
+            description={t("Finished images will show up here.")}
+          />
         ) : (
           <HistoryGrid history={history} />
         )}

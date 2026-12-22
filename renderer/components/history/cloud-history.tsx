@@ -5,7 +5,7 @@ import { desktopUserAtom } from "@/atoms/user-settings-atom";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import type { CloudHistoryCursor, CloudHistoryPage } from "@common/types/types";
 import useTranslation from "../hooks/use-translation";
-import { HistoryGrid } from "./history-card";
+import { HistoryEmpty, HistoryGrid } from "./history-card";
 
 export function CloudHistory() {
   const user = useAtomValue(desktopUserAtom);
@@ -13,9 +13,10 @@ export function CloudHistory() {
 
   if (!user) {
     return (
-      <p className="m-auto text-center text-sm text-muted-foreground">
-        {t("Log in from the account menu to view your Cloud history.")}
-      </p>
+      <HistoryEmpty
+        title={t("Log in to see your Cloud history")}
+        description={t("Open the account menu and select Log In.")}
+      />
     );
   }
 
@@ -52,14 +53,16 @@ function CloudTasks() {
 
   if (page && !page.items.length && !current) {
     return (
-      <p className="m-auto text-muted-foreground">
-        {t("No Cloud history yet")}
-      </p>
+      <HistoryEmpty
+        title={t("No Cloud history yet")}
+        description={t("Finished images will show up here.")}
+      />
     );
   }
 
   return (
     <HistoryGrid
+      floatingPagination
       history={{
         items: page?.items ?? [],
         page: current,
