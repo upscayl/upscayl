@@ -1,7 +1,6 @@
 import { ChevronUp } from "lucide-react";
 import {
   EraserIcon,
-  InfoIcon,
   LensViewIcon,
   MaximizeIcon,
   MinimizeIcon,
@@ -13,12 +12,12 @@ import { Button } from "../ui/button";
 import { viewTypeAtom } from "@/atoms/user-settings-atom";
 import { useAtom, useAtomValue } from "jotai";
 import { Separator } from "../ui/separator";
-import { Drawer, DrawerContent, DrawerTrigger } from "../ui/drawer";
 import { translationAtom } from "@/atoms/translations-atom";
 import React, { useEffect, useState } from "react";
 import ZoomSlider from "./zoom-slider";
 import ToolbarHint from "./toolbar-hint";
 import StatsOverview from "./stats-overview";
+import { ToolbarInfoDrawer } from "./info-drawer";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -53,7 +52,6 @@ export default function ToolBar({
   const sliderHover = useIconHover();
   const lensHover = useIconHover();
   const maximizeHover = useIconHover();
-  const infoHover = useIconHover();
   const eraserHover = useIconHover();
   const resetHover = useIconHover();
 
@@ -149,23 +147,9 @@ export default function ToolBar({
               </Button>
             </ToolbarHint>
           )}
-          <Drawer>
-            <ToolbarHint label={t("Your activity")}>
-              <DrawerTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("Your activity")}
-                  {...infoHover.hoverProps}
-                >
-                  <InfoIcon ref={infoHover.ref} className="size-4" />
-                </Button>
-              </DrawerTrigger>
-            </ToolbarHint>
-            <DrawerContent className="mx-auto w-full max-w-md rounded-4xl p-1">
-              <StatsOverview />
-            </DrawerContent>
-          </Drawer>
+          <ToolbarInfoDrawer label={t("Your activity")}>
+            <StatsOverview />
+          </ToolbarInfoDrawer>
           {onSendToRemoveBackground && (
             <ToolbarHint
               label={

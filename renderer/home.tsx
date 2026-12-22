@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { customModelIdsAtom } from "./atoms/models-list-atom";
 import {
   batchModeAtom,
@@ -39,6 +39,7 @@ import RemoveBackground, {
 } from "./components/remove-background";
 
 const Home = () => {
+  const store = useStore();
   const t = useAtomValue(translationAtom);
   const logit = useLogger();
   const { systemInfo } = useSystemInfo();
@@ -158,6 +159,11 @@ const Home = () => {
   };
 
   const sendToUpscayl = (path: string) => {
+    if (store.get(isProcessingAtom)) {
+      toast(t("Finish the current job first"));
+      return;
+    }
+
     logit("🔁 Sending Remove Background result to Upscayl: ", path);
     loadImageIntoUpscayl(path, false);
     setActiveTab("home");

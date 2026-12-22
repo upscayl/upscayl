@@ -41,7 +41,10 @@ import getImagePaths from "./commands/get-image-paths";
 import getDroppedPathType from "./commands/get-dropped-path-type";
 import getFileSize from "./commands/get-file-size";
 import removeBackground, {
+  cleanUpCutoutHandoffs,
   exportRemoveBackground,
+  prepareRemoveBackgroundHandoff,
+  saveRemoveBackground,
   stopRemoveBackground,
 } from "./commands/remove-background";
 import { generatePKCEChallenge } from "./commands/generate-pkce-challenge";
@@ -79,6 +82,9 @@ app.whenReady().then(async () => {
   });
   logit("🚃 App Path: ", app.getAppPath());
 
+  void cleanUpCutoutHandoffs().catch((error) =>
+    logit("Handoff cleanup failed:", error),
+  );
   createMainWindow();
 
   log.info(
@@ -192,6 +198,13 @@ ipcMain.on(ELECTRON_COMMANDS.PASTE_IMAGE, pasteImage);
 ipcMain.on(ELECTRON_COMMANDS.REMOVE_BACKGROUND, removeBackground);
 
 ipcMain.on(ELECTRON_COMMANDS.REMOVE_BACKGROUND_STOP, stopRemoveBackground);
+
+ipcMain.handle(ELECTRON_COMMANDS.SAVE_REMOVE_BACKGROUND, saveRemoveBackground);
+
+ipcMain.handle(
+  ELECTRON_COMMANDS.PREPARE_REMOVE_BACKGROUND_HANDOFF,
+  prepareRemoveBackgroundHandoff,
+);
 
 ipcMain.handle(
   ELECTRON_COMMANDS.EXPORT_REMOVE_BACKGROUND,

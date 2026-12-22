@@ -93,10 +93,12 @@ export type BatchUpscaylPayload = {
 
 export type RemoveBackgroundPayload = {
   inputPath: string;
+  runId?: number;
 };
 
 export type RemoveBackgroundProgress = {
   stage: "decode" | "inference" | "encode";
+  runId?: number;
 };
 
 export type DeleteHistoryTarget =
@@ -147,15 +149,28 @@ export type RemoveBackgroundDone = {
   inputPath: string;
   width: number;
   height: number;
+  runId?: number;
 };
 
 export type RemoveBackgroundError = {
   message: string;
+  runId?: number;
+};
+
+export type SaveRemoveBackgroundPayload = {
+  sourcePath: string;
+  outputDir: string;
+  fileName: string;
+  data?: Uint8Array;
+};
+
+export type PrepareRemoveBackgroundHandoffPayload = {
+  sourcePath: string;
+  data: Uint8Array;
 };
 
 export type ExportRemoveBackgroundPayload = {
   sourcePath: string;
-  defaultName: string;
-  format?: "png" | "jpg" | "webp";
-  data?: ArrayBuffer;
+  fileName: string;
+  data?: Uint8Array;
 };

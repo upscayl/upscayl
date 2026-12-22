@@ -57,6 +57,8 @@ const ELECTRON_COMMANDS = {
   REMOVE_BACKGROUND_DONE: "Remove background done",
   REMOVE_BACKGROUND_ERROR: "Remove background error",
   REMOVE_BACKGROUND_STOP: "Stop background removal",
+  SAVE_REMOVE_BACKGROUND: "Save background removal",
+  PREPARE_REMOVE_BACKGROUND_HANDOFF: "Prepare background removal handoff",
   EXPORT_REMOVE_BACKGROUND: "Export background removal",
   ONBOARDING_COMPLETE: "Onboarding complete",
   QUIT_APP: "Quit app",

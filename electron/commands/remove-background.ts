@@ -1,14 +1,16 @@
 import { app, dialog } from "electron";
-import { copyFile, mkdir, rm, stat, writeFile } from "node:fs/promises";
+import { lstat, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { randomUUID } from "node:crypto";
-import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, extname, isAbsolute, join, resolve } from "node:path";
 import { ELECTRON_COMMANDS } from "../../common/electron-commands";
 import {
-  ExportRemoveBackgroundPayload,
   RemoveBackgroundDone,
   RemoveBackgroundError,
+  ExportRemoveBackgroundPayload,
+  PrepareRemoveBackgroundHandoffPayload,
   RemoveBackgroundPayload,
+  SaveRemoveBackgroundPayload,
 } from "../../common/types/types";
 import { getMainWindow } from "../main-window";
 import {
@@ -18,16 +20,29 @@ import {
 import { removeBackground } from "../utils/remove-background";
 import logit from "../utils/logit";
 import { saveHistoryEntry } from "../utils/history";
+import { historyHandoffPaths } from "../../database/history";
+import {
+  cleanUpHandoffs,
+  isGeneratedCutout,
+  numberedName,
+  replacePng,
+  saveCutout,
+  writeNewTarget,
+} from "../utils/cutout-files";
+
+const MAX_EXPORT_BYTES = 512 * 1024 * 1024;
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 let activeJob: ReturnType<typeof removeBackground> | null = null;
 let activeOutputPath = "";
+let activeRun: Promise<void> | null = null;
+let latestRequest = 0;
 
 const getRemoveBackgroundDir = () => {
   const xdgDataHome = process.env.XDG_DATA_HOME;
   const base =
     process.platform === "linux"
       ? join(
-          // XDG spec: ignore relative paths.
           xdgDataHome && isAbsolute(xdgDataHome)
             ? xdgDataHome
             : join(homedir(), ".local", "share"),
@@ -37,22 +52,12 @@ const getRemoveBackgroundDir = () => {
   return resolve(base, "remove-background");
 };
 
-const isRemoveBackgroundOutput = (filePath: string) => {
-  const rel = relative(getRemoveBackgroundDir(), resolve(filePath));
-  return (
-    rel.length > 0 &&
-    !rel.startsWith("..") &&
-    !isAbsolute(rel) &&
-    !rel.includes(sep)
-  );
-};
-
 const send = (command: string, payload: unknown) => {
   getMainWindow()?.webContents.send(command, payload);
 };
 
-const sendError = (message: string) => {
-  const payload: RemoveBackgroundError = { message };
+const sendError = (message: string, runId?: number) => {
+  const payload: RemoveBackgroundError = { message, runId };
   send(ELECTRON_COMMANDS.REMOVE_BACKGROUND_ERROR, payload);
 };
 
@@ -65,13 +70,23 @@ const removeBackgroundCommand = async (
   _event: Electron.IpcMainEvent,
   payload: RemoveBackgroundPayload,
 ) => {
+  const runId =
+    payload && typeof payload.runId === "number" ? payload.runId : undefined;
+  const request = ++latestRequest;
+  const superseded = () => request !== latestRequest;
+
   if (activeJob) {
-    sendError("Another background removal is already in progress.");
+    cancelActiveJob();
+    await activeRun;
+    if (superseded()) return;
+  }
+  if (activeJob) {
+    sendError("Another background removal is already in progress.", runId);
     return;
   }
 
   if (!payload || typeof payload.inputPath !== "string") {
-    sendError("Choose an image before removing its background.");
+    sendError("Choose an image before removing its background.", runId);
     return;
   }
 
@@ -79,6 +94,7 @@ const removeBackgroundCommand = async (
   if (!isSupportedImagePath(inputPath)) {
     sendError(
       "This image format is not supported. Choose a PNG, JPG, JPEG, JFIF, or WEBP image.",
+      runId,
     );
     return;
   }
@@ -86,12 +102,13 @@ const removeBackgroundCommand = async (
   try {
     const inputStats = await stat(inputPath);
     if (!inputStats.isFile()) {
-      sendError("The selected image is not a file.");
+      sendError("The selected image is not a file.", runId);
       return;
     }
   } catch {
     sendError(
       "The selected image could not be read. Check that it still exists and try again.",
+      runId,
     );
     return;
   }
@@ -105,9 +122,12 @@ const removeBackgroundCommand = async (
   } catch {
     sendError(
       "The local background-removal engine is not installed yet. Build or stage the WithoutBG MNN binary and model, then restart Upscayl.",
+      runId,
     );
     return;
   }
+
+  if (superseded()) return;
 
   const outputDir = getRemoveBackgroundDir();
   try {
@@ -115,9 +135,10 @@ const removeBackgroundCommand = async (
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     logit("❌ Remove Background: cannot create output folder: ", message);
-    sendError(`Could not create the output folder: ${outputDir}`);
+    sendError(`Could not create the output folder: ${outputDir}`, runId);
     return;
   }
+  if (superseded()) return;
   const outputPath = join(
     outputDir,
     `upscayl-without-background-${randomUUID()}.png`,
@@ -130,7 +151,7 @@ const removeBackgroundCommand = async (
         binaryPath: withoutBgBinaryPath,
         modelPath: withoutBgModelPath,
         onProgress: (stage) => {
-          send(ELECTRON_COMMANDS.REMOVE_BACKGROUND_PROGRESS, { stage });
+          send(ELECTRON_COMMANDS.REMOVE_BACKGROUND_PROGRESS, { stage, runId });
         },
       },
     );
@@ -144,9 +165,9 @@ const removeBackgroundCommand = async (
       modelPath: withoutBgModelPath,
     });
 
-    job.promise
+    activeRun = job.promise
       .then((result) => {
-        const payload: RemoveBackgroundDone = { ...result, inputPath };
+        const payload: RemoveBackgroundDone = { ...result, inputPath, runId };
         send(ELECTRON_COMMANDS.REMOVE_BACKGROUND_DONE, payload);
         void saveHistoryEntry({
           kind: "remove-background",
@@ -161,83 +182,193 @@ const removeBackgroundCommand = async (
           error instanceof Error &&
           error.message === "Background removal was cancelled"
         ) {
-          sendError("Background removal was cancelled.");
+          sendError("Background removal was cancelled.", runId);
           return;
         }
         const message = error instanceof Error ? error.message : String(error);
         logit("❌ Remove Background Error: ", message);
-        sendError(message);
+        sendError(message, runId);
         void rm(outputPath, { force: true });
       })
       .finally(() => {
-        activeJob = null;
-        activeOutputPath = "";
+        if (activeJob === job) {
+          activeJob = null;
+          activeOutputPath = "";
+          activeRun = null;
+        }
       });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    sendError(message);
+    sendError(message, runId);
     await rm(outputPath, { force: true });
   }
 };
 
-export const stopRemoveBackground = () => {
+const cancelActiveJob = () => {
   if (!activeJob) return;
   activeJob.cancel();
   if (activeOutputPath) void rm(activeOutputPath, { force: true });
+};
+
+export const stopRemoveBackground = () => {
+  latestRequest++;
+  cancelActiveJob();
+};
+
+const validateCutoutPayload = async (
+  payload: { sourcePath?: unknown; data?: unknown } | undefined,
+) => {
+  if (!payload || typeof payload.sourcePath !== "string") {
+    throw new Error("There is no background-removed image to save.");
+  }
+
+  const data = payload.data;
+  if (data !== undefined) {
+    if (!(data instanceof Uint8Array)) {
+      throw new Error("Invalid image data.");
+    }
+    if (data.byteLength > MAX_EXPORT_BYTES) {
+      throw new Error("The rendered image is too large to save.");
+    }
+    if (
+      data.byteLength < PNG_SIGNATURE.length ||
+      !PNG_SIGNATURE.every((byte, index) => data[index] === byte)
+    ) {
+      throw new Error("Invalid image data.");
+    }
+  }
+
+  const sourcePath = resolve(payload.sourcePath);
+  if (!(await isGeneratedCutout(getRemoveBackgroundDir(), sourcePath))) {
+    throw new Error(
+      "This generated image is no longer available. Process the image again.",
+    );
+  }
+  return { sourcePath, data: data as Uint8Array | undefined };
+};
+
+export const saveRemoveBackground = async (
+  _event: Electron.IpcMainInvokeEvent,
+  payload: SaveRemoveBackgroundPayload,
+) => {
+  const { sourcePath, data } = await validateCutoutPayload(payload);
+
+  if (
+    typeof payload.outputDir !== "string" ||
+    payload.outputDir.length === 0 ||
+    payload.outputDir.includes("\0") ||
+    !isAbsolute(payload.outputDir)
+  ) {
+    throw new Error("Choose an output folder first.");
+  }
+  const outputDir = resolve(payload.outputDir);
+  if (
+    !(await stat(outputDir).then(
+      (s) => s.isDirectory(),
+      () => false,
+    ))
+  ) {
+    throw new Error("The output folder does not exist. Choose another one.");
+  }
+
+  const fileName = payload.fileName;
+  if (
+    typeof fileName !== "string" ||
+    fileName.length === 0 ||
+    fileName.length > 255 + "-no-background.png".length ||
+    fileName.includes("/") ||
+    fileName.includes("\\") ||
+    fileName.includes("\0") ||
+    fileName === "." ||
+    fileName === ".." ||
+    basename(fileName) !== fileName ||
+    extname(fileName).toLowerCase() !== ".png"
+  ) {
+    throw new Error("Invalid file name.");
+  }
+
+  if (join(outputDir, fileName) === sourcePath) {
+    throw new Error("Invalid file name.");
+  }
+
+  const targetPath = await saveCutout(outputDir, fileName, sourcePath, data);
+  logit("💾 Remove Background saved: ", targetPath);
+  return targetPath;
+};
+
+const handoffDir = () => join(app.getPath("userData"), "cutout-handoffs");
+
+export const cleanUpCutoutHandoffs = () =>
+  cleanUpHandoffs(handoffDir(), historyHandoffPaths);
+
+export const prepareRemoveBackgroundHandoff = async (
+  _event: Electron.IpcMainInvokeEvent,
+  payload: PrepareRemoveBackgroundHandoffPayload,
+) => {
+  const { data } = await validateCutoutPayload(payload);
+  if (!data) throw new Error("Invalid image data.");
+  const dir = handoffDir();
+  await mkdir(dir, { recursive: true });
+  const targetPath = join(dir, `handoff-${process.pid}-${randomUUID()}.png`);
+  await writeFile(targetPath, data, { flag: "wx" });
+  logit("🔁 Remove Background handoff rendered: ", targetPath);
+  return targetPath;
 };
 
 export const exportRemoveBackground = async (
   _event: Electron.IpcMainInvokeEvent,
   payload: ExportRemoveBackgroundPayload,
 ) => {
-  if (!payload || typeof payload.sourcePath !== "string") {
-    throw new Error("There is no background-removed image to export.");
-  }
+  const { sourcePath, data } = await validateCutoutPayload(payload);
 
-  const sourcePath = resolve(payload.sourcePath);
-  if (
-    !isRemoveBackgroundOutput(sourcePath) ||
-    !(await stat(sourcePath).then(
-      (s) => s.isFile(),
-      () => false,
-    ))
-  ) {
-    throw new Error(
-      "This generated image is no longer available. Process the image again.",
-    );
-  }
-
-  const format =
-    payload.format === "jpg" || payload.format === "webp"
-      ? payload.format
-      : "png";
-  const mainWindow = getMainWindow();
+  const requested =
+    typeof payload.fileName === "string" ? basename(payload.fileName) : "";
   const defaultName =
-    typeof payload.defaultName === "string" && payload.defaultName.length > 0
-      ? payload.defaultName.replace(/\.[^/.]+$/, "") +
-        `-no-background.${format}`
-      : `image-no-background.${format}`;
-  const saveOptions = {
-    title: "Export image",
+    requested && extname(requested).toLowerCase() === ".png"
+      ? numberedName(requested, 0)
+      : "image-no-background.png";
+
+  const mainWindow = getMainWindow();
+  const options: Electron.SaveDialogOptions = {
+    title: "Export PNG",
     defaultPath: join(app.getPath("downloads"), defaultName),
-    filters: [{ name: `${format.toUpperCase()} image`, extensions: [format] }],
-    showOverwriteConfirmation: true,
+    filters: [{ name: "PNG Image", extensions: ["png"] }],
+    properties: ["showOverwriteConfirmation", "createDirectory"],
   };
-  const result = mainWindow
-    ? await dialog.showSaveDialog(mainWindow, saveOptions)
-    : await dialog.showSaveDialog(saveOptions);
+  const { canceled, filePath } = mainWindow
+    ? await dialog.showSaveDialog(mainWindow, options)
+    : await dialog.showSaveDialog(options);
+  if (canceled || !filePath) return null;
 
-  if (result.canceled || !result.filePath) return null;
-
-  const targetPath =
-    extname(result.filePath).toLowerCase() === `.${format}`
-      ? result.filePath
-      : `${result.filePath}.${format}`;
-  if (payload.data) {
-    await writeFile(targetPath, Buffer.from(payload.data));
-  } else {
-    await copyFile(sourcePath, targetPath);
+  const confirmed = extname(filePath).toLowerCase() === ".png";
+  const targetPath = resolve(confirmed ? filePath : `${filePath}.png`);
+  if (targetPath === sourcePath) {
+    throw new Error("Choose a different file to export to.");
   }
+
+  const existing = await lstat(targetPath).catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (existing) {
+    const { dev, ino, size, mtimeMs } = existing;
+    if (
+      !confirmed ||
+      !existing.isFile() ||
+      !(await replacePng(
+        { path: targetPath, dev, ino, size, mtimeMs },
+        sourcePath,
+        data,
+      ))
+    ) {
+      throw new Error(
+        `A file named ${basename(targetPath)} already exists. Export again and choose another name.`,
+      );
+    }
+  } else {
+    await writeNewTarget(targetPath, sourcePath, data);
+  }
+  logit("📤 Remove Background exported: ", targetPath);
   return targetPath;
 };
 

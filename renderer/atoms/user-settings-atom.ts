@@ -127,3 +127,8 @@ export const userStatsAtom = atomWithStorage("userStats", {
 });
 
 export const copyMetadataAtom = atomWithStorage<boolean>("copyMetadata", false);
+
+export const removeBackgroundRecentColorsAtom = atomWithStorage<string[]>(
+  "removeBackgroundRecentColors",
+  [],
+);
