@@ -53,7 +53,7 @@ function imageType(bytes: Buffer) {
   throw new Error("Choose a PNG, JPG or WebP image for Cloud.");
 }
 
-async function downloadResult(
+export async function downloadResult(
   link: string,
   output: string,
   overwrite: boolean,
@@ -259,6 +259,7 @@ export async function cloudUpscayl(
         await downloadResult(link, output, overwrite, signal);
 
         void saveHistoryEntry({
+          cloudTaskId: taskId,
           kind: "upscayl",
           inputPath: imagePath,
           outputPath: output,

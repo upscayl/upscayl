@@ -5,6 +5,8 @@ const ELECTRON_COMMANDS = {
   GET_DROPPED_PATH_TYPE: "Get Dropped Path Type",
   UPSCAYL: "Upscale the Image",
   CLOUD_UPSCAYL: "Upscale the Image in Cloud",
+  GET_CLOUD_HISTORY: "Get Cloud History",
+  DOWNLOAD_CLOUD_RESULT: "Download Cloud Result",
   GENERATE_PKCE_CHALLENGE: "generate-pkce-challenge",
   GET_DESKTOP_USER: "get-desktop-user",
   LOGOUT_DESKTOP: "logout-desktop",

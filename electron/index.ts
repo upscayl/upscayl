@@ -15,6 +15,7 @@ import {
 } from "./commands/history-folder";
 import stop from "./commands/stop";
 import { cloudUpscayl } from "./commands/cloud-upscayl";
+import { getCloudHistory, downloadCloudResult } from "./commands/cloud-history";
 import selectFolder from "./commands/select-folder";
 import selectFile from "./commands/select-file";
 import getModelsList from "./commands/get-models-list";
@@ -176,6 +177,8 @@ ipcMain.handle(
 
 ipcMain.on(ELECTRON_COMMANDS.UPSCAYL, guardUpscaylHandler(imageUpscayl));
 ipcMain.handle(ELECTRON_COMMANDS.CLOUD_UPSCAYL, cloudUpscayl);
+ipcMain.handle(ELECTRON_COMMANDS.GET_CLOUD_HISTORY, getCloudHistory);
+ipcMain.handle(ELECTRON_COMMANDS.DOWNLOAD_CLOUD_RESULT, downloadCloudResult);
 
 ipcMain.on(ELECTRON_COMMANDS.FOLDER_UPSCAYL, guardUpscaylHandler(batchUpscayl));
 

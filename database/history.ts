@@ -90,6 +90,7 @@ const toHistoryEntry = (row: RunRow): HistoryEntry => {
 
 const toRunParams = (entry: NewHistoryEntry) => {
   const settings: HistoryEntrySettings = {
+    cloudTaskId: entry.cloudTaskId,
     entryKind: entry.kind,
     ...(entry.model !== undefined && { model: entry.model }),
     ...(entry.scale !== undefined && { scale: entry.scale }),
@@ -192,6 +193,19 @@ export const createHistoryEntries = (
 
 export const historyOutputPath = (id: number) =>
   selectById().get(id)?.output_path;
+
+export function cloudHistoryInputs(taskIds: string[]) {
+  const rows = db
+    .prepare<[string], { taskId: string; input_path: string }>(
+      `
+    SELECT json_extract(settings, '$.cloudTaskId') AS taskId, input_path
+    FROM runs WHERE taskId IN (SELECT value FROM json_each(?))
+  `,
+    )
+    .all(JSON.stringify(taskIds));
+
+  return new Map(rows.map(({ taskId, input_path }) => [taskId, input_path]));
+}
 
 export const historyPage = ({
   filter,

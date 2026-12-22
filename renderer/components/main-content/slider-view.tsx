@@ -58,8 +58,8 @@ function ComparisonCard({
 }
 
 const SliderView = ({
-  sanitizedImagePath,
-  sanitizedUpscaledImagePath,
+  originalImage,
+  upscaledImage,
   beforeSize,
   afterSize,
   scale,
@@ -67,8 +67,8 @@ const SliderView = ({
   zoomAmount,
   afterLabel,
 }: {
-  sanitizedImagePath: string;
-  sanitizedUpscaledImagePath: string;
+  originalImage: string;
+  upscaledImage: string;
   beforeSize: string;
   afterSize: string;
   scale: string;
@@ -99,8 +99,7 @@ const SliderView = ({
           />
 
           <img
-            /* USE REGEX TO GET THE FILENAME AND ENCODE IT INTO PROPER FORM IN ORDER TO AVOID ERRORS DUE TO SPECIAL CHARACTERS */
-            src={"file:///" + sanitizedImagePath}
+            src={originalImage}
             alt={t("Original")}
             onMouseMove={handleMouseMove}
             style={{
@@ -122,8 +121,7 @@ const SliderView = ({
             position="right"
           />
           <img
-            /* USE REGEX TO GET THE FILENAME AND ENCODE IT INTO PROPER FORM IN ORDER TO AVOID ERRORS DUE TO SPECIAL CHARACTERS */
-            src={"file:///" + sanitizedUpscaledImagePath}
+            src={upscaledImage}
             alt={upscayledLabel}
             style={{
               objectFit: "contain",

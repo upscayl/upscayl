@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useAtomValue } from "jotai";
 import { reduceAnimationsAtom } from "@/atoms/user-settings-atom";
 import { cn } from "@/lib/utils";
@@ -7,11 +7,11 @@ const LENS_SIZE = 48;
 const PREVIEW_SIZE = 192;
 
 const LensViewer = ({
-  sanitizedImagePath,
-  sanitizedUpscaledImagePath,
+  originalImage,
+  upscaledImage,
 }: {
-  sanitizedImagePath: string;
-  sanitizedUpscaledImagePath: string;
+  originalImage: string;
+  upscaledImage: string;
 }) => {
   const originalImageContainerRef = useRef<HTMLDivElement>(null);
   const originalImageRef = useRef<HTMLImageElement>(null);
@@ -52,15 +52,6 @@ const LensViewer = ({
       isWithinImage ? { x, y, imageX, imageY, imageWidth, imageHeight } : null,
     );
   };
-
-  const originalImage = useMemo(
-    () => "file:///" + sanitizedImagePath,
-    [sanitizedImagePath],
-  );
-  const upscaledImage = useMemo(
-    () => "file:///" + sanitizedUpscaledImagePath,
-    [sanitizedUpscaledImagePath],
-  );
 
   const zoom = PREVIEW_SIZE / LENS_SIZE;
   const previewStyle = (src: string): React.CSSProperties =>

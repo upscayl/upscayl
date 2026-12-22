@@ -40,6 +40,7 @@ import {
   XIcon as StaticXIcon,
   ZoomInIcon as StaticZoomInIcon,
   CircleHelpIcon as LucideHelp,
+  CloudIcon as LucideCloud,
   Columns2Icon as LucideColumns2,
   InfoIcon as LucideInfo,
   Lens as LucideLens,
@@ -1328,6 +1329,11 @@ const toolbarVariants = (
   animate: { ...animate, transition: { duration, ease: "easeInOut" } },
 });
 
+export const CloudIcon = createLucideAnimatedIcon(
+  "CloudIcon",
+  LucideCloud,
+  toolbarVariants({ y: [0, -3, 0] }),
+);
 export const SliderViewIcon = createLucideAnimatedIcon(
   "SliderViewIcon",
   LucideColumns2,
