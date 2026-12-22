@@ -1053,9 +1053,8 @@ const RemoveBackground = ({
                   }}
                 >
                   <SliderView
-                    sanitizedImagePath={sanitizePath(inputPath)}
-                    sanitizedUpscaledImagePath={sanitizePath(resultPath)}
-                    afterSrc={featheredUrl || undefined}
+                    originalImage={imageUrl(inputPath)}
+                    upscaledImage={featheredUrl || imageUrl(resultPath)}
                     beforeSize=""
                     afterSize=""
                     scale=""

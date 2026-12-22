@@ -26,6 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 
@@ -165,13 +166,32 @@ function AccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon-lg"
-          aria-label={t("Account and settings")}
-        >
-          <UserIcon className="size-4" />
-        </Button>
+        {user?.photoURL?.startsWith("https://") ? (
+          <button
+            type="button"
+            className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <Avatar className="size-10 p-1">
+              <AvatarImage
+                src={user.photoURL}
+                alt=""
+                referrerPolicy="no-referrer"
+              />
+              <AvatarFallback>
+                <UserIcon className="size-5" />
+              </AvatarFallback>
+            </Avatar>
+          </button>
+        ) : (
+          <Button
+            variant="outline"
+            size="icon-lg"
+            className="rounded-full"
+            aria-label={t("Account and settings")}
+          >
+            <UserIcon className="size-5" />
+          </Button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         className="w-60"

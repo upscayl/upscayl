@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { HistoryIcon } from "lucide-react";
+import { useAtomValue } from "jotai";
+import { RefreshCw } from "lucide-react";
 import { useHistoryPage } from "@/atoms/history-atom";
+import { desktopUserAtom } from "@/atoms/user-settings-atom";
 import { Button } from "@/components/ui/button";
 import useTranslation from "../hooks/use-translation";
 import { ClearHistoryDialog } from "./clear-history-dialog";
-import { HistoryGrid } from "./history-card";
+import { HistoryEmpty, HistoryGrid } from "./history-card";
+import { CloudHistory } from "./cloud-history";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "@/lib/utils";
 import { HistoryEntryKind } from "@common/types/types";
@@ -12,6 +15,7 @@ import { motion } from "motion/react";
 import {
   ArrowDownWideNarrowIcon,
   ArrowUpNarrowWideIcon,
+  CloudIcon,
   EraserIcon,
   FoldersIcon,
   LayoutGridIcon,
@@ -26,8 +30,9 @@ const FILTERS = [
   { key: "upscayl", label: "Upscayl", icon: SearchPlusIcon },
   { key: "batch-upscayl", label: "Batch Upscayl", icon: FoldersIcon },
   { key: "remove-background", label: "Background Remove", icon: EraserIcon },
+  { key: "cloud", label: "Cloud", icon: CloudIcon },
 ] as const satisfies readonly {
-  key: HistoryEntryKind | "all";
+  key: HistoryEntryKind | "all" | "cloud";
   label: string;
   icon: AnimatedIcon;
 }[];
@@ -54,16 +59,29 @@ const History = () => {
     upscayl: useIconHover(),
     "batch-upscayl": useIconHover(),
     "remove-background": useIconHover(),
+    cloud: useIconHover(),
   };
+
   const sortHovers: Record<Sorting, ReturnType<typeof useIconHover>> = {
     newest: useIconHover(),
     oldest: useIconHover(),
   };
+
   const clearHover = useIconHover();
+
   const [selectedFilter, setSelectedFilter] = useState<Filter>("all");
   const [selectedSorting, setSelectedSorting] = useState<Sorting>("newest");
 
-  const history = useHistoryPage(selectedFilter, selectedSorting);
+  const cloud = selectedFilter === "cloud";
+  const user = useAtomValue(desktopUserAtom);
+  const [cloudRevision, refreshCloud] = useState(0);
+
+  const history = useHistoryPage(
+    cloud ? "all" : selectedFilter,
+    selectedSorting,
+    undefined,
+    !cloud,
+  );
 
   return (
     <section className="flex size-full min-h-0 flex-col overflow-y-auto rounded-4xl border bg-secondary glass-panel">
@@ -78,6 +96,7 @@ const History = () => {
                   <Button
                     {...filterHovers[filter.key].hoverProps}
                     role="tab"
+                    aria-label={filter.label}
                     aria-selected={isActive}
                     variant="ghost"
                     size="icon"
@@ -105,6 +124,7 @@ const History = () => {
                         }}
                       />
                     )}
+
                     <filter.icon
                       ref={filterHovers[filter.key].ref}
                       className="size-4"
@@ -116,7 +136,22 @@ const History = () => {
             );
           })}
         </div>
-        <div className="inline-flex gap-2">
+
+        {cloud && user && (
+          <div className="rounded-full bg-background p-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("Refresh")}
+              title={t("Refresh")}
+              onClick={() => refreshCloud((value) => value + 1)}
+            >
+              <RefreshCw className="size-4" />
+            </Button>
+          </div>
+        )}
+
+        <div className={cloud ? "hidden" : "inline-flex gap-2"}>
           <div className="inline-flex gap-1 rounded-full bg-background p-1">
             {SORTING.map((sort) => {
               const isActive = sort.key === selectedSorting;
@@ -154,6 +189,7 @@ const History = () => {
                           }}
                         />
                       )}
+
                       <sort.icon
                         ref={sortHovers[sort.key].ref}
                         className="size-4"
@@ -165,6 +201,7 @@ const History = () => {
               );
             })}
           </div>
+
           {history.items.length > 0 && (
             <div className="rounded-full bg-background p-1">
               <Tooltip>
@@ -186,21 +223,14 @@ const History = () => {
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col p-3">
-        {!history.loading && !history.error && history.items.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center text-center">
-            <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <HistoryIcon
-                className="size-7"
-                strokeWidth={1.8}
-                aria-hidden="true"
-              />
-            </div>
-            <p className="text-base font-semibold">{t("No history yet")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("Finished images will show up here.")}
-            </p>
-          </div>
+      <div className="relative flex min-h-0 flex-1 flex-col p-3">
+        {cloud ? (
+          <CloudHistory key={cloudRevision} />
+        ) : !history.loading && !history.error && history.items.length === 0 ? (
+          <HistoryEmpty
+            title={t("No history yet")}
+            description={t("Finished images will show up here.")}
+          />
         ) : (
           <HistoryGrid history={history} />
         )}

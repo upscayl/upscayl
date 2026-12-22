@@ -3,7 +3,11 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { reduceAnimationsAtom } from "@/atoms/user-settings-atom";
 import dayjs from "dayjs";
+import { toast } from "sonner";
+import type { CloudHistoryItem } from "@common/types/types";
 import {
+  DownloadIcon,
+  HistoryIcon,
   LoaderCircleIcon,
   FolderIcon,
   ImageOffIcon,
@@ -70,30 +74,88 @@ function pageNumbers(page: number, count: number) {
   return [0, null, page - 1, page, page + 1, null, last];
 }
 
+export function HistoryEmpty({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center text-center">
+      <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <HistoryIcon className="size-7" strokeWidth={1.8} aria-hidden="true" />
+      </div>
+
+      <p className="text-base font-semibold">{title}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+    </div>
+  );
+}
+
+const cardClass = "rounded-4xl border border-border/40 bg-card p-1";
+
 export function HistoryGrid({
   history,
   batch = false,
+  floatingPagination = false,
 }: {
-  history: ReturnType<typeof useHistoryPage>;
+  history: Omit<ReturnType<typeof useHistoryPage>, "items" | "goTo"> & {
+    items: (HistoryItem | CloudHistoryItem)[];
+    goTo: (page: number) => void;
+  };
   batch?: boolean;
+  floatingPagination?: boolean;
 }) {
   const t = useTranslation();
+
   const reduceAnimations = useAtomValue(reduceAnimationsAtom);
   const prefersReducedMotion = useReducedMotion();
   const reduceMotion = batch || reduceAnimations || !!prefersReducedMotion;
+
   const [selected, select] = useState<string | number | null>(null);
   const { items, page, pageCount, goTo, error, retry, loading } = history;
+
+  const gridClass = cn(
+    "grid content-start overflow-clip",
+    batch
+      ? "grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3"
+      : "gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
+  );
+
   if (error) {
     return <Button onClick={retry}>{t("Try again")}</Button>;
   }
+
   if (loading) {
-    return <LoaderCircleIcon className="mx-auto animate-spin" />;
+    return (
+      <div
+        role="status"
+        aria-label={t("Loading history")}
+        className={cn(gridClass, "min-h-0 flex-1")}
+      >
+        {Array.from({ length: 12 }, (_, index) => (
+          <div key={index} className={cardClass} aria-hidden="true">
+            <Skeleton
+              className={cn(
+                "aspect-10/7 rounded-3xl bg-foreground/10",
+                reduceMotion && "animate-none",
+              )}
+            />
+          </div>
+        ))}
+      </div>
+    );
   }
+
   return (
     <>
       <div
         key={history.gridKey}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+          floatingPagination && pageCount > 1 && "scroll-pb-16 pb-16",
+        )}
       >
         <motion.div
           initial={reduceMotion ? false : "hidden"}
@@ -105,15 +167,11 @@ export function HistoryGrid({
               },
             },
           }}
-          className={cn(
-            "grid min-h-full content-start overflow-clip",
-            batch
-              ? "grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3"
-              : "gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
-          )}
+          className={cn(gridClass, "min-h-full")}
         >
           {items.map((item) => {
             const id = item.batchCount > 1 ? item.batchId : item.id;
+
             return (
               <HistoryCard
                 key={
@@ -130,12 +188,25 @@ export function HistoryGrid({
           })}
         </motion.div>
       </div>
+
       {pageCount > 1 && (
         <Pagination
           aria-label={t("History")}
-          className="@container shrink-0 pt-3"
+          className={cn(
+            "@container",
+            floatingPagination
+              ? "pointer-events-none absolute inset-x-0 bottom-4 z-10"
+              : "shrink-0 pt-3",
+          )}
         >
-          <PaginationContent className="rounded-full border border-border/50 bg-card p-1">
+          <PaginationContent
+            className={cn(
+              "rounded-full border border-border/50 p-1",
+              floatingPagination
+                ? "pointer-events-auto bg-popover/75 shadow-lg backdrop-blur-xl"
+                : "bg-card",
+            )}
+          >
             <PaginationItem>
               <PaginationPrevious
                 text={t("Back")}
@@ -143,6 +214,7 @@ export function HistoryGrid({
                 onClick={() => goTo(page - 1)}
               />
             </PaginationItem>
+
             {pageNumbers(page, pageCount).map((number, index) => (
               <PaginationItem key={number ?? `gap-${index}`}>
                 {number === null ? (
@@ -162,6 +234,7 @@ export function HistoryGrid({
                 )}
               </PaginationItem>
             ))}
+
             <PaginationItem>
               <PaginationNext
                 text={t("Next")}
@@ -178,6 +251,7 @@ export function HistoryGrid({
 
 function BatchGrid({ batchId }: { batchId: string }) {
   const history = useHistoryPage("batch-upscayl", "newest", batchId);
+
   return <HistoryGrid history={history} batch />;
 }
 
@@ -187,27 +261,38 @@ const HistoryCard = memo(function HistoryCard({
   open,
   select,
 }: {
-  item: HistoryItem;
+  item: HistoryItem | CloudHistoryItem;
   reduceMotion: boolean;
   open: boolean;
   select: (id: string | number | null) => void;
 }) {
   const t = useTranslation();
   const remove = useSetAtom(deleteHistoryAtom);
+
   const [imageState, setImageState] = useState<"loading" | "ready" | "missing">(
     "loading",
   );
-  const missing = imageState === "missing";
+  const [downloading, setDownloading] = useState(false);
+
+  const cloud = item.kind === "cloud";
+  const missing = imageState === "missing" || (cloud && !item.thumbnail);
+  const disabled = cloud ? !item.resultUrl : missing;
+
   const isBatch = item.batchCount > 1;
-  const { batchId, outputPath: targetPath } = item;
+  const { batchId } = item;
+  const targetPath = !cloud && item.outputPath;
   const isRemoveBackground = !isBatch && item.kind === "remove-background";
 
-  const title = isBatch
-    ? `${t("Batch Upscayl")} · ${item.batchCount}`
-    : getFilenameFromPath(item.inputPath);
+  const title = cloud
+    ? item.name
+    : isBatch
+      ? `${t("Batch Upscayl")} · ${item.batchCount}`
+      : getFilenameFromPath(item.inputPath);
+
   const date = new Date(item.createdAt).toLocaleString();
 
   const kindLabel = {
+    cloud: t("Cloud"),
     upscayl: t("Upscayl"),
     "double-upscayl": t("Double Upscayl"),
     "batch-upscayl": t("Batch Upscayl"),
@@ -217,10 +302,13 @@ const HistoryCard = memo(function HistoryCard({
   const details = (() => {
     // Remove-background entries have no model or scale.
     const model = item.settings?.model;
+
     if (!model) {
       return [];
     }
+
     const shortModel = model.replace(/-x?\d+(x|plus)?.*$/i, "") || model;
+
     return [
       shortModel.replace("-", " "),
       item.settings.scale && `${item.settings.scale}x`,
@@ -234,9 +322,11 @@ const HistoryCard = memo(function HistoryCard({
   const openItem = () =>
     targetPath &&
     window.electron.send(ELECTRON_COMMANDS.OPEN_FOLDER, targetPath);
+
   const showItem = () =>
     targetPath &&
     window.electron.send(ELECTRON_COMMANDS.SHOW_IN_FOLDER, targetPath);
+
   // The shared DialogContent hardcodes a grid display plus a small width and
   // radius that win over utility classes on stylesheet order, so the geometry
   // is set inline instead: compact and translucent for a batch, fullscreen for
@@ -266,6 +356,8 @@ const HistoryCard = memo(function HistoryCard({
       };
 
   const removeItem = () => {
+    if (cloud) return;
+
     if (isBatch && batchId) {
       remove({ mode: "batch", batch_id: batchId });
     } else {
@@ -273,21 +365,52 @@ const HistoryCard = memo(function HistoryCard({
     }
   };
 
-  return (
-    <motion.div
-      variants={cardEntrance}
-      className="rounded-4xl border border-border/40 bg-card p-1"
+  const downloadButton = cloud && item.resultUrl && (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      title={t("Download")}
+      aria-label={`${t("Download")} ${title}`}
+      className="bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
+      disabled={downloading}
+      onClick={async () => {
+        setDownloading(true);
+
+        try {
+          await window.electron.invoke(
+            ELECTRON_COMMANDS.DOWNLOAD_CLOUD_RESULT,
+            {
+              taskId: item.taskId,
+              index: item.index,
+            },
+          );
+        } catch {
+          toast.error(t("Could not download the Cloud result."));
+        } finally {
+          setDownloading(false);
+        }
+      }}
     >
+      {downloading ? (
+        <LoaderCircleIcon className="size-4 animate-spin" />
+      ) : (
+        <DownloadIcon className="size-4" />
+      )}
+    </Button>
+  );
+
+  return (
+    <motion.div variants={cardEntrance} className={cardClass}>
       <div
         className="group relative overflow-hidden rounded-3xl bg-card shadow-sm transition-all duration-300 hover:ring-primary/40"
         style={{ clipPath: "inset(0 round 0.5rem)", isolation: "isolate" }}
       >
         <button
           type="button"
-          disabled={missing}
+          disabled={disabled}
           // A single image opens straight into the fullscreen preview; the dialog
           // is only there to browse a batch.
-          aria-label={title}
+          aria-label={cloud ? `${title} · ${t(item.status)}` : title}
           onClick={() => select(isBatch ? batchId : item.id)}
           className="block w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
@@ -307,8 +430,16 @@ const HistoryCard = memo(function HistoryCard({
               </div>
             ) : missing ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-                <ImageOffIcon className="size-8" aria-hidden="true" />
-                {t("File not found")}
+                {cloud && item.status === "Processing" ? (
+                  <LoaderCircleIcon className="size-8 animate-spin" />
+                ) : (
+                  <ImageOffIcon className="size-8" aria-hidden="true" />
+                )}
+                {cloud
+                  ? item.status === "Completed"
+                    ? t("Preview unavailable")
+                    : t(item.status)
+                  : t("File not found")}
               </div>
             ) : (
               <>
@@ -322,14 +453,18 @@ const HistoryCard = memo(function HistoryCard({
                   />
                 )}
                 <img
-                  src={thumbnailUrl(item)}
+                  src={cloud ? item.thumbnail : thumbnailUrl(item)}
+                  referrerPolicy="no-referrer"
                   decoding="async"
                   alt={title}
                   loading="lazy"
                   draggable={false}
                   onLoad={() => setImageState("ready")}
                   onError={({ currentTarget }) => {
-                    if (currentTarget.src.startsWith("history-thumbnail:")) {
+                    if (
+                      !cloud &&
+                      currentTarget.src.startsWith("history-thumbnail:")
+                    ) {
                       currentTarget.src = imageUrl(item.outputPath);
                     } else {
                       setImageState("missing");
@@ -374,38 +509,46 @@ const HistoryCard = memo(function HistoryCard({
         </div>
 
         <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-          {!isBatch && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              disabled={missing}
-              aria-label={t("Open image")}
-              className="bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
-              onClick={openItem}
-            >
-              <SquareArrowOutUpRightIcon className="size-4" />
-            </Button>
+          {cloud ? (
+            downloadButton
+          ) : (
+            <>
+              {!isBatch && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={missing}
+                  aria-label={t("Open image")}
+                  className="bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
+                  onClick={openItem}
+                >
+                  <SquareArrowOutUpRightIcon className="size-4" />
+                </Button>
+              )}
+
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                disabled={missing}
+                aria-label={t("Show in folder")}
+                className="bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
+                onClick={showItem}
+              >
+                <FolderSearchIcon className="size-4" />
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                disabled={isBatch && !batchId}
+                aria-label={t("Remove from history")}
+                className="bg-black/40 text-white backdrop-blur-md hover:bg-destructive hover:text-white"
+                onClick={removeItem}
+              >
+                <TrashIcon className="size-4" />
+              </Button>
+            </>
           )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled={missing}
-            aria-label={t("Show in folder")}
-            className="bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
-            onClick={showItem}
-          >
-            <FolderSearchIcon className="size-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled={isBatch && !batchId}
-            aria-label={t("Remove from history")}
-            className="bg-black/40 text-white backdrop-blur-md hover:bg-destructive hover:text-white"
-            onClick={removeItem}
-          >
-            <TrashIcon className="size-4" />
-          </Button>
         </div>
 
         {open && (
@@ -427,8 +570,8 @@ const HistoryCard = memo(function HistoryCard({
                 batchId && "animate-none!",
               )}
             >
-              <div className="flex shrink-0 items-center justify-between gap-4 pr-8 pl-1">
-                <div className={cn("min-w-0", !isBatch && "sr-only")}>
+              <div className="flex shrink-0 items-center justify-end gap-4 pr-8 pl-1">
+                <div className={cn("min-w-0 flex-1", !isBatch && "sr-only")}>
                   <DialogTitle
                     className={cn(
                       "truncate font-semibold",
@@ -437,6 +580,7 @@ const HistoryCard = memo(function HistoryCard({
                   >
                     {title}
                   </DialogTitle>
+
                   <DialogDescription
                     className={cn(
                       "mt-0.5 truncate text-xs",
@@ -448,6 +592,8 @@ const HistoryCard = memo(function HistoryCard({
                       : [kindLabel, date, ...details].join(" · ")}
                   </DialogDescription>
                 </div>
+
+                {downloadButton}
               </div>
 
               {isBatch && <Separator />}
@@ -466,6 +612,7 @@ const HistoryCard = memo(function HistoryCard({
                   />
                 )}
               </div>
+
               {isBatch && (
                 <DialogFooter className="mt-0 mb-0 shrink-0 py-0">
                   <div className="flex shrink-0 gap-1">

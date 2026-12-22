@@ -1,7 +1,7 @@
 import { app } from "electron";
 import { initializeApp } from "firebase/app";
-import { initializeAuth, signOut } from "firebase/auth";
-import { doc, getFirestore, onSnapshot } from "firebase/firestore";
+import { initializeAuth, signOut, type User } from "firebase/auth";
+import { doc, getFirestore, onSnapshot, updateDoc } from "firebase/firestore";
 import { AuthPersistence } from "./auth-persistence";
 import type { DesktopCredits } from "../../common/types/types";
 
@@ -20,6 +20,38 @@ const cloud = initializeApp(
 
 export const auth = initializeAuth(cloud, { persistence: AuthPersistence });
 export const desktopDb = getFirestore(cloud);
+
+async function sessionRef(user: User) {
+  const { desktopSessionId } = (await user.getIdTokenResult()).claims;
+  if (typeof desktopSessionId === "string") {
+    return doc(desktopDb, "desktopSessions", desktopSessionId);
+  }
+}
+
+let stopSession: (() => void) | undefined;
+auth.onIdTokenChanged(async (user) => {
+  stopSession?.();
+  if (!user) return;
+
+  const ref = await sessionRef(user).catch(() => undefined);
+  if (!ref || auth.currentUser !== user) return;
+  stopSession = onSnapshot(
+    ref,
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      if (
+        !snapshot.metadata.fromCache &&
+        !snapshot.metadata.hasPendingWrites &&
+        (!snapshot.exists() || snapshot.data().status === "revoked") &&
+        auth.currentUser === user
+      ) {
+        void signOut(auth).catch(console.error);
+      }
+    },
+    (error) => console.error("Could not watch desktop session", error.code),
+  );
+});
+
 export const functionsUrl = app.isPackaged
   ? "https://us-central1-upscayl-cloud.cloudfunctions.net"
   : "http://127.0.0.1:5001/upscayl-cloud-dev/us-central1";
@@ -28,7 +60,11 @@ export async function getDesktopUser() {
   await auth.authStateReady();
   const user = auth.currentUser;
   return {
-    user: user && { displayName: user.displayName, email: user.email },
+    user: user && {
+      displayName: user.displayName,
+      email: user.email,
+      photoURL: user.photoURL,
+    },
     secureStorage: AuthPersistence.current?.secureStorage ?? true,
   };
 }
@@ -75,5 +111,18 @@ export function watchDesktopCredits(
 }
 
 export async function logoutDesktop() {
-  await signOut(auth);
+  const user = auth.currentUser;
+  if (user) {
+    // Local sign-out must still work offline.
+    const revoke = sessionRef(user).then((ref) => {
+      if (ref && auth.currentUser === user) {
+        return updateDoc(ref, { status: "revoked" });
+      }
+    });
+    await Promise.race([
+      revoke.catch(() => console.warn("Could not revoke desktop session")),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]);
+  }
+  if (auth.currentUser === user) await signOut(auth);
 }

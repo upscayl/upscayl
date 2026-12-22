@@ -495,8 +495,8 @@ const MainContent = ({
               imagePath.length > 0 &&
               upscaledImagePath.length > 0 && (
                 <SliderView
-                  sanitizedImagePath={sanitizedImagePath}
-                  sanitizedUpscaledImagePath={sanitizedUpscaledImagePath}
+                  originalImage={`file:///${sanitizedImagePath}`}
+                  upscaledImage={`file:///${sanitizedUpscaledImagePath}`}
                   zoomAmount={zoomAmount}
                   beforeSize={`${dimensions.width} x ${dimensions.height}`}
                   afterSize={`${upscaylResolution.width} x ${upscaylResolution.height}`}
@@ -511,10 +511,8 @@ const MainContent = ({
               selectedBatchImage.length > 0 &&
               selectedUpscayldBatchImage.length > 0 && (
                 <SliderView
-                  sanitizedImagePath={sanitizePath(selectedBatchImage)}
-                  sanitizedUpscaledImagePath={sanitizePath(
-                    selectedUpscayldBatchImage,
-                  )}
+                  originalImage={`file:///${sanitizePath(selectedBatchImage)}`}
+                  upscaledImage={`file:///${sanitizePath(selectedUpscayldBatchImage)}`}
                   zoomAmount={zoomAmount}
                   beforeSize={""}
                   afterSize={""}
@@ -539,8 +537,8 @@ const MainContent = ({
               upscaledImagePath &&
               imagePath && (
                 <LensViewer
-                  sanitizedImagePath={sanitizedImagePath}
-                  sanitizedUpscaledImagePath={sanitizedUpscaledImagePath}
+                  originalImage={`file:///${sanitizedImagePath}`}
+                  upscaledImage={`file:///${sanitizedUpscaledImagePath}`}
                 />
               )}
 
@@ -549,10 +547,8 @@ const MainContent = ({
               selectedBatchImage.length > 0 &&
               selectedUpscayldBatchImage.length > 0 && (
                 <LensViewer
-                  sanitizedImagePath={sanitizePath(selectedBatchImage)}
-                  sanitizedUpscaledImagePath={sanitizePath(
-                    selectedUpscayldBatchImage,
-                  )}
+                  originalImage={`file:///${sanitizePath(selectedBatchImage)}`}
+                  upscaledImage={`file:///${sanitizePath(selectedUpscayldBatchImage)}`}
                 />
               )}
           </div>

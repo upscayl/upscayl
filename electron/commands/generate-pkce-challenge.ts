@@ -14,7 +14,12 @@ async function exchangeCode(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      data: { code, code_verifier: verifier, redirect_uri: redirectUri },
+      data: {
+        code,
+        code_verifier: verifier,
+        redirect_uri: redirectUri,
+        platform: process.platform,
+      },
     }),
     redirect: "error",
     signal: AbortSignal.timeout(30_000),

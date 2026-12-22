@@ -5,6 +5,33 @@ export type DesktopCredits = {
   canUseEnhancements: boolean;
 };
 
+export type CloudHistoryCursor = {
+  seconds: number;
+  nanoseconds: number;
+  id: string;
+};
+
+export type CloudHistoryItem = {
+  kind: "cloud";
+  id: string;
+  batchCount: 1;
+  batchId: null;
+  settings: HistoryEntrySettings;
+  inputPath?: string;
+  taskId: string;
+  index: number;
+  name: string;
+  createdAt: number;
+  status: "Processing" | "Completed" | "Failed";
+  thumbnail?: string;
+  resultUrl?: string;
+};
+
+export type CloudHistoryPage = {
+  items: CloudHistoryItem[];
+  next?: CloudHistoryCursor;
+};
+
 export type EnhancementTier = "off" | "pro" | "max";
 
 export type CloudEnhancements = {
@@ -86,6 +113,7 @@ export type HistoryEntryKind =
   | "remove-background";
 
 export type HistoryEntrySettings = {
+  cloudTaskId?: string;
   entryKind?: HistoryEntryKind;
   model?: string;
   scale?: string;
