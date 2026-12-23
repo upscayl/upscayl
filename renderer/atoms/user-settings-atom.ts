@@ -1,6 +1,6 @@
 import { ImageFormat } from "@/lib/valid-formats";
 import { ModelId } from "@common/models-list";
-import type { CloudEnhancements } from "@common/types/types";
+import type { CloudEnhancements, DesktopCredits } from "@common/types/types";
 import { atom } from "jotai";
 import { atomWithStorage, selectAtom } from "jotai/utils";
 
@@ -33,6 +33,7 @@ export const desktopUserAtom = atom<{
   photoURL: string | null;
 }>();
 export const cloudModeAtom = atom(false);
+export const desktopCreditsAtom = atom<DesktopCredits>();
 export const cloudEnhancementsAtom = atom<CloudEnhancements>();
 
 /**

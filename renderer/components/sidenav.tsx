@@ -6,6 +6,7 @@ import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import {
   cloudEnhancementsAtom,
   cloudModeAtom,
+  desktopCreditsAtom,
   desktopUserAtom,
 } from "@/atoms/user-settings-atom";
 import {
@@ -86,8 +87,11 @@ function AccountMenu() {
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
   const [user, setUser] = useAtom(desktopUserAtom);
   const setCloud = useSetAtom(cloudModeAtom);
-  const [credits, setCredits] = useState<number | null>();
+
+  const [profile, setProfile] = useAtom(desktopCreditsAtom);
+  const credits = profile?.credits;
   const setEnhancements = useSetAtom(cloudEnhancementsAtom);
+
   const [busy, setBusy] = useState(true);
   const warnedInsecure = useRef(false);
 
@@ -114,7 +118,7 @@ function AccountMenu() {
   }, []);
 
   useEffect(() => {
-    setCredits(undefined);
+    setProfile(undefined);
     setEnhancements(undefined);
 
     if (!user) {
@@ -128,7 +132,7 @@ function AccountMenu() {
         return;
       }
 
-      setCredits(data.credits);
+      setProfile(data);
 
       setEnhancements((current) => {
         if (!data.canUseEnhancements) {
@@ -138,7 +142,7 @@ function AccountMenu() {
         return current ?? { enhanceFace: "off", restoreDetails: "off" };
       });
     });
-  }, [user, setCloud, setEnhancements, setUser]);
+  }, [user, setCloud, setEnhancements, setProfile, setUser]);
 
   const handleAuth = async () => {
     setBusy(true);

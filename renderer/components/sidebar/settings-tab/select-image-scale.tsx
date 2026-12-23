@@ -148,7 +148,7 @@ export function SelectImageScale({
               }}
               onBlur={() => {
                 if (hasValidCustomScale) {
-                  setScale(customScale);
+                  setScale(String(Number(customScale)));
                   return;
                 }
 

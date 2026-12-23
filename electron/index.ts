@@ -49,6 +49,7 @@ import removeBackground, {
 } from "./commands/remove-background";
 import { generatePKCEChallenge } from "./commands/generate-pkce-challenge";
 import {
+  estimateTaskCredits,
   getDesktopUser,
   logoutDesktop,
   watchDesktopCredits,
@@ -183,6 +184,11 @@ ipcMain.handle(
 
 ipcMain.on(ELECTRON_COMMANDS.UPSCAYL, guardUpscaylHandler(imageUpscayl));
 ipcMain.handle(ELECTRON_COMMANDS.CLOUD_UPSCAYL, cloudUpscayl);
+
+ipcMain.handle(ELECTRON_COMMANDS.ESTIMATE_TASK_CREDITS, (_, settings) =>
+  estimateTaskCredits(settings),
+);
+
 ipcMain.handle(ELECTRON_COMMANDS.GET_CLOUD_HISTORY, getCloudHistory);
 ipcMain.handle(ELECTRON_COMMANDS.DOWNLOAD_CLOUD_RESULT, downloadCloudResult);
 

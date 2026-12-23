@@ -2,8 +2,13 @@ import { app } from "electron";
 import { initializeApp } from "firebase/app";
 import { initializeAuth, signOut, type User } from "firebase/auth";
 import { doc, getFirestore, onSnapshot, updateDoc } from "firebase/firestore";
+import { getFunctions, httpsCallableFromURL } from "firebase/functions";
 import { AuthPersistence } from "./auth-persistence";
-import type { DesktopCredits } from "../../common/types/types";
+import type {
+  CloudEstimate,
+  CloudEstimateResult,
+  DesktopCredits,
+} from "../../common/types/types";
 
 const cloud = initializeApp(
   app.isPackaged
@@ -55,6 +60,47 @@ auth.onIdTokenChanged(async (user) => {
 export const functionsUrl = app.isPackaged
   ? "https://us-central1-upscayl-cloud.cloudfunctions.net"
   : "http://127.0.0.1:5001/upscayl-cloud-dev/us-central1";
+
+const estimate = httpsCallableFromURL<
+  CloudEstimate | { tiersOnly: true },
+  CloudEstimateResult
+>(getFunctions(cloud), `${functionsUrl}/estimateTaskCredits`, {
+  timeout: 10000,
+});
+
+export async function estimateTaskCredits(settings: CloudEstimate | null) {
+  const user = auth.currentUser;
+
+  if (!user) throw new Error("Sign in to estimate credits.");
+
+  const { data } = await estimate(
+    settings
+      ? {
+          width: settings.width,
+          height: settings.height,
+          model: settings.model,
+          scale: settings.scale,
+          enhanceFace: settings.enhanceFace,
+          restoreDetails: settings.restoreDetails,
+        }
+      : { tiersOnly: true },
+  );
+
+  const { credits, enhancementCredits } = data;
+
+  if (
+    auth.currentUser !== user ||
+    (settings &&
+      (credits === null || !Number.isSafeInteger(credits) || credits < 1)) ||
+    ![enhancementCredits.pro, enhancementCredits.max].every(
+      (cost) => Number.isSafeInteger(cost) && cost >= 0,
+    )
+  ) {
+    throw new Error("Cloud estimate unavailable.");
+  }
+
+  return data;
+}
 
 export async function getDesktopUser() {
   await auth.authStateReady();

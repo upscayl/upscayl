@@ -167,7 +167,7 @@ const Sidebar = ({
           model: cloudModel ?? selectedModelId,
           gpuId: gpuId.length === 0 ? null : gpuId,
           saveImageAs,
-          scale,
+          scale: cloudModel ? String(Number(scale)) : scale,
           overwrite,
           noImageProcessing,
           compression: compression.toString(),

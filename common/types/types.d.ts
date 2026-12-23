@@ -39,6 +39,18 @@ export type CloudEnhancements = {
   restoreDetails: EnhancementTier;
 };
 
+export type CloudEstimate = CloudEnhancements & {
+  width: number;
+  height: number;
+  model: string;
+  scale: number;
+};
+
+export type CloudEstimateResult = {
+  credits: number | null;
+  enhancementCredits: Record<EnhancementTier, number>;
+};
+
 export type ImageUpscaylPayload = {
   imagePath: string;
   outputPath: string;

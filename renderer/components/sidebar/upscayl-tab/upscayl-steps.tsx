@@ -18,14 +18,22 @@ import {
 import { FEATURE_FLAGS } from "@common/feature-flags";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import { CLOUD_MODELS } from "@common/models-list";
+import type { CloudEstimate } from "@common/types/types";
+import { useCloudCost } from "./use-cloud-cost";
 import { toast } from "sonner";
 import { translationAtom } from "@/atoms/translations-atom";
 import { SelectImageScale } from "../settings-tab/select-image-scale";
 import SelectModelDialog from "./select-model-dialog";
 import { ImageFormat } from "@/lib/valid-formats";
-import { motion, useAnimation, type Variants } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useAnimation,
+  type Variants,
+} from "motion/react";
 import {
   CloudIcon,
+  DotIcon,
   FileImageIcon,
   LayersIcon,
   LockKeyholeIcon,
@@ -39,6 +47,7 @@ import {
   useIconHover,
 } from "@/components/animated-icons";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { SelectImageFormat } from "../settings-tab/select-image-format";
 import {
   Field,
@@ -96,6 +105,12 @@ interface IProps {
   removeBackgroundBusy?: boolean;
 }
 
+const CREDIT_BADGE: Variants = {
+  enter: { opacity: 0, y: -6, filter: "blur(4px)" },
+  visible: { opacity: 1, y: 0, filter: "blur(0px)" },
+  exit: { opacity: 0, y: 6, filter: "blur(4px)" },
+};
+
 const ROCKET_LAUNCH: Variants = {
   normal: { x: 0, y: 0, opacity: 1 },
   animate: {
@@ -120,6 +135,7 @@ function UpscaylSteps({
   dimensions,
 }: IProps) {
   const [scale, setScale] = useAtom(scaleAtom);
+
   const user = useAtomValue(desktopUserAtom);
   const [cloudEnabled, setCloud] = useAtom(cloudModeAtom);
   const cloud = !!user && cloudEnabled;
@@ -131,16 +147,53 @@ function UpscaylSteps({
   const [outputPath, setOutputPath] = useAtom(savedOutputPathAtom);
   const [progress, setProgress] = useAtom(progressAtom);
   const [saveImageAs, setSaveImageAs] = useAtom(saveImageAsAtom);
+
   const [isInputDragging, setIsInputDragging] = useState(false);
   const [fileSize, setFileSize] = useState<number | null>(null);
+
   const rememberOutputFolder = useAtomValue(rememberOutputFolderAtom);
   const customWidth = useAtomValue(customWidthAtom);
   const useCustomWidth = useAtomValue(useCustomWidthAtom);
 
+  const { width, height } = dimensions;
+  const needsEstimate = cloud && !batchMode && !useCustomWidth;
+
+  const estimateSettings = React.useMemo<CloudEstimate | null>(
+    () =>
+      imagePath && width && height
+        ? {
+            width,
+            height,
+            model: cloudModel,
+            scale: Number(scale),
+            enhanceFace: enhancements?.enhanceFace ?? "off",
+            restoreDetails: enhancements?.restoreDetails ?? "off",
+          }
+        : null,
+    [imagePath, width, height, cloudModel, scale, enhancements],
+  );
+
+  const { credits, tiers, failed, expired, expiresAt, retry } = useCloudCost(
+    needsEstimate && !progress && (!imagePath || !!estimateSettings),
+    estimateSettings,
+  );
+
   const logit = useLogger();
   const t = useAtomValue(translationAtom);
+
+  const estimateLabel = () => {
+    if (expired) return t("Estimate expired");
+    if (failed) return t("Estimate unavailable");
+
+    if (!estimateSettings) return t("Waiting for image dimensions…");
+    if (credits == null) return t("Estimating…");
+
+    return `${credits} ${t(credits === 1 ? "credit" : "credits")}`;
+  };
+
   const uploadHover = useIconHover();
   const foldersHover = useIconHover();
+
   const rocketControls = useAnimation();
   const [launching, setLaunching] = useState(false);
   const reduceAnimations = useAtomValue(reduceAnimationsAtom);
@@ -311,6 +364,7 @@ function UpscaylSteps({
                   selectedModelId={cloud ? cloudModel : desktopModel}
                   onSelect={cloud ? setCloudModel : setDesktopModel}
                 />
+
                 {cloud && (
                   <div className="flex flex-col gap-3 rounded-2xl border border-foreground/6 bg-foreground/1 p-3">
                     {(["enhanceFace", "restoreDetails"] as const).map((key) => {
@@ -319,9 +373,37 @@ function UpscaylSteps({
                           ? t("Face Refinement")
                           : t("Detail Recovery");
 
+                      const tier = enhancements?.[key] ?? "off";
+                      const cost = tier === "off" ? undefined : tiers?.[tier];
+
                       return (
                         <div key={key} className="flex flex-col gap-1.5">
-                          <span className="text-sm font-medium">{label}</span>
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <span className="text-sm font-medium">{label}</span>
+
+                            <AnimatePresence mode="wait">
+                              {cost !== undefined && (
+                                <motion.span
+                                  key={tier}
+                                  className="inline-flex"
+                                  variants={CREDIT_BADGE}
+                                  initial={reduceAnimations ? false : "enter"}
+                                  animate="visible"
+                                  exit={reduceAnimations ? undefined : "exit"}
+                                  transition={{
+                                    duration: 0.25,
+                                    ease: [0.23, 1, 0.32, 1],
+                                  }}
+                                >
+                                  <Badge variant="outline">
+                                    +{cost}{" "}
+                                    {t(cost === 1 ? "credit" : "credits")}
+                                  </Badge>
+                                </motion.span>
+                              )}
+                            </AnimatePresence>
+                          </div>
+
                           <ToggleGroup
                             type="single"
                             aria-label={label}
@@ -330,7 +412,7 @@ function UpscaylSteps({
                             spacing={0}
                             className="w-full [&>button]:flex-auto [&>button]:text-xs [&>button[data-state=on]]:bg-primary [&>button[data-state=on]]:text-primary-foreground"
                             disabled={!enhancements || !!progress}
-                            value={enhancements?.[key] ?? "off"}
+                            value={tier}
                             onValueChange={(value) => {
                               if (enhancements && value) {
                                 setEnhancements({
@@ -343,23 +425,21 @@ function UpscaylSteps({
                             <ToggleGroupItem value="off">
                               {t("Off")}
                             </ToggleGroupItem>
-                            <ToggleGroupItem value="pro">
-                              Pro +1
-                            </ToggleGroupItem>
-                            <ToggleGroupItem value="max">
-                              Max +2
-                            </ToggleGroupItem>
+                            <ToggleGroupItem value="pro">Pro</ToggleGroupItem>
+                            <ToggleGroupItem value="max">Max</ToggleGroupItem>
                           </ToggleGroup>
                         </div>
                       );
                     })}
-                    <p className="text-xs text-muted-foreground">
-                      {enhancements
-                        ? t("Extra credits per enhancement: Pro +1, Max +2.")
-                        : t("Requires a paid plan or purchased credits.")}
-                    </p>
+
+                    {!enhancements && (
+                      <p className="text-xs text-muted-foreground">
+                        {t("Requires a paid plan or purchased credits.")}
+                      </p>
+                    )}
                   </div>
                 )}
+
                 {!cloud && !batchMode && (
                   <FieldGroup>
                     <FieldLabel
@@ -455,20 +535,52 @@ function UpscaylSteps({
           />
         </div>
       </div>
+
       <div className="animate-step-in flex shrink-0 flex-col gap-2">
         <p className="step-heading sr-only">{t("Step 4")}</p>
+
+        {needsEstimate && !progress && (imagePath || failed || expired) && (
+          <div
+            className="inline-flex items-center justify-center pt-2 text-xs"
+            aria-live="polite"
+          >
+            {imagePath && (
+              <>
+                <span className="text-muted-foreground">{t("1 image")}</span>
+                <DotIcon className="size-5 text-muted-foreground" />
+              </>
+            )}
+
+            <span className="font-semibold">{estimateLabel()}</span>
+
+            {(failed || expired) && (
+              <Button size="xs" variant="link" onClick={retry}>
+                {expired ? t("Refresh") : t("Retry")}
+              </Button>
+            )}
+          </div>
+        )}
+
         <StepActionButton
-          disabled={!!progress}
+          disabled={!!progress || (needsEstimate && credits == null)}
           onClick={() => {
             if (progress) return;
+
             if (cloud && batchMode) {
               toast.error(t("Choose a single image for Upscayl Cloud."));
               return;
             }
+
             if (cloud && useCustomWidth) {
               toast.error(t("Disable custom width in Settings to use Cloud."));
               return;
             }
+
+            if (needsEstimate && (credits == null || Date.now() >= expiresAt)) {
+              retry();
+              return;
+            }
+
             if (!outputPath) {
               toast(t("Please select an output folder first"));
               return;
@@ -481,6 +593,7 @@ function UpscaylSteps({
                 .catch(() => undefined)
                 .finally(() => setLaunching(false));
             }
+
             void upscaylHandler(cloud ? cloudModel : undefined);
           }}
         >
