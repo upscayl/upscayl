@@ -1,5 +1,13 @@
 import useLogger from "../hooks/use-logger";
-import { useState, useMemo, useEffect, useId, useEffectEvent } from "react";
+import {
+  useState,
+  useMemo,
+  useEffect,
+  useId,
+  useEffectEvent,
+  useRef,
+  useLayoutEffect,
+} from "react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
@@ -19,6 +27,7 @@ import { toast } from "sonner";
 import { sanitizePath } from "@common/sanitize-path";
 import { ImageFormat, VALID_IMAGE_FORMATS } from "@/lib/valid-formats";
 import ProgressBar from "./progress-bar";
+import HolographicLoader from "./holographic-loader";
 import InstructionsCard from "./instructions-card";
 import LensViewer from "./lens-view";
 import ImageViewer from "./image-viewer";
@@ -94,7 +103,12 @@ const MainContent = ({
   const viewType = useAtomValue(viewTypeAtom);
   const lensSize = useAtomValue(lensSizeAtom);
   const rememberOutputFolder = useAtomValue(rememberOutputFolderAtom);
-  const [zoomAmount, setZoomAmount] = useState("100");
+  const [zoomAmount, setZoomAmount] = useState(
+    () => localStorage.getItem("zoomAmount") || "100",
+  );
+  useEffect(() => {
+    localStorage.setItem("zoomAmount", zoomAmount);
+  }, [zoomAmount]);
   const [maximize, setMaximize] = useState(false);
 
   const [batchImagePaths, setBatchImagePaths] = useState<string[]>([]);
@@ -140,6 +154,23 @@ const MainContent = ({
     batchFolderPath,
     upscaledBatchFolderPath,
   ]);
+
+  const [revealPath, setRevealPath] = useState("");
+  const wasUpscaling = useRef(false);
+  useLayoutEffect(() => {
+    wasUpscaling.current = false;
+    setRevealPath("");
+  }, [imagePath]);
+  useLayoutEffect(() => {
+    if (progress.length > 0 && upscaledImagePath.length === 0) {
+      wasUpscaling.current = true;
+    } else if (upscaledImagePath.length === 0) {
+      setRevealPath("");
+    } else if (wasUpscaling.current) {
+      wasUpscaling.current = false;
+      setRevealPath(upscaledImagePath);
+    }
+  }, [progress, upscaledImagePath]);
 
   // BATCH MODE HANDLERS
   const resetBatchFolderPath = () => {
@@ -377,14 +408,6 @@ const MainContent = ({
   }, [batchImagePaths, upscayledBatchImagePaths]);
 
   useEffect(() => {
-    if (!localStorage.getItem("zoomAmount")) {
-      localStorage.setItem("zoomAmount", zoomAmount);
-    } else {
-      setZoomAmount(localStorage.getItem("zoomAmount"));
-    }
-  }, []);
-
-  useEffect(() => {
     if (!isBatchSidebarOpen) return;
 
     function handleKeyDown(e) {
@@ -446,26 +469,28 @@ const MainContent = ({
                 : batchFolderPath.length > 0 && batchImagePaths.length > 0,
             })}
           >
-            <ToolBar
-              zoomAmount={zoomAmount}
-              setZoomAmount={setZoomAmount}
-              resetImagePaths={resetImagePaths}
-              maximize={maximize}
-              setMaximize={setMaximize}
-              hasImage={imagePath.length > 0 || selectedBatchImage.length > 0}
-              hasUpscayledImage={
-                sanitizedUpscaledImagePath.length > 0 ||
-                selectedUpscayldBatchImage.length > 0
-              }
-              onSendToRemoveBackground={
-                onSendToRemoveBackground &&
-                !batchMode &&
-                upscaledImagePath.length > 0
-                  ? () => onSendToRemoveBackground(upscaledImagePath)
-                  : undefined
-              }
-              removeBackgroundBusy={removeBackgroundBusy}
-            />
+            {progress.length === 0 && (
+              <ToolBar
+                zoomAmount={zoomAmount}
+                setZoomAmount={setZoomAmount}
+                resetImagePaths={resetImagePaths}
+                maximize={maximize}
+                setMaximize={setMaximize}
+                hasImage={imagePath.length > 0 || selectedBatchImage.length > 0}
+                hasUpscayledImage={
+                  sanitizedUpscaledImagePath.length > 0 ||
+                  selectedUpscayldBatchImage.length > 0
+                }
+                onSendToRemoveBackground={
+                  onSendToRemoveBackground &&
+                  !batchMode &&
+                  upscaledImagePath.length > 0
+                    ? () => onSendToRemoveBackground(upscaledImagePath)
+                    : undefined
+                }
+                removeBackgroundBusy={removeBackgroundBusy}
+              />
+            )}
 
             {/* BATCH UPSCALE SHOW SELECTED FOLDER */}
             {selectedBatchImage.length > 0 &&
@@ -475,6 +500,7 @@ const MainContent = ({
                   imagePath={selectedBatchImage}
                   setDimensions={setDimensions}
                   zoomAmount={zoomAmount}
+                  dimmed={progress.length > 0}
                 />
               )}
 
@@ -486,6 +512,7 @@ const MainContent = ({
                   imagePath={imagePath}
                   setDimensions={setDimensions}
                   zoomAmount={zoomAmount}
+                  dimmed={progress.length > 0}
                 />
               )}
 
@@ -521,6 +548,16 @@ const MainContent = ({
                 />
               )}
 
+            {!batchMode && revealPath.length > 0 && (
+              <HolographicLoader
+                className="absolute inset-0 z-40"
+                reveal={{
+                  imageUrl: `file:///${sanitizePath(revealPath)}`,
+                  onDone: () => setRevealPath(""),
+                }}
+              />
+            )}
+
             {progress.length > 0 &&
               upscaledImagePath.length === 0 &&
               upscaledBatchFolderPath.length === 0 && (
@@ -528,7 +565,6 @@ const MainContent = ({
                   batchMode={batchMode}
                   progress={progress}
                   doubleUpscaylCounter={doubleUpscaylCounter}
-                  resetImagePaths={resetImagePaths}
                 />
               )}
 

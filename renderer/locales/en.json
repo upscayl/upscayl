@@ -439,5 +439,8 @@
   "Detail Recovery": "Detail Recovery",
   "Off": "Off",
   "Extra credits per enhancement: Pro +1, Max +2.": "Extra credits per enhancement: Pro +1, Max +2.",
-  "Requires a paid plan or purchased credits.": "Requires a paid plan or purchased credits."
+  "Requires a paid plan or purchased credits.": "Requires a paid plan or purchased credits.",
+  "Upscayl Imagine": "Upscayl Imagine",
+  "Latest model with advanced detail restoration but may be slower than other models and requires stronger hardware.": "Latest model with advanced detail restoration but may be slower than other models and requires stronger hardware.",
+  "Pass {pass}": "Pass {pass}"
 }

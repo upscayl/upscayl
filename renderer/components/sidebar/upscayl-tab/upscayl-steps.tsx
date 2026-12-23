@@ -39,6 +39,7 @@ import {
   LockKeyholeIcon,
   MonitorIcon,
   SparklesIcon,
+  SquareIcon,
   TriangleAlertIcon,
 } from "lucide-react";
 import {
@@ -562,10 +563,15 @@ function UpscaylSteps({
         )}
 
         <StepActionButton
-          disabled={!!progress || (needsEstimate && credits == null)}
+          disabled={!progress && needsEstimate && credits == null}
           onClick={() => {
-            if (progress) return;
-
+            if (progress) {
+              if (launching) return;
+              window.electron.send(ELECTRON_COMMANDS.STOP);
+              logit("🛑 Stopping Upscayl");
+              setProgress("");
+              return;
+            }
             if (cloud && batchMode) {
               toast.error(t("Choose a single image for Upscayl Cloud."));
               return;
@@ -597,9 +603,13 @@ function UpscaylSteps({
             void upscaylHandler(cloud ? cloudModel : undefined);
           }}
         >
-          <SparklesIcon aria-hidden="true" />
           {progress.length > 0 && !launching ? (
-            <span>{t("Upscayling ⏳")}</span>
+            <SquareIcon aria-hidden="true" />
+          ) : (
+            <SparklesIcon aria-hidden="true" />
+          )}
+          {progress.length > 0 && !launching ? (
+            <span>{cloud ? t("Stop waiting") : t("STOP")}</span>
           ) : (
             <span>
               {cloud

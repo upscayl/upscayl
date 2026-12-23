@@ -37,7 +37,15 @@ export const MODELS = {
     name: "Digital Art",
     description: "For digital art and illustrations.",
   },
+  "upscayl-imagine-4x": {
+    id: "upscayl-imagine-4x",
+    name: "Upscayl Imagine",
+    description:
+      "Latest model with advanced detail restoration but may be slower than other models and requires stronger hardware.",
+  },
 };
+
+export const SD_CPP_MODEL_IDS: string[] = ["upscayl-imagine-4x"];
 
 export type ModelId = keyof typeof MODELS;
 

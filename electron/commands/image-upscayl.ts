@@ -15,14 +15,13 @@ import { parse } from "path";
 import { getMainWindow } from "../main-window";
 import { ImageUpscaylPayload } from "../../common/types/types";
 import { ImageFormat } from "../types/types";
-import showNotification from "../utils/show-notification";
 import getFilenameFromPath from "../../common/get-file-name";
 import normalizePath from "../../common/normalize-path";
 import getDirectoryFromPath from "../../common/get-directory-from-path";
-import { MODELS } from "../../common/models-list";
+import { MODELS, SD_CPP_MODEL_IDS } from "../../common/models-list";
+import runSdCppUpscale from "../utils/run-sd-cpp";
 import { getPlatform } from "../utils/get-device-specs";
-import { copyMetadata } from "../utils/copy-metadata";
-import { saveHistoryEntry } from "../utils/history";
+import finishUpscale from "../utils/finish-upscale";
 
 const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
   const mainWindow = getMainWindow();
@@ -49,6 +48,7 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
   const fileNameWithExt = getFilenameFromPath(imagePath);
   const fileName = parse(fileNameWithExt).name;
 
+  const useSdCpp = SD_CPP_MODEL_IDS.includes(model);
   const outFile =
     outputDir +
     slash +
@@ -82,6 +82,17 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
     // If already upscayled, just output that file
     logit("✅ Already upscayled at: ", outFile);
     mainWindow.webContents.send(ELECTRON_COMMANDS.UPSCAYL_DONE, outFile);
+  } else if (useSdCpp) {
+    await runSdCppUpscale({
+      mainWindow,
+      imagePath,
+      outFile,
+      scale,
+      model,
+      saveImageAs,
+      compression,
+      keepMetadata: payload.copyMetadata,
+    });
   } else {
     logit(
       "✅ Upscayl Variables: ",
@@ -155,33 +166,16 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
     };
     const onClose = async () => {
       if (!failed && !stopped) {
-        logit("💯 Done upscaling");
         // Free up memory
         upscayl.kill();
-        mainWindow.setProgressBar(-1);
-        if (payload.copyMetadata) {
-          logit("🏷️ Copying metadata...");
-          try {
-            await copyMetadata(imagePath, outFile);
-            logit("✅ Metadata copied to: ", outFile);
-          } catch (error) {
-            logit("❌ Error copying metadata: ", error);
-            mainWindow.webContents.send(
-              ELECTRON_COMMANDS.METADATA_ERROR,
-              error,
-            );
-          }
-        }
-        mainWindow.webContents.send(ELECTRON_COMMANDS.UPSCAYL_DONE, outFile);
-        void saveHistoryEntry({
-          kind: "upscayl",
-          inputPath: imagePath,
-          outputPath: outFile,
+        await finishUpscale(mainWindow, {
+          imagePath,
+          outFile,
           model,
           scale,
           saveImageAs,
+          keepMetadata: payload.copyMetadata,
         });
-        showNotification("Upscayl", "Image upscayled successfully!");
       }
     };
 

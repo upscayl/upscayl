@@ -1,26 +1,22 @@
 import React, { useEffect } from "react";
-import UpscaylSVGLogo from "@/components/icons/upscayl-logo-svg";
 import { useAtomValue } from "jotai";
 import { translationAtom } from "@/atoms/translations-atom";
 import { cloudModeAtom } from "@/atoms/user-settings-atom";
-import { ELECTRON_COMMANDS } from "@common/electron-commands";
-import useLogger from "../hooks/use-logger";
+import HolographicLoader from "./holographic-loader";
 
 function ProgressBar({
   progress,
   doubleUpscaylCounter,
   batchMode,
-  resetImagePaths,
 }: {
   progress: string;
   doubleUpscaylCounter: number;
   batchMode: boolean;
-  resetImagePaths: () => void;
 }) {
   const [batchProgress, setBatchProgress] = React.useState(0);
+  const [percent, setPercent] = React.useState(0);
   const t = useAtomValue(translationAtom);
   const cloudMode = useAtomValue(cloudModeAtom);
-  const logit = useLogger();
 
   useEffect(() => {
     const progressString = progress.trim().replace(/\n/g, "");
@@ -28,58 +24,35 @@ function ProgressBar({
     if (progressString.includes("Successful")) {
       setBatchProgress((prev) => prev + 1);
     }
+    const value = parseFloat(progressString);
+    if (progressString.includes("%") && !Number.isNaN(value)) {
+      setPercent(Math.floor(value));
+    }
   }, [progress]);
 
-  const stopHandler = () => {
-    window.electron.send(ELECTRON_COMMANDS.STOP);
-    logit("🛑 Stopping Upscayl");
-  };
-
-  // const progressStyle = useMemo(() => {
-  //   if (progress.includes("%")) {
-  //     return {
-  //       "--value": parseFloat(progress.replace("%", "")),
-  //     };
-  //   } else if (progress.includes("Success")) {
-  //     return {
-  //       "--value": 100,
-  //     };
-  //   }
-  //   return {
-  //     "--value": 0,
-  //   };
-  // }, [progress]);
-
   return (
-    <div className="absolute z-50 flex h-full w-full flex-col items-center justify-center bg-base-300/50 backdrop-blur-lg">
-      <div className="flex flex-col items-center gap-2 rounded-btn bg-base-100/50 p-4 backdrop-blur-lg">
-        <UpscaylSVGLogo className="spinner h-12 w-12" />
-
-        <p className="rounded-full px-2 pb-2 font-bold">
-          {batchMode &&
-            `${t("Batch Upscayl In Progress:")} ${batchProgress}`}
-        </p>
-
-        <div className="flex flex-col items-center gap-1">
-          {progress !== "Hold on..." ? (
-            <p className="text-sm font-bold">
-              {progress}
-              {!batchMode &&
-                doubleUpscaylCounter > 0 &&
-                "\nPass " + doubleUpscaylCounter}
-            </p>
-          ) : (
-            <p className="text-sm font-bold">{progress}</p>
-          )}
-
-          <p className="animate-pulse rounded-full px-2 pb-3 text-xs font-medium text-neutral-content/50">
-            {t("Doing the Upscayl magic...")}
+    <div className="absolute inset-0 z-50 flex flex-col items-center justify-center">
+      <HolographicLoader className="absolute inset-0" />
+      <div
+        role="status"
+        className="relative flex flex-col items-center gap-2 px-6 text-center text-white"
+      >
+        {!cloudMode && (
+          <p className="font-['Bebas_Neue'] text-[11rem] leading-none text-white/80 tabular-nums mix-blend-plus-lighter">
+            {percent}%
           </p>
-        </div>
-
-        <button onClick={stopHandler} className="btn btn-outline">
-          {cloudMode ? t("Stop waiting") : t("STOP")}
-        </button>
+        )}
+        {cloudMode && <p className="text-2xl font-bold">{progress}</p>}
+        {batchMode && (
+          <p className="text-sm font-bold">
+            {t("Batch Upscayl In Progress:")} {batchProgress}
+          </p>
+        )}
+        {!batchMode && doubleUpscaylCounter > 0 && (
+          <p className="text-sm font-bold">
+            {t("Pass {pass}", { pass: doubleUpscaylCounter })}
+          </p>
+        )}
       </div>
     </div>
   );
