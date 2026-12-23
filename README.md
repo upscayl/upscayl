@@ -202,6 +202,7 @@ npm run publish-app
   - Upscayl can enhance low resolution images and images that are pixelated but it cannot de-blur or do focus adjustment on your image. If your image is out-of-focus or totally blurred, Upscayl is not the right tool for it. Please use images that are similar to the [examples we've given here.](COMPARISONS.MD)
 - **Is there a CLI available?**
   - The CLI tool is called [upscayl-ncnn](https://github.com/upscayl/upscayl-ncnn).
+  - For an interactive terminal interface, try [upscayl-tui](https://github.com/crynoq/upscayl-tui) (unofficial, needs Upscayl installed).
 - **Do I need a GPU for this to work?**
   - Yes, unfortunately. NCNN Vulkan requires a Vulkan-compatible GPU. Upscayl won't work with **most** iGPUs or CPUs. But hey, no harm in trying ;)
     - @Wyrdgirn has contributed a workaround for Windows and Linux in [#390](https://github.com/upscayl/upscayl/issues/390)! Nobody knows how to manipulate the macOS and Haiku frameworks...
