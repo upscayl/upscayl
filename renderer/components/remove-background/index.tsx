@@ -1652,12 +1652,13 @@ const RemoveBackground = ({
                           : undefined
                       }
                       onClick={() => void sendResultToUpscayl()}
-                      className="group flex w-full items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-3 text-left shadow-sm transition-colors hover:border-primary/40 hover:from-primary/25 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [@media(max-height:1011px)]:gap-2 [@media(max-height:1011px)]:p-2"
+                      className="group flex w-full items-center gap-3 rounded-2xl border border-foreground/6 bg-foreground/4 p-3 text-left transition-colors hover:border-foreground/10 hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [@media(max-height:1011px)]:gap-2 [@media(max-height:1011px)]:p-2"
                     >
                       <UpscaylSVGLogo
                         className="size-10 shrink-0 [@media(max-height:1011px)]:size-8"
                         aria-hidden="true"
                       />
+
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">
                           {t("Send to Upscayl")}
@@ -1668,12 +1669,14 @@ const RemoveBackground = ({
                             : t("Upscale this cutout next")}
                         </span>
                       </span>
+
                       <ChevronRightIcon
                         ref={sendHover.ref}
                         className="size-4 shrink-0 text-muted-foreground"
                       />
                     </button>
                   )}
+
                   <StepActionButton
                     {...exportHover.hoverProps}
                     className="w-full [@media(max-height:679px)]:h-12!"

@@ -481,6 +481,7 @@ const Home = () => {
               />
 
               <MainContent
+                active={activeTab === "home"}
                 imagePath={imagePath}
                 resetImagePaths={resetImagePaths}
                 upscaledBatchFolderPath={upscaledBatchFolderPath}

@@ -3,7 +3,7 @@ import { userStatsAtom, viewTypeAtom } from "@/atoms/user-settings-atom";
 import { cn } from "@/lib/utils";
 import { useAtom, useAtomValue } from "jotai";
 import { EllipsisIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const formatDuration = (seconds: number): string => {
   if (seconds < 60) return `${seconds.toFixed(1)}s`;
@@ -31,14 +31,6 @@ const MoreOptionsDrawer = ({
   const t = useAtomValue(translationAtom);
   const userStats = useAtomValue(userStatsAtom);
   const drawerId = "more-options-drawer";
-
-  useEffect(() => {
-    if (!localStorage.getItem("zoomAmount")) {
-      localStorage.setItem("zoomAmount", zoomAmount);
-    } else {
-      setZoomAmount(localStorage.getItem("zoomAmount"));
-    }
-  }, []);
 
   return (
     <div
@@ -125,7 +117,6 @@ const MoreOptionsDrawer = ({
                   value={parseInt(zoomAmount)}
                   onChange={(e) => {
                     setZoomAmount(e.target.value);
-                    localStorage.setItem("zoomAmount", e.target.value);
                   }}
                 />
               </div>

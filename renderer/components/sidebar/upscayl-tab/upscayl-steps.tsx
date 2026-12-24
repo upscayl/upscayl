@@ -49,7 +49,10 @@ import {
 } from "@/components/animated-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SelectImageFormat } from "../settings-tab/select-image-format";
+import {
+  IMAGE_OPTION_TABS,
+  SelectImageFormat,
+} from "../settings-tab/select-image-format";
 import {
   Field,
   FieldContent,
@@ -60,7 +63,6 @@ import {
 } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -147,6 +149,7 @@ function UpscaylSteps({
 
   const [outputPath, setOutputPath] = useAtom(savedOutputPathAtom);
   const [progress, setProgress] = useAtom(progressAtom);
+  const enhancementsDisabled = !enhancements || !!progress;
   const [saveImageAs, setSaveImageAs] = useAtom(saveImageAsAtom);
 
   const [isInputDragging, setIsInputDragging] = useState(false);
@@ -295,6 +298,7 @@ function UpscaylSteps({
           </p>
         )}
       </Tabs>
+
       <div
         onScroll={onStepsScroll}
         className="-mx-3 flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4 [overflow-anchor:none] [&>div]:shrink-0"
@@ -322,7 +326,6 @@ function UpscaylSteps({
                 subtitle={t("or click to browse")}
                 collapsed={batchMode || !!imagePath}
                 disabled={!!progress}
-                className={isInputDragging ? undefined : "bg-foreground/1"}
                 onDragEnter={(event) => {
                   event.preventDefault();
                   setIsInputDragging(true);
@@ -366,8 +369,17 @@ function UpscaylSteps({
                   onSelect={cloud ? setCloudModel : setDesktopModel}
                 />
 
+                <div className="rounded-2xl border border-foreground/6 bg-foreground/4 p-3 [&_.step-heading]:pl-px [&>div]:mt-0">
+                  <SelectImageScale
+                    scale={scale}
+                    setScale={setScale}
+                    trackClassName="border-transparent bg-foreground/5"
+                    hideInfo
+                  />
+                </div>
+
                 {cloud && (
-                  <div className="flex flex-col gap-3 rounded-2xl border border-foreground/6 bg-foreground/1 p-3">
+                  <div className="flex flex-col gap-3 rounded-2xl border border-foreground/6 bg-foreground/4 p-3">
                     {(["enhanceFace", "restoreDetails"] as const).map((key) => {
                       const label =
                         key === "enhanceFace"
@@ -405,30 +417,41 @@ function UpscaylSteps({
                             </AnimatePresence>
                           </div>
 
-                          <ToggleGroup
-                            type="single"
-                            aria-label={label}
-                            variant="outline"
-                            size="sm"
-                            spacing={0}
-                            className="w-full [&>button]:flex-auto [&>button]:text-xs [&>button[data-state=on]]:bg-primary [&>button[data-state=on]]:text-primary-foreground"
-                            disabled={!enhancements || !!progress}
+                          <Tabs
                             value={tier}
                             onValueChange={(value) => {
-                              if (enhancements && value) {
-                                setEnhancements({
-                                  ...enhancements,
-                                  [key]: value,
-                                });
-                              }
+                              if (!enhancements || progress) return;
+
+                              setEnhancements({
+                                ...enhancements,
+                                [key]: value,
+                              });
                             }}
                           >
-                            <ToggleGroupItem value="off">
-                              {t("Off")}
-                            </ToggleGroupItem>
-                            <ToggleGroupItem value="pro">Pro</ToggleGroupItem>
-                            <ToggleGroupItem value="max">Max</ToggleGroupItem>
-                          </ToggleGroup>
+                            <TabsList
+                              aria-label={label}
+                              className={IMAGE_OPTION_TABS}
+                            >
+                              <TabsTrigger
+                                value="off"
+                                disabled={enhancementsDisabled}
+                              >
+                                {t("Off")}
+                              </TabsTrigger>
+                              <TabsTrigger
+                                value="pro"
+                                disabled={enhancementsDisabled}
+                              >
+                                Pro
+                              </TabsTrigger>
+                              <TabsTrigger
+                                value="max"
+                                disabled={enhancementsDisabled}
+                              >
+                                Max
+                              </TabsTrigger>
+                            </TabsList>
+                          </Tabs>
                         </div>
                       );
                     })}
@@ -445,7 +468,7 @@ function UpscaylSteps({
                   <FieldGroup>
                     <FieldLabel
                       htmlFor="double-upscayl-toggle"
-                      className="border-foreground/6 bg-foreground/1 text-secondary-foreground has-data-checked:border-foreground/6 has-data-checked:bg-foreground/1 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-3.25 dark:has-data-checked:border-foreground/6 dark:has-data-checked:bg-foreground/1"
+                      className="border-foreground/6 bg-foreground/4 text-secondary-foreground has-data-checked:border-foreground/6 has-data-checked:bg-foreground/4 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-3.25 dark:has-data-checked:border-foreground/6 dark:has-data-checked:bg-foreground/4"
                     >
                       <Field orientation="horizontal" className="items-start">
                         <FieldContent>
@@ -476,11 +499,8 @@ function UpscaylSteps({
                   </FieldGroup>
                 )}
               </div>
-              <div className="rounded-2xl border border-foreground/6 bg-foreground/1 p-3 [&_.step-heading]:pl-px [&>div]:mt-0">
-                <SelectImageScale scale={scale} setScale={setScale} hideInfo />
-              </div>
 
-              <div className="flex flex-col gap-2 rounded-2xl border border-foreground/6 bg-foreground/1 p-3">
+              <div className="flex flex-col gap-2 rounded-2xl border border-foreground/6 bg-foreground/4 p-3">
                 <span className="flex w-fit items-center gap-2 px-px text-sm font-medium capitalize">
                   <FileImageIcon className="size-4 text-muted-foreground" />
                   {t("SAVE IMAGE AS").toLowerCase()}

@@ -2,6 +2,9 @@ import { translationAtom } from "@/atoms/translations-atom";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAtomValue } from "jotai";
 
+export const IMAGE_OPTION_TABS =
+  "grid w-full grid-cols-3 rounded-2xl bg-foreground/5 [&_[data-state=active]]:bg-background [&_[data-state=active]]:text-foreground [&_[data-state=active]]:shadow-sm";
+
 type ImageFormatSelectProps = {
   saveImageAs: string;
   setExportType: (arg: string) => void;
@@ -17,10 +20,7 @@ export function SelectImageFormat({
 
   const tabs = (
     <Tabs value={saveImageAs} onValueChange={setExportType}>
-      <TabsList
-        aria-label={t("SAVE IMAGE AS")}
-        className="grid w-full grid-cols-3 rounded-2xl bg-foreground/5 [&_[data-state=active]]:bg-background [&_[data-state=active]]:text-foreground [&_[data-state=active]]:shadow-sm"
-      >
+      <TabsList aria-label={t("SAVE IMAGE AS")} className={IMAGE_OPTION_TABS}>
         <TabsTrigger value="png">{t("PNG")}</TabsTrigger>
         <TabsTrigger value="jpg">{t("JPG")}</TabsTrigger>
         <TabsTrigger value="webp">{t("WEBP")}</TabsTrigger>

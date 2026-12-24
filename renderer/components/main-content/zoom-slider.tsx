@@ -69,10 +69,7 @@ export default function ZoomSlider({
             max={1000}
             step={10}
             value={[parseInt(zoomAmount)]}
-            onValueChange={(value) => {
-              setZoomAmount(value[0].toString());
-              localStorage.setItem("zoomAmount", value[0].toString());
-            }}
+            onValueChange={(value) => setZoomAmount(value[0].toString())}
           />
           <div
             className={cn(

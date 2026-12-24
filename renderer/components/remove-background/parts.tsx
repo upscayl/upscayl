@@ -12,7 +12,7 @@ export const PanelCard = ({
   <div
     {...props}
     className={cn(
-      "rounded-2xl border border-foreground/10 bg-foreground/7 p-3 shadow-sm [@media(max-height:879px)]:p-2",
+      "rounded-2xl border border-foreground/6 bg-foreground/4 p-3 [@media(max-height:879px)]:p-2",
       className,
     )}
   >

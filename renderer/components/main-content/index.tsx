@@ -47,9 +47,9 @@ import useUpscaylResolution from "../hooks/use-upscayl-resolution";
 import getFilenameFromPath from "@common/get-file-name";
 import getBaseFileName from "@common/get-base-file-name";
 import ToolBar from "./toolbar";
-import ZoomSlider from "./zoom-slider";
 
 type MainContentProps = {
+  active: boolean;
   imagePath: string;
   resetImagePaths: () => void;
   upscaledBatchFolderPath: string;
@@ -75,6 +75,7 @@ type MainContentProps = {
 };
 
 const MainContent = ({
+  active,
   imagePath,
   resetImagePaths,
   upscaledBatchFolderPath,
@@ -104,12 +105,8 @@ const MainContent = ({
   const viewType = useAtomValue(viewTypeAtom);
   const lensSize = useAtomValue(lensSizeAtom);
   const rememberOutputFolder = useAtomValue(rememberOutputFolderAtom);
-  const [zoomAmount, setZoomAmount] = useState(
-    () => localStorage.getItem("zoomAmount") || "100",
-  );
-  useEffect(() => {
-    localStorage.setItem("zoomAmount", zoomAmount);
-  }, [zoomAmount]);
+
+  const [zoomAmount, setZoomAmount] = useState("100");
   const [maximize, setMaximize] = useState(false);
 
   const [batchImagePaths, setBatchImagePaths] = useState<string[]>([]);
@@ -126,6 +123,12 @@ const MainContent = ({
   const useCustomWidth = useAtomValue(useCustomWidthAtom);
   const doubleUpscayl = useAtomValue(doubleUpscaylAtom);
   const cloudMode = useAtomValue(cloudModeAtom);
+
+  const previewPath = batchMode ? selectedBatchImage : imagePath;
+
+  useLayoutEffect(() => {
+    if (active) setZoomAmount("100");
+  }, [active, cloudMode, previewPath]);
 
   const upscaylResolution = useUpscaylResolution({
     dimensions,
@@ -470,10 +473,8 @@ const MainContent = ({
                 : batchFolderPath.length > 0 && batchImagePaths.length > 0,
             })}
           >
-            {(batchMode ? selectedBatchImage : imagePath) && (
-              <DimmedCopy
-                imageUrl={`file:///${sanitizePath(batchMode ? selectedBatchImage : imagePath)}`}
-              />
+            {previewPath && (
+              <DimmedCopy imageUrl={`file:///${sanitizePath(previewPath)}`} />
             )}
 
             {progress.length === 0 && (

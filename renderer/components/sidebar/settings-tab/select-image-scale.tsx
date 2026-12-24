@@ -18,6 +18,7 @@ export function SelectImageScale({
   scale,
   setScale,
   hideInfo,
+  trackClassName,
 }: ImageScaleSelectProps) {
   const useCustomWidth = useAtomValue(useCustomWidthAtom);
   const t = useAtomValue(translationAtom);
@@ -70,7 +71,12 @@ export function SelectImageScale({
         </div>
       </div>
 
-      <div className="grid max-w-xs grid-cols-5 rounded-2xl border border-border/50 bg-card p-0.5">
+      <div
+        className={cn(
+          "grid max-w-xs grid-cols-5 rounded-2xl border border-border/50 bg-card p-0.5",
+          trackClassName,
+        )}
+      >
         {IMAGE_SCALE_PRESETS.map((preset) => {
           const isSelected = !showCustomInput && scale === preset;
           const isLargeScale = ["8", "16"].includes(scale);
@@ -92,6 +98,7 @@ export function SelectImageScale({
               {isSelected && (
                 <motion.span
                   layoutId={componentId}
+                  layoutDependency={scale}
                   className={cn(
                     "absolute inset-0 size-full rounded-xl bg-primary",
                     { "bg-destructive": isLargeScale },

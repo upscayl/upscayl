@@ -78,7 +78,7 @@ export const StepDropzone = ({
       "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
       isDragging
         ? "border-primary bg-primary/5"
-        : "border-border bg-muted/50 hover:border-primary/50 hover:bg-muted/80",
+        : "border-border bg-foreground/4 hover:border-primary/50 hover:bg-muted/80",
       collapsed && "h-11 flex-row gap-2 rounded-2xl",
       className,
     )}
@@ -140,7 +140,7 @@ export const SelectedImageCard = ({
 }) => (
   <div
     className={cn(
-      "flex items-center gap-2 rounded-2xl border bg-background/40 p-2",
+      "flex items-center gap-2 rounded-2xl border border-foreground/6 bg-foreground/4 p-2",
       className,
     )}
   >
@@ -215,9 +215,9 @@ export const OutputFolderButton = ({
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
-          variant="secondary"
+          variant="outline"
           className={cn(
-            "h-auto w-full min-w-0 justify-start gap-3 rounded-2xl p-2 pr-3 text-left shadow-sm",
+            "h-auto w-full min-w-0 justify-start gap-3 rounded-2xl border border-foreground/6 bg-foreground/4 bg-clip-border p-2 pr-3 text-left text-secondary-foreground hover:border-foreground/10 hover:bg-foreground/5",
             className,
           )}
           onClick={onClick}
@@ -226,7 +226,8 @@ export const OutputFolderButton = ({
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground/10">
             <FoldersIcon ref={outputHover.ref} className="size-4" />
           </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="truncate font-semibold text-foreground">
               {outputFolderName || t("Choose Folder")}
             </span>
@@ -236,6 +237,7 @@ export const OutputFolderButton = ({
               </span>
             )}
           </span>
+
           <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
         </Button>
       </TooltipTrigger>
