@@ -1,6 +1,6 @@
 import { autoUpdater } from "electron-updater";
 import log from "electron-log";
-import { app, ipcMain, protocol } from "electron";
+import { app, ipcMain, protocol, shell } from "electron";
 import { ELECTRON_COMMANDS } from "../common/electron-commands";
 import logit from "./utils/logit";
 import { historyThumbnail } from "./utils/history-thumbnail";
@@ -50,6 +50,7 @@ import removeBackground, {
 } from "./commands/remove-background";
 import { generatePKCEChallenge } from "./commands/generate-pkce-challenge";
 import {
+  cloudOrigin,
   estimateTaskCredits,
   getDesktopUser,
   logoutDesktop,
@@ -162,6 +163,16 @@ ipcMain.handle(
 );
 ipcMain.handle(ELECTRON_COMMANDS.GET_DESKTOP_USER, getDesktopUser);
 ipcMain.handle(ELECTRON_COMMANDS.LOGOUT_DESKTOP, logoutDesktop);
+
+ipcMain.handle(ELECTRON_COMMANDS.OPEN_CLOUD_PAGE, (_, page: string) => {
+  if (
+    !["/dashboard", "/account", "/pricing", "/pricing?tab=payg"].includes(page)
+  ) {
+    throw new Error("Invalid Cloud page");
+  }
+
+  return shell.openExternal(new URL(page, cloudOrigin).href);
+});
 
 let stopCredits: (() => void) | undefined;
 

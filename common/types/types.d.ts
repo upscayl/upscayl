@@ -2,6 +2,8 @@ import { ImageFormat } from "@electron/types/types";
 
 export type DesktopCredits = {
   credits: number | null;
+  planStatus?: string;
+  planAction?: "upgrade" | "manage" | "fix";
   canUseEnhancements: boolean;
 };
 

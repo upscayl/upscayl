@@ -57,6 +57,10 @@ auth.onIdTokenChanged(async (user) => {
   );
 });
 
+export const cloudOrigin = app.isPackaged
+  ? "https://upscayl.org"
+  : "http://localhost:3000";
+
 export const functionsUrl = app.isPackaged
   ? "https://us-central1-upscayl-cloud.cloudfunctions.net"
   : "http://127.0.0.1:5001/upscayl-cloud-dev/us-central1";
@@ -136,12 +140,36 @@ export function watchDesktopCredits(
     (snapshot) => {
       const profile = snapshot.data();
 
+      if (!profile) {
+        send({ credits: null, canUseEnhancements: false });
+        return;
+      }
+
+      const status = (
+        profile.payment?.subscriptionStatus ||
+        profile.payment_ls?.subscriptionStatus ||
+        profile.payment_polar?.subscriptionStatus ||
+        profile.payment_dodo?.subscriptionStatus
+      )?.toLowerCase();
+
+      const needsPaymentFix =
+        profile.cancelledByLS === true &&
+        !profile.payment_dodo &&
+        ["expired", "cancelled"].includes(
+          (profile.payment_ls ?? profile.payment_ls_old)?.subscriptionStatus,
+        );
+
+      const canUpgrade =
+        !profile.subscribed ||
+        (profile.payment_ls && !profile.payment_dodo) ||
+        ((profile.credits ?? 0) < 1 &&
+          ["cancelled", "canceled"].includes(status));
+
       send({
-        credits: profile
-          ? (profile.credits ?? 0) + (profile.extraCredits ?? 0)
-          : null,
+        credits: (profile.credits ?? 0) + (profile.extraCredits ?? 0),
+        planStatus: profile.isOnTrial ? "on trial" : status,
+        planAction: needsPaymentFix ? "fix" : canUpgrade ? "upgrade" : "manage",
         canUseEnhancements: Boolean(
-          profile &&
           !profile.isOnTrial &&
           (profile.subscribed || profile.extraCredits > 0),
         ),

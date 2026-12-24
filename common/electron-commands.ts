@@ -10,6 +10,7 @@ const ELECTRON_COMMANDS = {
   DOWNLOAD_CLOUD_RESULT: "Download Cloud Result",
   GENERATE_PKCE_CHALLENGE: "generate-pkce-challenge",
   GET_DESKTOP_USER: "get-desktop-user",
+  OPEN_CLOUD_PAGE: "open-cloud-page",
   LOGOUT_DESKTOP: "logout-desktop",
   WATCH_DESKTOP_CREDITS: "watch-desktop-credits",
   DESKTOP_CREDITS: "desktop-credits",

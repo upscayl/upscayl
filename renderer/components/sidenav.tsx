@@ -1,5 +1,13 @@
 import { useAtom, useSetAtom } from "jotai";
-import { LogIn, LogOut, UserIcon } from "lucide-react";
+import {
+  ArrowUpRight,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Star,
+  UserIcon,
+  Zap,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
@@ -90,10 +98,21 @@ function AccountMenu() {
 
   const [profile, setProfile] = useAtom(desktopCreditsAtom);
   const credits = profile?.credits;
+  const upgrade = profile?.planAction === "upgrade";
   const setEnhancements = useSetAtom(cloudEnhancementsAtom);
 
   const [busy, setBusy] = useState(true);
   const warnedInsecure = useRef(false);
+
+  const openCloudPage = async (page: string) => {
+    try {
+      await window.electron.invoke(ELECTRON_COMMANDS.OPEN_CLOUD_PAGE, page);
+    } catch {
+      toast.error(t("Could not open Upscayl Cloud."));
+    }
+  };
+
+  const getMoreCredits = () => openCloudPage("/pricing?tab=payg");
 
   const loadAccount = async () => {
     const account = await window.electron.invoke(
@@ -173,6 +192,7 @@ function AccountMenu() {
         {user?.photoURL?.startsWith("https://") ? (
           <button
             type="button"
+            aria-label={t("Account and settings")}
             className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Avatar className="size-10 p-1">
@@ -198,7 +218,7 @@ function AccountMenu() {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-60"
+        className={user ? "w-68 border p-2" : "w-60"}
         side="right"
         align="end"
         sideOffset={8}
@@ -222,17 +242,51 @@ function AccountMenu() {
                   {user.email}
                 </div>
               )}
-              <Badge variant="outline" aria-live="polite">
-                {credits === undefined
-                  ? t("Loading credits…")
-                  : credits === null
-                    ? t("Credits unavailable")
-                    : `${credits.toLocaleString()} ${t("credits")}`}
-              </Badge>
+              {profile?.planStatus && (
+                <Badge variant="outline" className="mt-1 capitalize">
+                  {t("Plan")}: {profile.planStatus.replaceAll("_", " ")}
+                </Badge>
+              )}
             </DropdownMenuLabel>
+
+            <div className="my-2 flex items-center justify-between gap-2 rounded-2xl border bg-foreground/4 p-1 pl-3 text-sm">
+              <span aria-live="polite">
+                {credits === undefined ? (
+                  t("Loading credits…")
+                ) : credits === null ? (
+                  t("Credits unavailable")
+                ) : (
+                  <>
+                    <strong>{credits.toLocaleString()}</strong> {t("credits")}
+                  </>
+                )}
+              </span>
+
+              <DropdownMenuItem
+                onSelect={getMoreCredits}
+                className="shrink-0 cursor-pointer gap-1 rounded-xl bg-primary px-2 py-1.5 text-primary-foreground data-highlighted:bg-primary/80! data-highlighted:text-primary-foreground!"
+              >
+                <Zap stroke="var(--primary-foreground)" />
+                {t("Get More")}
+              </DropdownMenuItem>
+            </div>
+
             <DropdownMenuSeparator />
+
+            <DropdownMenuItem onSelect={() => openCloudPage("/dashboard")}>
+              <LayoutDashboard />
+              {t("Dashboard")}
+              <ArrowUpRight className="ml-auto text-muted-foreground" />
+            </DropdownMenuItem>
+
+            <DropdownMenuItem onSelect={() => openCloudPage("/account")}>
+              <UserIcon />
+              {t("Account")}
+              <ArrowUpRight className="ml-auto text-muted-foreground" />
+            </DropdownMenuItem>
           </>
         )}
+
         <DropdownMenuItem onSelect={() => setShowSettings(true)}>
           <SettingsIcon className="size-4" />
           {t("Settings")}
@@ -241,6 +295,36 @@ function AccountMenu() {
           {user ? <LogOut /> : <LogIn />}
           {busy ? t("Please wait…") : user ? t("Log Out") : t("Log In")}
         </DropdownMenuItem>
+
+        {user && (
+          <>
+            <DropdownMenuSeparator />
+
+            {profile?.planAction && (
+              <DropdownMenuItem
+                onSelect={() =>
+                  openCloudPage(upgrade ? "/pricing" : "/account")
+                }
+                className="mb-1 justify-center rounded-2xl border border-border/60 bg-foreground/5 font-medium"
+              >
+                {upgrade ? <Star /> : <SettingsIcon className="size-4" />}
+                {upgrade
+                  ? t("Upgrade")
+                  : profile.planAction === "fix"
+                    ? t("Fix Payment")
+                    : t("Manage Plan")}
+              </DropdownMenuItem>
+            )}
+
+            <DropdownMenuItem
+              onSelect={getMoreCredits}
+              className="justify-center rounded-2xl border font-medium"
+            >
+              <Zap />
+              {t("Get More Credits")}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

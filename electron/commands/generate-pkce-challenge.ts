@@ -1,9 +1,9 @@
-import { app, shell } from "electron";
+import { shell } from "electron";
 import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { signInWithCustomToken } from "firebase/auth";
-import { auth, functionsUrl } from "../utils/firebase";
+import { auth, cloudOrigin, functionsUrl } from "../utils/firebase";
 
 async function exchangeCode(
   code: string,
@@ -50,10 +50,7 @@ export async function generatePKCEChallenge() {
     }
 
     const redirectUri = `http://127.0.0.1:${address.port}/callback`;
-    const connectUrl = new URL(
-      "/desktop/connect",
-      app.isPackaged ? "https://upscayl.org" : "http://localhost:3000",
-    );
+    const connectUrl = new URL("/desktop/connect", cloudOrigin);
 
     connectUrl.search = new URLSearchParams({
       redirect_uri: redirectUri,
