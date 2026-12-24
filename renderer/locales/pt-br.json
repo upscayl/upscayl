@@ -335,7 +335,7 @@
   "Full screen": "Tela cheia",
   "Exit full screen": "Sair da tela cheia",
   "Runs upscayl twice on your image.": "Executa o Upscayl duas vezes na sua imagem.",
-  "Much slower, and may struggle above 4X.": "Muito mais lento e pode ter dificuldades acima de 4X.",
+  "Slow and may degrade performance above 4x.": "Muito mais lento e pode ter dificuldades acima de 4X.",
   "Recent": "Recentes",
   "Send a cutout to Upscayl to make it bigger.": "Envie o recorte para o Upscayl para ampliá-lo.",
   "Use “Show original” to compare before and after.": "Use “Mostrar original” para comparar antes e depois.",

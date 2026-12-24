@@ -40,7 +40,6 @@ function ImageSettingsSection({
     <div className="flex flex-col gap-5 [&_label]:capitalize">
       <div data-setting="image-format">
         <SelectImageFormat
-          batchMode={batchMode}
           saveImageAs={saveImageAs}
           setExportType={setExportType}
         />

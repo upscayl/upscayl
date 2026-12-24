@@ -26,11 +26,11 @@ import {
 } from "@/components/animated-icons";
 
 const FILTERS = [
+  { key: "cloud", label: "Cloud", icon: CloudIcon },
   { key: "all", label: "All", icon: LayoutGridIcon },
   { key: "upscayl", label: "Upscayl", icon: SearchPlusIcon },
   { key: "batch-upscayl", label: "Batch Upscayl", icon: FoldersIcon },
   { key: "remove-background", label: "Background Remove", icon: EraserIcon },
-  { key: "cloud", label: "Cloud", icon: CloudIcon },
 ] as const satisfies readonly {
   key: HistoryEntryKind | "all" | "cloud";
   label: string;
@@ -48,6 +48,9 @@ const SORTING = [
 
 type Filter = (typeof FILTERS)[number]["key"];
 type Sorting = (typeof SORTING)[number]["key"];
+
+const toolbarClass =
+  "rounded-full border border-border/50 bg-popover/75 p-1 shadow-lg backdrop-blur-xl";
 
 const History = () => {
   const [showClearDialog, setShowClearDialog] = useState(false);
@@ -84,9 +87,12 @@ const History = () => {
   );
 
   return (
-    <section className="flex size-full min-h-0 flex-col overflow-y-auto rounded-4xl border bg-secondary glass-panel">
-      <header className="pt inline-flex items-center justify-between gap-3 p-3 pb-0">
-        <div className="inline-flex gap-0.5 rounded-full border border-border/50 bg-card p-1">
+    <section className="relative flex size-full min-h-0 flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 p-2 *:pointer-events-auto">
+        <div
+          data-slot="history-toolbar"
+          className={cn("inline-flex gap-0.5", toolbarClass)}
+        >
           {FILTERS.map((filter) => {
             const isActive = filter.key === selectedFilter;
 
@@ -138,7 +144,7 @@ const History = () => {
         </div>
 
         {cloud && user && (
-          <div className="rounded-full bg-background p-1">
+          <div data-slot="history-toolbar" className={toolbarClass}>
             <Button
               variant="ghost"
               size="icon"
@@ -152,7 +158,10 @@ const History = () => {
         )}
 
         <div className={cloud ? "hidden" : "inline-flex gap-2"}>
-          <div className="inline-flex gap-1 rounded-full bg-background p-1">
+          <div
+            data-slot="history-toolbar"
+            className={cn("inline-flex gap-1", toolbarClass)}
+          >
             {SORTING.map((sort) => {
               const isActive = sort.key === selectedSorting;
 
@@ -203,7 +212,7 @@ const History = () => {
           </div>
 
           {history.items.length > 0 && (
-            <div className="rounded-full bg-background p-1">
+            <div data-slot="history-toolbar" className={toolbarClass}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -223,7 +232,7 @@ const History = () => {
         </div>
       </header>
 
-      <div className="relative flex min-h-0 flex-1 flex-col p-3">
+      <div className="relative flex min-h-0 flex-1 flex-col">
         {cloud ? (
           <CloudHistory key={cloudRevision} />
         ) : !history.loading && !history.error && history.items.length === 0 ? (

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 
+export const lastDimmed: { canvas?: HTMLCanvasElement } = {};
+
 function DimmedCopy({ imageUrl }: { imageUrl: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -14,8 +16,9 @@ function DimmedCopy({ imageUrl }: { imageUrl: string }) {
         1,
         Math.round((64 * image.naturalHeight) / image.naturalWidth),
       );
-      context.filter = "blur(2px) brightness(0.4)";
+      context.filter = "blur(2px)";
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      lastDimmed.canvas = canvas;
     };
     image.src = imageUrl;
     return () => {
@@ -24,11 +27,9 @@ function DimmedCopy({ imageUrl }: { imageUrl: string }) {
   }, [imageUrl]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden
-      className="absolute inset-0 z-10 size-full bg-background object-cover"
-    />
+    <div aria-hidden className="absolute inset-0 bg-background">
+      <canvas ref={canvasRef} className="size-full object-cover opacity-40" />
+    </div>
   );
 }
 

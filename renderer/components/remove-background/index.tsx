@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue } from "jotai";
-import { thumbnailUrl, useHistoryPage } from "@/atoms/history-atom";
 import UpscaylSVGLogo from "@/components/icons/upscayl-logo-svg";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -11,7 +10,6 @@ import {
   EraserIcon,
   EyeToggleIcon,
   FeatherIcon,
-  FileImageIcon as AnimatedFileImageIcon,
   FolderOpenIcon,
   HelpIcon,
   LayersIcon,
@@ -21,7 +19,6 @@ import {
   SaveIcon,
   Settings2Icon,
   SliderViewIcon,
-  ShieldCheckIcon as AnimatedShieldCheckIcon,
   SparklesIcon as AnimatedSparklesIcon,
   useIconHover,
 } from "@/components/animated-icons";
@@ -193,7 +190,6 @@ const RemoveBackground = ({
       el.style.removeProperty(name);
     }
   };
-  const tileHovers = [useIconHover(), useIconHover(), useIconHover()];
   const resetHover = useIconHover();
   const sliderHover = useIconHover();
   const cutoutHover = useIconHover();
@@ -255,7 +251,6 @@ const RemoveBackground = ({
   const [zoom, setZoom] = useState(`${MIN_ZOOM}`);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [pickedOutputDir, setPickedOutputDir] = useState<string | null>(null);
-  const [fromHistory, setFromHistory] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [sendingToUpscayl, setSendingToUpscayl] = useState(false);
   const [featheredUrl, setFeatheredUrl] = useState("");
@@ -270,15 +265,6 @@ const RemoveBackground = ({
   const tRef = useRef(t);
   tRef.current = t;
   const imageVersion = useRef(0);
-
-  const { items: history } = useHistoryPage(
-    "recent",
-    "newest",
-    undefined,
-    active,
-  );
-  const [brokenRecents, setBrokenRecents] = useState<Set<number>>(new Set());
-  const recent = history.filter((entry) => !brokenRecents.has(entry.id));
 
   const zoomLevel = parseInt(zoom) || MIN_ZOOM;
   const filename = useMemo(
@@ -374,7 +360,6 @@ const RemoveBackground = ({
       sourcePath: status === "complete" ? resultPath : "",
       outputDir,
       fileName: outputFileName,
-      fromHistory,
       look: `${backdrop}|${feather}|${shadowKey}`,
       renderResultData,
     },
@@ -472,22 +457,18 @@ const RemoveBackground = ({
     else setPan((current) => clampPan(current, zoomLevel));
   }, [zoomLevel]);
 
-  const changeImage = (path: string, entry?: (typeof recent)[number]) => {
+  const changeImage = (path: string) => {
     const version = ++imageVersion.current;
     if (statusRef.current === "processing") {
       window.electron.send(ELECTRON_COMMANDS.REMOVE_BACKGROUND_STOP);
     }
     activeRunId.current = 0;
     setSendingToUpscayl(false);
-    setFromHistory(!!entry);
     setInputPath(path);
-    setResultPath(entry?.outputPath ?? "");
-    setDimensions({
-      width: entry?.settings.width ?? 0,
-      height: entry?.settings.height ?? 0,
-    });
+    setResultPath("");
+    setDimensions({ width: 0, height: 0 });
     setFileSize(null);
-    statusRef.current = entry ? "complete" : path ? "ready" : "empty";
+    statusRef.current = path ? "ready" : "empty";
     setStatus(statusRef.current);
     setStage(null);
     setError("");
@@ -503,11 +484,10 @@ const RemoveBackground = ({
     return version;
   };
 
-  const importImage = async (path: string, entry?: (typeof recent)[number]) => {
+  const importImage = async (path: string) => {
     if (!path) return false;
     const extension = path.split(".").pop()?.toLowerCase() ?? "";
     if (
-      !entry &&
       !VALID_IMAGE_FORMATS.includes(
         extension as (typeof VALID_IMAGE_FORMATS)[number],
       )
@@ -521,7 +501,7 @@ const RemoveBackground = ({
       );
       return false;
     }
-    const version = changeImage(path, entry);
+    const version = changeImage(path);
     try {
       const size = await window.electron.invoke(
         ELECTRON_COMMANDS.GET_FILE_SIZE,
@@ -742,251 +722,153 @@ const RemoveBackground = ({
   return (
     <div ref={sectionRef} className="flex size-full min-h-0 gap-2">
       {status === "empty" ? (
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-4xl border bg-card">
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-            <div className="mx-auto flex h-full max-w-5xl flex-col justify-center gap-3 py-2">
-              <button
-                type="button"
-                onClick={() => void browseForImage()}
-                aria-label={t("Drop an image")}
-                onDragEnter={(event) => {
-                  event.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  lookAtPointer(event.clientX, event.clientY);
-                }}
-                onDragLeave={(event) => {
-                  event.preventDefault();
-                  if (event.currentTarget.contains(event.relatedTarget as Node))
-                    return;
-                  setIsDragging(false);
-                  resetLook();
-                }}
-                onDrop={(event) => void handleDrop(event)}
-                className={cn(
-                  "group relative flex min-h-80 items-center justify-between overflow-hidden rounded-3xl px-8 text-left transition-all duration-200 sm:px-12 [&_*]:pointer-events-none",
-                  GLASS_SURFACE,
-                  isDragging
-                    ? "is-dragging scale-[1.01] border-primary/60 bg-primary/5"
-                    : "hover:border-foreground/20",
-                )}
-              >
-                <DotPattern className="right-0 bottom-0 h-3/4 w-1/2" />
-                {isDragging && (
-                  <span
-                    aria-hidden="true"
-                    className="drop-ring absolute inset-2 rounded-[1.25rem] border-2 border-dashed border-primary/50"
-                  />
-                )}
-                <div className="relative max-w-sm">
-                  <span className="block text-2xl font-semibold tracking-tight sm:text-3xl">
-                    {isDragging ? t("Drop an image here") : t("Drop an image")}
-                  </span>
-                  <span className="mt-2 block text-sm text-muted-foreground">
-                    {t("or click to browse from your computer")}
-                  </span>
-                  <span className="mt-1 block text-xs text-muted-foreground/70">
-                    PNG · JPG · JPEG · WEBP
-                  </span>
-                </div>
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <button
+            type="button"
+            onClick={() => void browseForImage()}
+            aria-label={t("Drop an image")}
+            onDragEnter={(event) => {
+              event.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragOver={(event) => {
+              event.preventDefault();
+              lookAtPointer(event.clientX, event.clientY);
+            }}
+            onDragLeave={(event) => {
+              event.preventDefault();
+              if (event.currentTarget.contains(event.relatedTarget as Node))
+                return;
+              setIsDragging(false);
+              resetLook();
+            }}
+            onDrop={(event) => void handleDrop(event)}
+            className={cn(
+              "group relative flex size-full flex-col-reverse items-center justify-center gap-10 overflow-hidden rounded-4xl px-8 text-center [&_*]:pointer-events-none",
+              isDragging && "is-dragging",
+            )}
+          >
+            <DotPattern className="inset-0" />
+            {isDragging && (
+              <span
+                aria-hidden="true"
+                className="drop-ring absolute inset-2 rounded-[1.25rem] border-2 border-dashed border-primary/50"
+              />
+            )}
+            <div className="relative max-w-sm">
+              <span className="block text-2xl font-semibold tracking-tight sm:text-3xl">
+                {isDragging ? t("Drop an image here") : t("Drop an image")}
+              </span>
+              <span className="mt-2 block text-sm text-muted-foreground">
+                {t("or click to browse from your computer")}
+              </span>
+              <span className="mt-1 block text-xs text-muted-foreground/70">
+                PNG · JPG · JPEG · WEBP
+              </span>
+            </div>
 
-                <div className="relative mr-16 hidden sm:block">
-                  <div
-                    ref={dropFileRef}
-                    className="drop-file relative h-[136px] w-24 drop-shadow-sm transition-transform duration-200 group-hover:-translate-y-1"
-                  >
-                    <svg
-                      viewBox="0 0 96 136"
-                      className="absolute inset-0 size-full"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M16 0H64L96 32V120A16 16 0 0 1 80 136H16A16 16 0 0 1 0 120V16A16 16 0 0 1 16 0Z"
-                        className="file-sheet fill-foreground/10 stroke-foreground/15"
-                        strokeWidth="1.5"
-                      />
-                      <path
-                        d="M64 0V22A10 10 0 0 0 74 32H96"
-                        className="file-fold fill-foreground/10 stroke-foreground/15"
-                        strokeWidth="1.5"
-                        strokeLinejoin="round"
-                      />
-                      <g className="drop-face">
-                        <g className="drop-face-eye">
-                          {[32, 64].map((cx) => (
-                            <g key={cx}>
-                              <circle
-                                cx={cx}
-                                cy="68"
-                                r="10"
-                                className="fill-white stroke-foreground/70"
-                                strokeWidth="1.5"
-                              />
-                              <g className="drop-face-look">
-                                <circle
-                                  cx={cx}
-                                  cy="68"
-                                  r="5.5"
-                                  className="fill-neutral-900"
-                                />
-                                <circle
-                                  cx={cx + 2}
-                                  cy="65.5"
-                                  r="1.6"
-                                  className="fill-white"
-                                />
-                              </g>
-                            </g>
-                          ))}
-                        </g>
-                        <g className="drop-face-mouth-open">
-                          <g className="drop-face-mouth">
-                            <path
-                              d="M38 90h20a10 10 0 0 1-20 0z"
-                              className="fill-neutral-900 stroke-neutral-900"
-                              strokeWidth="1.5"
-                              strokeLinejoin="round"
+            <div className="relative">
+              <div
+                ref={dropFileRef}
+                className="drop-file relative h-[136px] w-24 drop-shadow-sm transition-transform duration-200 group-hover:-translate-y-1"
+              >
+                <svg
+                  viewBox="0 0 96 136"
+                  className="absolute inset-0 size-full"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M16 0H64L96 32V120A16 16 0 0 1 80 136H16A16 16 0 0 1 0 120V16A16 16 0 0 1 16 0Z"
+                    className="file-sheet fill-foreground/10 stroke-foreground/15"
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d="M64 0V22A10 10 0 0 0 74 32H96"
+                    className="file-fold fill-foreground/10 stroke-foreground/15"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
+                  <g className="drop-face">
+                    <g className="drop-face-eye">
+                      {[32, 64].map((cx) => (
+                        <g key={cx}>
+                          <circle
+                            cx={cx}
+                            cy="68"
+                            r="10"
+                            className="fill-white stroke-foreground/70"
+                            strokeWidth="1.5"
+                          />
+                          <g className="drop-face-look">
+                            <circle
+                              cx={cx}
+                              cy="68"
+                              r="5.5"
+                              className="fill-neutral-900"
                             />
-                            <path
-                              d="M43 96.5a5 3.5 0 0 1 10 0a10 10 0 0 1-10 0z"
-                              className="fill-pink-400"
+                            <circle
+                              cx={cx + 2}
+                              cy="65.5"
+                              r="1.6"
+                              className="fill-white"
                             />
                           </g>
                         </g>
-                      </g>
-                    </svg>
-                    <PlusIcon
-                      className="drop-plus absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-150"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-[50%] left-[58%] z-10 size-7 translate-x-20 translate-y-20 opacity-0 drop-shadow-sm transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="size-7 overflow-visible"
-                    >
-                      <path
-                        className="cursor-press fill-background"
-                        d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
-                      />
-                      {[
-                        "M14 4.1 12 6",
-                        "m5.1 8-2.9-.8",
-                        "m6 12-1.9 2",
-                        "M7.2 2.2 8 5.1",
-                      ].map((d) => (
-                        <path
-                          key={d}
-                          className="cursor-ray"
-                          d={d}
-                          pathLength={1}
-                        />
                       ))}
-                    </svg>
-                  </span>
-                  <span className="absolute top-[70%] left-[70%] z-10 scale-90 rounded-md border border-foreground/15 bg-foreground/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap opacity-0 backdrop-blur transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 group-hover:delay-700 motion-reduce:transition-none">
-                    {t("Drag & drop")}
-                  </span>
-                </div>
-              </button>
-
-              {active && recent.length > 0 && (
-                <div className="flex flex-col gap-2">
-                  <p className="px-1 text-xs font-medium text-muted-foreground">
-                    {t("Recent")}
-                  </p>
-                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                    {recent.map((entry) => (
-                      <li key={entry.id}>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void importImage(entry.inputPath, entry)
-                          }
-                          title={getFilenameFromPath(entry.inputPath)}
-                          className="group/recent transparency-grid aspect-square w-full overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/5 outline-none hover:border-foreground/25 focus-visible:ring-2"
-                        >
-                          <img
-                            src={thumbnailUrl(entry)}
-                            alt={getFilenameFromPath(entry.inputPath)}
-                            loading="lazy"
-                            decoding="async"
-                            draggable={false}
-                            onError={() =>
-                              setBrokenRecents((current) =>
-                                new Set(current).add(entry.id),
-                              )
-                            }
-                            className="size-full object-contain p-1 transition-transform duration-200 group-hover/recent:scale-105"
-                          />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {!(active && recent.length > 0) && (
-                <div className="grid gap-3 sm:grid-cols-3">
+                    </g>
+                    <g className="drop-face-mouth-open">
+                      <g className="drop-face-mouth">
+                        <path
+                          d="M38 90h20a10 10 0 0 1-20 0z"
+                          className="fill-neutral-900 stroke-neutral-900"
+                          strokeWidth="1.5"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M43 96.5a5 3.5 0 0 1 10 0a10 10 0 0 1-10 0z"
+                          className="fill-pink-400"
+                        />
+                      </g>
+                    </g>
+                  </g>
+                </svg>
+                <PlusIcon
+                  className="drop-plus absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-150"
+                  aria-hidden="true"
+                />
+              </div>
+              <span
+                aria-hidden="true"
+                className="absolute top-[50%] left-[58%] z-10 size-7 translate-x-20 translate-y-20 opacity-0 drop-shadow-sm transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-7 overflow-visible"
+                >
+                  <path
+                    className="cursor-press fill-background"
+                    d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
+                  />
                   {[
-                    [AnimatedShieldCheckIcon, t("Private by design")],
-                    [AnimatedSparklesIcon, t("Fine detail preserved")],
-                    [AnimatedFileImageIcon, t("Transparent PNG export")],
-                  ].map(([Icon, title], index) => (
-                    <div
-                      key={title as string}
-                      {...tileHovers[index].hoverProps}
-                      className={cn(
-                        "group/tile relative flex h-56 flex-col overflow-hidden rounded-3xl transition-colors duration-300 hover:border-foreground/20",
-                        GLASS_SURFACE,
-                      )}
-                    >
-                      <DotPattern className="halftone-drift inset-0 [background-size:22px_22px]" />
-                      <div className="relative flex flex-1 items-center justify-center">
-                        {index === 1 && (
-                          <>
-                            <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:-translate-x-2" />
-                            <span className="h-px w-4 origin-right bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
-                          </>
-                        )}
-                        <div
-                          className={cn(
-                            "flex size-16 items-center justify-center transition-transform duration-300 ease-out group-hover/tile:-translate-y-1 motion-reduce:transition-none",
-                            GLASS_CHIP,
-                          )}
-                        >
-                          <Icon
-                            ref={tileHovers[index].ref}
-                            className="size-5"
-                            aria-hidden="true"
-                          />
-                        </div>
-                        {index === 1 && (
-                          <>
-                            <span className="h-px w-4 origin-left bg-foreground/20 transition-transform duration-300 ease-out group-hover/tile:scale-x-150" />
-                            <span className="size-2 rounded-full bg-foreground transition-transform duration-300 ease-out group-hover/tile:translate-x-2" />
-                          </>
-                        )}
-                      </div>
-                      <p className="relative pb-4 text-center text-xs text-muted-foreground">
-                        {title as string}
-                      </p>
-                    </div>
+                    "M14 4.1 12 6",
+                    "m5.1 8-2.9-.8",
+                    "m6 12-1.9 2",
+                    "M7.2 2.2 8 5.1",
+                  ].map((d) => (
+                    <path key={d} className="cursor-ray" d={d} pathLength={1} />
                   ))}
-                </div>
-              )}
+                </svg>
+              </span>
+              <span className="absolute top-[70%] left-[70%] z-10 scale-90 rounded-md border border-foreground/15 bg-foreground/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap opacity-0 backdrop-blur transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 group-hover:delay-700 motion-reduce:transition-none">
+                {t("Drag & drop")}
+              </span>
             </div>
-          </div>
+          </button>
         </section>
       ) : (
         <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-4xl border bg-card">
@@ -1326,13 +1208,29 @@ const RemoveBackground = ({
             <Step className="min-h-0 shrink gap-2 [@media(max-height:879px)]:gap-1.5">
               <StepHeading step={t("Step 1")} title={t("Select Image")} />
               <div className="flex min-h-0 flex-1 flex-col gap-2 [@media(max-height:879px)]:gap-1.5">
+                {inputPath && (
+                  <SelectedImageCard
+                    src={imageUrl(inputPath)}
+                    name={getFilenameFromPath(inputPath)}
+                    width={dimensions.width}
+                    height={dimensions.height}
+                    fileSize={fileSize}
+                    compact
+                    className="shrink-0 [@media(max-height:679px)]:[&>img]:size-10"
+                  />
+                )}
                 <StepDropzone
                   isDragging={isStepDragging}
                   aria-label={t("Drag & drop an image")}
-                  className={cn(
-                    "[container-type:size] min-h-14 shrink overflow-hidden",
-                    "[@container(max-height:103px)]:[&>svg]:hidden [@container(max-height:135px)]:[&>div:last-child]:hidden",
-                  )}
+                  collapsed={!!inputPath}
+                  className={
+                    inputPath
+                      ? "shrink-0"
+                      : cn(
+                          "[container-type:size] min-h-14 shrink overflow-hidden",
+                          "[@container(max-height:103px)]:[&>svg]:hidden [@container(max-height:135px)]:[&>div:last-child]:hidden",
+                        )
+                  }
                   title={t("Drag & drop an image")}
                   subtitle={t("or click to browse")}
                   onClick={() => void browseForImage()}
@@ -1350,17 +1248,6 @@ const RemoveBackground = ({
                     void handleDrop(event);
                   }}
                 />
-                {inputPath && (
-                  <SelectedImageCard
-                    src={imageUrl(inputPath)}
-                    name={getFilenameFromPath(inputPath)}
-                    width={dimensions.width}
-                    height={dimensions.height}
-                    fileSize={fileSize}
-                    compact
-                    className="shrink-0 [@media(max-height:679px)]:[&>img]:size-10"
-                  />
-                )}
               </div>
             </Step>
 

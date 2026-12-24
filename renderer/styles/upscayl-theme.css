@@ -119,7 +119,7 @@
  * stale pixels (ghost toasts, hover trails). The native material already blurs
  * the desktop, so drop every CSS blur here.
  */
-[data-vibrancy] *,
+[data-vibrancy] *:not([data-slot="slider-glass"]),
 [data-vibrancy] *::before,
 [data-vibrancy] *::after {
   backdrop-filter: none !important;
@@ -137,7 +137,12 @@
   background-color: var(--popover) !important;
 }
 
-[data-vibrancy] [data-slot="viewport-toolbar"] {
+[data-vibrancy]
+  :is(
+    [data-slot="viewport-toolbar"],
+    [data-slot="history-toolbar"],
+    [data-slot="pagination-content"]
+  ) {
   backdrop-filter: var(--glass-filter) !important;
 }
 

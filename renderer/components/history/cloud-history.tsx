@@ -62,7 +62,6 @@ function CloudTasks() {
 
   return (
     <HistoryGrid
-      floatingPagination
       history={{
         items: page?.items ?? [],
         page: current,

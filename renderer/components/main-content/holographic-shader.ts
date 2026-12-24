@@ -21,6 +21,8 @@ uniform float revealProgress;
 uniform float frozenWaveTime;
 uniform vec2 imageSize;
 uniform sampler2D image;
+uniform sampler2D backdrop;
+uniform vec2 backdropSize;
 
 float brightnessAt(vec2 uv) {
   vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
@@ -141,9 +143,12 @@ void main() {
   vec3 tint = mix(vec3(dot(dot3, vec3(0.333))), dot3, 0.55);
   vec3 glow = tint * (0.1 + 0.6 * detail) * 4.0 * seeThrough * (1.0 - seeThrough);
 
+  vec2 covering = backdropSize * max(size.x / backdropSize.x, size.y / backdropSize.y);
+  vec3 behind = texture2D(backdrop, (px - (size - covering) * 0.5) / covering).rgb;
+
   float rest = 1.0 - seeThrough;
   gl_FragColor = vec4(
-    rgb * rest + glow,
+    (behind * (1.0 - alpha) + rgb) * rest + glow,
     max(rest, max(glow.r, max(glow.g, glow.b)))
   );
 }

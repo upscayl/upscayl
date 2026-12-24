@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { lastDimmed } from "./dimmed-copy";
 import { FRAGMENT, VERTEX } from "./holographic-shader";
 
 const FRAME_MS = 1000 / 20;
@@ -33,6 +34,19 @@ const createProgram = (gl: WebGLRenderingContext) => {
   return program;
 };
 
+const sendTexture = (
+  gl: WebGLRenderingContext,
+  unit: number,
+  source: HTMLCanvasElement,
+) => {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+};
+
 const sendPicture = (gl: WebGLRenderingContext, picture: HTMLImageElement) => {
   const small = document.createElement("canvas");
   const scale = Math.min(1, 512 / picture.naturalWidth);
@@ -40,11 +54,7 @@ const sendPicture = (gl: WebGLRenderingContext, picture: HTMLImageElement) => {
   small.height = Math.max(1, Math.round(picture.naturalHeight * scale));
   small.getContext("2d")!.drawImage(picture, 0, 0, small.width, small.height);
 
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, small);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  sendTexture(gl, 0, small);
   return small;
 };
 
@@ -109,6 +119,21 @@ function HolographicLoader({
     if (imageUrl) {
       gl.uniform2f(uniform("imageSize"), 1, 1);
       gl.uniform1f(uniform("frozenWaveTime"), performance.now() / 1000);
+      const blurred = lastDimmed.canvas;
+      if (blurred) {
+        const backdrop = document.createElement("canvas");
+        backdrop.width = blurred.width;
+        backdrop.height = blurred.height;
+        const context = backdrop.getContext("2d")!;
+        context.fillStyle =
+          getComputedStyle(canvas).getPropertyValue("--background");
+        context.fillRect(0, 0, backdrop.width, backdrop.height);
+        context.globalAlpha = 0.4;
+        context.drawImage(blurred, 0, 0);
+        sendTexture(gl, 1, backdrop);
+        gl.uniform1i(uniform("backdrop"), 1);
+        gl.uniform2f(uniform("backdropSize"), backdrop.width, backdrop.height);
+      }
       picture.onerror = () => done.current?.();
       picture.onload = () => {
         const small = sendPicture(gl, picture);

@@ -36,10 +36,7 @@ export const CardHeading = ({
   <div className={cn("flex items-center justify-between gap-2", className)}>
     <p className="flex min-w-0 items-center gap-2 px-px text-sm font-medium">
       {Icon && (
-        <Icon
-          ref={iconRef}
-          className="size-4 shrink-0 text-muted-foreground"
-        />
+        <Icon ref={iconRef} className="size-4 shrink-0 text-muted-foreground" />
       )}
       <span className="truncate">{title}</span>
     </p>

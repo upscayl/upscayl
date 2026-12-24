@@ -37,6 +37,7 @@ import { FEATURE_FLAGS } from "../common/feature-flags";
 import settings from "electron-settings";
 import pasteImage from "./commands/paste-image";
 import path from "path";
+import { stopSdServer } from "./utils/sd-server";
 import getImagePaths from "./commands/get-image-paths";
 import getDroppedPathType from "./commands/get-dropped-path-type";
 import getFileSize from "./commands/get-file-size";
@@ -122,6 +123,8 @@ app.whenReady().then(async () => {
 });
 
 // Quit the app once all windows are closed
+app.on("will-quit", stopSdServer);
+
 app.on("window-all-closed", () => {
   app.quit();
 });

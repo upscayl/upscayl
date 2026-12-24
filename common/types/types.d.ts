@@ -66,6 +66,7 @@ export type ImageUpscaylPayload = {
   tileSize: number;
   ttaMode: boolean;
   copyMetadata: boolean;
+  keepModelMinutes: number;
 };
 
 export type DoubleUpscaylPayload = {
@@ -135,7 +136,7 @@ export type HistoryEntrySettings = {
 };
 
 export type HistoryQuery = {
-  filter: "all" | "upscayl" | "batch-upscayl" | "remove-background" | "recent";
+  filter: "all" | "upscayl" | "batch-upscayl" | "remove-background";
   sorting: "newest" | "oldest";
   page: number;
   batchId?: string;

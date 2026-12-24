@@ -5,6 +5,7 @@ import { InputGpuId } from "../input-gpu-id";
 import { InputTileSize } from "../input-tile-size";
 import { CustomModelsFolderSelect } from "../select-custom-models-folder";
 import TTAModeToggle from "../tta-mode-toggle";
+import InputKeepModel from "../input-keep-model";
 
 interface IProps {
   gpuId: string;
@@ -29,6 +30,9 @@ function AIModelsSection({ gpuId, setGpuId }: IProps) {
       </div>
       <div data-setting="tta-mode">
         <TTAModeToggle />
+      </div>
+      <div data-setting="keep-model">
+        <InputKeepModel />
       </div>
       <div data-setting="custom-models-folder">
         <CustomModelsFolderSelect

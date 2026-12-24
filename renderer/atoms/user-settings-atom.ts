@@ -92,6 +92,9 @@ export const turnOffNotificationsAtom = atomWithStorage(
 
 export const ttaModeAtom = atomWithStorage("ttaMode", false);
 
+// How long Upscayl Imagine stays in memory after an upscale. 0 unloads it right away.
+export const keepModelMinutesAtom = atomWithStorage("keepModelMinutes", 5);
+
 export type ViewType = "slider" | "lens";
 
 export const viewTypeAtom = atom<ViewType>("slider");

@@ -1,7 +1,6 @@
 import { spawnSync } from "child_process";
 import { app, dialog } from "electron";
 import fs from "fs";
-import os from "os";
 import path from "path";
 import { pipeline } from "stream/promises";
 import { stopped } from "./config-variables";
@@ -17,7 +16,7 @@ const ENGINE_ZIPS: Record<string, string> = {
   "linux-x64": "Linux-Ubuntu-24.04-x86_64-vulkan",
 };
 
-const getPaths = () => {
+export const getPaths = () => {
   const root = path.join(app.getPath("userData"), "sd-cpp");
   const model = path.join(root, "Kandinsky-ImageSR-2.0");
   const weights = "diffusion_pytorch_model.safetensors";
@@ -125,8 +124,8 @@ export const ensureInstalled = async (
   for (const { url, file } of missing) await download(url, file, onProgress);
 };
 
-// The engine has no command line options for these settings, so we make a copy of its script file and write the settings into it.
-export const writeJobScript = (job: {
+// The engine has no command line options for these settings, so we take its script and write the settings into it.
+export const buildJobScript = (job: {
   input: string;
   outputPattern: string;
   upscale4x: boolean;
@@ -151,8 +150,5 @@ export const writeJobScript = (job: {
     "image::save(output_path, output)",
     `image::save(output_path, output, quality = ${job.quality})`,
   );
-
-  const file = path.join(os.tmpdir(), `upscayl-imagine-${Date.now()}.dgl`);
-  fs.writeFileSync(file, script);
-  return file;
+  return script;
 };

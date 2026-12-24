@@ -301,6 +301,15 @@ function UpscaylSteps({
       >
         <div className="animate-step-in flex flex-col gap-3">
           <StepHeading step={t("Step 1")} title={t("Select Image")} />
+          {!batchMode && imagePath && (
+            <SelectedImageCard
+              src={"file:///" + sanitizePath(imagePath)}
+              name={getFilenameFromPath(imagePath)}
+              width={dimensions.width}
+              height={dimensions.height}
+              fileSize={fileSize}
+            />
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <StepDropzone
@@ -311,6 +320,7 @@ function UpscaylSteps({
                     : t("Drag & drop an image or folder")
                 }
                 subtitle={t("or click to browse")}
+                collapsed={batchMode || !!imagePath}
                 disabled={!!progress}
                 className={isInputDragging ? undefined : "bg-foreground/1"}
                 onDragEnter={(event) => {
@@ -343,16 +353,6 @@ function UpscaylSteps({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          {!batchMode && imagePath && (
-            <SelectedImageCard
-              src={"file:///" + sanitizePath(imagePath)}
-              name={getFilenameFromPath(imagePath)}
-              width={dimensions.width}
-              height={dimensions.height}
-              fileSize={fileSize}
-            />
-          )}
         </div>
 
         <div className="animate-step-in group flex flex-col gap-3">
@@ -445,7 +445,7 @@ function UpscaylSteps({
                   <FieldGroup>
                     <FieldLabel
                       htmlFor="double-upscayl-toggle"
-                      className="border-foreground/6 bg-foreground/1 text-secondary-foreground hover:bg-foreground/6 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-3.25"
+                      className="border-foreground/6 bg-foreground/1 text-secondary-foreground has-data-checked:border-foreground/6 has-data-checked:bg-foreground/1 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-3.25 dark:has-data-checked:border-foreground/6 dark:has-data-checked:bg-foreground/1"
                     >
                       <Field orientation="horizontal" className="items-start">
                         <FieldContent>
@@ -456,12 +456,6 @@ function UpscaylSteps({
                           <FieldDescription className="max-w-full pl-6 text-xs leading-snug whitespace-normal">
                             {t("Runs upscayl twice on your image.")}
                           </FieldDescription>
-                          {doubleUpscayl && (
-                            <p className="flex items-start gap-2 pt-2 pl-6 text-xs text-amber-600 dark:text-amber-400">
-                              <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0" />
-                              {t("Much slower, and may struggle above 4X.")}
-                            </p>
-                          )}
                         </FieldContent>
                         <Switch
                           id="double-upscayl-toggle"
@@ -472,6 +466,12 @@ function UpscaylSteps({
                           }}
                         />
                       </Field>
+                      {doubleUpscayl && (
+                        <p className="-mt-2 flex items-start gap-2 px-3.25 pb-2.5 text-xs text-amber-600 dark:text-amber-400">
+                          <TriangleAlertIcon className="mx-px mt-0.5 size-3.5 shrink-0" />
+                          {t("Slow and may degrade performance above 4x.")}
+                        </p>
+                      )}
                     </FieldLabel>
                   </FieldGroup>
                 )}
@@ -480,14 +480,13 @@ function UpscaylSteps({
                 <SelectImageScale scale={scale} setScale={setScale} hideInfo />
               </div>
 
-              <div className="flex flex-col gap-2 rounded-2xl border border-foreground/6 bg-foreground/1 p-3 [&_button[data-variant=outline]]:border-foreground/10 [&_button[data-variant=outline]]:bg-white [&_button[data-variant=outline]]:shadow-sm dark:[&_button[data-variant=outline]]:border-foreground/15 dark:[&_button[data-variant=outline]]:bg-foreground/8">
+              <div className="flex flex-col gap-2 rounded-2xl border border-foreground/6 bg-foreground/1 p-3">
                 <span className="flex w-fit items-center gap-2 px-px text-sm font-medium capitalize">
                   <FileImageIcon className="size-4 text-muted-foreground" />
                   {t("SAVE IMAGE AS").toLowerCase()}
                 </span>
 
                 <SelectImageFormat
-                  batchMode={batchMode}
                   saveImageAs={saveImageAs}
                   setExportType={setExportType}
                   hideLabel

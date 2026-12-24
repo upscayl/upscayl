@@ -231,7 +231,6 @@ export const historyPage = ({
     upscayl: "kind = 'upscale'",
     "batch-upscayl": "batch_id IS NOT NULL",
     "remove-background": "kind = 'bg_remove'",
-    recent: "kind = 'bg_remove'",
   };
   if (
     !Object.keys(filters).includes(filter) ||
@@ -243,18 +242,15 @@ export const historyPage = ({
     throw new Error("Invalid history query");
   }
 
-  const limit = filter === "recent" ? 6 : 20;
-  const total =
-    filter === "recent"
-      ? limit
-      : db
-          .prepare<{ batchId?: string }, { total: number }>(
-            batchId
-              ? "SELECT COUNT(*) AS total FROM runs WHERE batch_id = @batchId AND output_path <> ''"
-              : `SELECT COUNT(DISTINCT COALESCE(batch_id, id)) AS total FROM runs
+  const limit = 20;
+  const total = db
+    .prepare<{ batchId?: string }, { total: number }>(
+      batchId
+        ? "SELECT COUNT(*) AS total FROM runs WHERE batch_id = @batchId AND output_path <> ''"
+        : `SELECT COUNT(DISTINCT COALESCE(batch_id, id)) AS total FROM runs
          WHERE ${filters[filter]} AND output_path <> ''`,
-          )
-          .get({ batchId })!.total;
+    )
+    .get({ batchId })!.total;
   const direction = sorting === "oldest" ? "ASC" : "DESC";
   const where = batchId
     ? "batch_id = @batchId"

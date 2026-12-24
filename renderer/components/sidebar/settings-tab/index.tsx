@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useAtom, useAtomValue } from "jotai";
 import { showSettingsDialogAtom } from "@/atoms/toggle-settings";
 import { settingsCategoryAtom } from "@/atoms/settings-category-atom";
@@ -50,6 +50,16 @@ function SettingsTab({
   const [showSettings, setShowSettings] = useAtom(showSettingsDialogAtom);
   const activeCategory = useAtomValue(settingsCategoryAtom);
   const t = useAtomValue(translationAtom);
+
+  useEffect(() => {
+    const openSettings = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key !== ",") return;
+      event.preventDefault();
+      setShowSettings(true);
+    };
+    window.addEventListener("keydown", openSettings);
+    return () => window.removeEventListener("keydown", openSettings);
+  }, [setShowSettings]);
 
   const renderSection = () => {
     switch (activeCategory) {

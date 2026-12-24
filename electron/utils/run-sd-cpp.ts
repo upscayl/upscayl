@@ -1,14 +1,19 @@
-import { spawn } from "child_process";
 import { nativeImage, type BrowserWindow } from "electron";
 import fs from "fs";
-import os from "os";
 import path from "path";
+import { setTimeout as sleep } from "timers/promises";
 import { ELECTRON_COMMANDS } from "../../common/electron-commands";
 import type { ImageFormat } from "../types/types";
-import { setChildProcesses, setStopped, stopped } from "./config-variables";
+import { setStopped, stopped } from "./config-variables";
 import finishUpscale from "./finish-upscale";
 import logit from "./logit";
-import { ensureInstalled, findSdCli, writeJobScript } from "./sd-cpp";
+import { buildJobScript, ensureInstalled } from "./sd-cpp";
+import {
+  getSdWorkRoot,
+  startSdServer,
+  stopSdServer,
+  stopSdServerAfter,
+} from "./sd-server";
 
 // The engine upscales the picture one square piece (a "tile") at a time. The progress percent is finished tiles divided by total tiles, so we need the total before it starts. The engine's script, upscale.dgl, decides how the picture is cut. The math below is a copy of its "side", "stride", "cols" and "rows". If a newer engine version cuts tiles differently, update this or the percent is wrong.
 const countTiles = (imagePath: string, factor: number) => {
@@ -29,6 +34,7 @@ const runSdCppUpscale = async (job: {
   saveImageAs: ImageFormat;
   compression: string;
   keepMetadata: boolean;
+  keepModelMinutes: number;
 }) => {
   const { mainWindow } = job;
   const showPercent = (percent: string) =>
@@ -48,26 +54,21 @@ const runSdCppUpscale = async (job: {
   if (stopped) return;
 
   const factor = Number(job.scale) > 2 ? 4 : 2;
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "upscayl-imagine-"));
-  const script = writeJobScript({
-    input: job.imagePath,
+  const workDir = fs.mkdtempSync(path.join(getSdWorkRoot(), "job-"));
+  const input = path.join(workDir, `input${path.extname(job.imagePath)}`);
+  fs.copyFileSync(job.imagePath, input);
+  const source = buildJobScript({
+    input,
     outputPattern: path.join(workDir, `out_%05d.${job.saveImageAs}`),
     upscale4x: factor === 4,
     quality: Math.max(1, 100 - Number(job.compression)),
   });
-
-  const cli = findSdCli()!;
-  const args = ["-M", "dgl", "--script", script];
-  logit("📢 sd.cpp command:", cli, args);
-  const child = spawn(cli, args, { cwd: path.dirname(cli) });
-  setChildProcesses({ process: child, kill: () => child.kill() });
 
   const totalTiles = countTiles(job.imagePath, factor);
   let doneTiles = 0;
   let lastLog = "";
   const readLog = (data: Buffer) => {
     lastLog = data.toString();
-    logit(lastLog);
     const finished = lastLog.match(/vae_decode completed/g)?.length;
     if (!finished) return;
     doneTiles += finished;
@@ -75,22 +76,38 @@ const runSdCppUpscale = async (job: {
     mainWindow.setProgressBar(percent / 100);
     showPercent(`${percent.toFixed(2)}%`);
   };
-  child.stdout.on("data", readLog);
-  child.stderr.on("data", readLog);
-  child.on("error", (error) => (lastLog = error.message));
 
-  child.on("close", async (code) => {
-    const [result] = fs.readdirSync(workDir);
-    const succeeded = !stopped && code === 0 && result;
-    if (succeeded) {
-      fs.copyFileSync(path.join(workDir, result), job.outFile);
+  try {
+    const server = await startSdServer();
+    server.process.stdout.on("data", readLog);
+    server.process.stderr.on("data", readLog);
+    try {
+      let status = await server.request("/dgl/jobs", { source });
+      const { id } = status;
+      while (["queued", "generating"].includes(status.status)) {
+        await sleep(500);
+        status = await server.request(`/jobs/${id}`);
+      }
+      if (status.status !== "completed") {
+        throw new Error(status.error?.message);
+      }
+    } finally {
+      server.process.stdout.off("data", readLog);
+      server.process.stderr.off("data", readLog);
     }
-    fs.rmSync(workDir, { recursive: true, force: true });
-    fs.rmSync(script, { force: true });
 
-    if (succeeded) await finishUpscale(mainWindow, job);
-    else if (!stopped) showError(`Upscayl Imagine failed. ${lastLog}`);
-  });
+    const result = fs.readdirSync(workDir).find((file) => /^out_/.test(file))!;
+    fs.copyFileSync(path.join(workDir, result), job.outFile);
+    stopSdServerAfter(job.keepModelMinutes);
+    await finishUpscale(mainWindow, job);
+  } catch (error) {
+    // A failed server may be in a bad state, for example out of memory, so the next upscale starts a new one.
+    stopSdServer();
+    const message = error instanceof Error ? error.message : "";
+    if (!stopped) showError(`Upscayl Imagine failed. ${message} ${lastLog}`);
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true });
+  }
 };
 
 export default runSdCppUpscale;

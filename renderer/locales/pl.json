@@ -335,7 +335,7 @@
   "Full screen": "Pełny ekran",
   "Exit full screen": "Zamknij pełny ekran",
   "Runs upscayl twice on your image.": "Uruchamia Upscayl dwukrotnie na obrazie.",
-  "Much slower, and may struggle above 4X.": "Znacznie wolniej i mogą wystąpić problemy powyżej 4X.",
+  "Slow and may degrade performance above 4x.": "Znacznie wolniej i mogą wystąpić problemy powyżej 4X.",
   "Recent": "Ostatnie",
   "Send a cutout to Upscayl to make it bigger.": "Wyślij wycięcie do Upscayl, aby je powiększyć.",
   "Use “Show original” to compare before and after.": "Użyj „Pokaż oryginał”, aby porównać przed i po.",

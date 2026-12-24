@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { sanitizePath } from "@common/sanitize-path";
 import { useCallback, useState } from "react";
-import DimmedCopy from "./dimmed-copy";
 
 const ImageViewer = ({
   imagePath,
@@ -33,7 +32,6 @@ const ImageViewer = ({
 
   return (
     <div className="compare-slider-group relative size-full overflow-hidden">
-      {dimmed && <DimmedCopy imageUrl={"file:///" + sanitizePath(imagePath)} />}
       <img
         src={"file:///" + sanitizePath(imagePath)}
         onLoad={(e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -50,7 +48,8 @@ const ImageViewer = ({
           ["--zoom-scale" as string]: `${(Number(zoomAmount) || 100) / 100}`,
         }}
         className={cn(
-          "slider-zoom size-full bg-background bg-linear-to-br object-contain transition-transform",
+          "slider-zoom size-full object-contain transition-transform",
+          dimmed && "invisible",
           className,
         )}
       />

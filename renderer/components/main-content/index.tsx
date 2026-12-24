@@ -31,6 +31,7 @@ import HolographicLoader from "./holographic-loader";
 import InstructionsCard from "./instructions-card";
 import LensViewer from "./lens-view";
 import ImageViewer from "./image-viewer";
+import DimmedCopy from "./dimmed-copy";
 import useTranslation from "../hooks/use-translation";
 import SliderView from "./slider-view";
 import { cn } from "@/lib/utils";
@@ -469,6 +470,12 @@ const MainContent = ({
                 : batchFolderPath.length > 0 && batchImagePaths.length > 0,
             })}
           >
+            {(batchMode ? selectedBatchImage : imagePath) && (
+              <DimmedCopy
+                imageUrl={`file:///${sanitizePath(batchMode ? selectedBatchImage : imagePath)}`}
+              />
+            )}
+
             {progress.length === 0 && (
               <ToolBar
                 zoomAmount={zoomAmount}

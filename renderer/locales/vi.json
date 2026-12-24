@@ -335,7 +335,7 @@
   "Full screen": "Toàn màn hình",
   "Exit full screen": "Thoát toàn màn hình",
   "Runs upscayl twice on your image.": "Chạy Upscayl hai lần trên ảnh của bạn.",
-  "Much slower, and may struggle above 4X.": "Chậm hơn nhiều và có thể gặp khó khăn trên 4X.",
+  "Slow and may degrade performance above 4x.": "Chậm hơn nhiều và có thể gặp khó khăn trên 4X.",
   "Recent": "Gần đây",
   "Send a cutout to Upscayl to make it bigger.": "Gửi ảnh đã tách nền sang Upscayl để phóng to.",
   "Use “Show original” to compare before and after.": "Dùng “Hiện ảnh gốc” để so sánh trước và sau.",

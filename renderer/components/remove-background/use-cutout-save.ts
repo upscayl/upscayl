@@ -11,11 +11,9 @@ export function useCutoutSave({
   sourcePath,
   outputDir,
   fileName,
-  fromHistory,
   look,
   renderResultData,
 }: SaveRemoveBackgroundPayload & {
-  fromHistory: boolean;
   look: string;
   renderResultData: () => Promise<Uint8Array | undefined>;
 }) {
@@ -57,11 +55,11 @@ export function useCutoutSave({
     setSavedPath("");
     setSavedLook("");
     // Only a newly generated cutout triggers an automatic save.
-    if (!fromHistory) void saveResult(true);
+    void saveResult(true);
     return () => {
       request.current++;
     };
-  }, [sourcePath, fromHistory]);
+  }, [sourcePath]);
 
   return {
     saveState,

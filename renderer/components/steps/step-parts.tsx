@@ -46,7 +46,7 @@ export const StepHeading = ({
   title: string;
   children?: React.ReactNode;
 }) => (
-  <div className="step-heading flex items-center gap-2 text-sm">
+  <div className="step-heading flex items-center gap-2 text-base">
     <span className="max-w-full rounded-lg bg-foreground/10 px-2 leading-snug font-medium wrap-break-word">
       {step}
     </span>
@@ -59,9 +59,11 @@ export const StepDropzone = ({
   isDragging,
   title,
   subtitle,
+  collapsed = false,
   className,
   ...props
 }: React.ComponentProps<"button"> & {
+  collapsed?: boolean;
   isDragging: boolean;
   title: string;
   subtitle: string;
@@ -77,37 +79,45 @@ export const StepDropzone = ({
       isDragging
         ? "border-primary bg-primary/5"
         : "border-border bg-muted/50 hover:border-primary/50 hover:bg-muted/80",
+      collapsed && "h-11 flex-row gap-2 rounded-2xl",
       className,
     )}
   >
     <GallerySend
       className={cn(
-        "size-10 text-muted-foreground transition-colors",
+        "size-10 shrink-0 text-muted-foreground transition-colors",
         "group-hover:text-foreground",
+        collapsed && "size-5",
         isDragging && "text-primary",
       )}
       strokeWidth={1.65}
     />
 
-    <div className="flex flex-col items-center gap-1">
-      <span className="text-sm font-semibold tracking-tight">{title}</span>
+    <div className="flex min-w-0 flex-col items-center gap-1">
+      <span className="max-w-full truncate text-sm font-semibold tracking-tight">
+        {title}
+      </span>
 
-      <span className="text-xs text-muted-foreground">{subtitle}</span>
+      {!collapsed && (
+        <span className="text-xs text-muted-foreground">{subtitle}</span>
+      )}
     </div>
 
-    <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-3 py-1">
-      <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-        PNG
-      </span>
-      <span className="text-muted-foreground/40">·</span>
-      <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-        JPG
-      </span>
-      <span className="text-muted-foreground/40">·</span>
-      <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-        WEBP
-      </span>
-    </div>
+    {!collapsed && (
+      <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-3 py-1">
+        <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+          PNG
+        </span>
+        <span className="text-muted-foreground/40">·</span>
+        <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+          JPG
+        </span>
+        <span className="text-muted-foreground/40">·</span>
+        <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+          WEBP
+        </span>
+      </div>
+    )}
   </button>
 );
 

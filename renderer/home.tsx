@@ -38,6 +38,8 @@ import RemoveBackground, {
   type RemoveBackgroundStatus,
 } from "./components/remove-background";
 
+const TABS: AppTab[] = ["home", "remove-background", "history"];
+
 const Home = () => {
   const store = useStore();
   const t = useAtomValue(translationAtom);
@@ -433,6 +435,15 @@ const Home = () => {
     setUpscaledBatchFolderPath("");
   };
 
+  // The screens sit on top of each other, and the inactive ones wait above or below, in the same order as the side menu.
+  const screenClass = (tab: AppTab) =>
+    cn(
+      "absolute inset-0 transition-[translate,visibility] duration-600 ease-[cubic-bezier(0.76,0,0.24,1)] will-change-[translate] motion-reduce:transition-none",
+      tab !== activeTab && "invisible",
+      TABS.indexOf(tab) < TABS.indexOf(activeTab) && "-translate-y-full",
+      TABS.indexOf(tab) > TABS.indexOf(activeTab) && "translate-y-full",
+    );
+
   if (isLoading) {
     return (
       <UpscaylSVGLogo className="absolute top-1/2 left-1/2 w-36 -translate-x-1/2 -translate-y-1/2 animate-pulse" />
@@ -455,59 +466,53 @@ const Home = () => {
           />
         </Sidenav>
         <div className="size-full min-h-0 p-2 pl-0">
-          <div
-            className={cn(
-              "flex size-full gap-2",
-              activeTab !== "home" && "hidden",
-            )}
-          >
-            <Sidebar
-              version={version}
-              imagePath={imagePath}
-              dimensions={dimensions}
-              setUpscaledImagePath={setUpscaledImagePath}
-              batchFolderPath={batchFolderPath}
-              setUpscaledBatchFolderPath={setUpscaledBatchFolderPath}
-              selectImageHandler={selectImageHandler}
-              selectFolderHandler={selectFolderHandler}
-              importDroppedPath={importDroppedPath}
-            />
+          <div className="relative size-full overflow-hidden">
+            <div className={cn("flex gap-2", screenClass("home"))}>
+              <Sidebar
+                version={version}
+                imagePath={imagePath}
+                dimensions={dimensions}
+                setUpscaledImagePath={setUpscaledImagePath}
+                batchFolderPath={batchFolderPath}
+                setUpscaledBatchFolderPath={setUpscaledBatchFolderPath}
+                selectImageHandler={selectImageHandler}
+                selectFolderHandler={selectFolderHandler}
+                importDroppedPath={importDroppedPath}
+              />
 
-            <MainContent
-              imagePath={imagePath}
-              resetImagePaths={resetImagePaths}
-              upscaledBatchFolderPath={upscaledBatchFolderPath}
-              setUpscaledBatchFolderPath={setUpscaledBatchFolderPath}
-              setImagePath={setImagePath}
-              validateImagePath={validateImagePath}
-              selectFolderHandler={selectFolderHandler}
-              selectImageHandler={selectImageHandler}
-              importDroppedPath={importDroppedPath}
-              batchFolderPath={batchFolderPath}
-              setBatchFolderPath={setBatchFolderPath}
-              upscaledImagePath={upscaledImagePath}
-              doubleUpscaylCounter={doubleUpscaylCounter}
-              setDimensions={setDimensions}
-              dimensions={dimensions}
-              onSendToRemoveBackground={sendToRemoveBackground}
-              removeBackgroundBusy={removeBgStatus === "processing"}
-            />
+              <MainContent
+                imagePath={imagePath}
+                resetImagePaths={resetImagePaths}
+                upscaledBatchFolderPath={upscaledBatchFolderPath}
+                setUpscaledBatchFolderPath={setUpscaledBatchFolderPath}
+                setImagePath={setImagePath}
+                validateImagePath={validateImagePath}
+                selectFolderHandler={selectFolderHandler}
+                selectImageHandler={selectImageHandler}
+                importDroppedPath={importDroppedPath}
+                batchFolderPath={batchFolderPath}
+                setBatchFolderPath={setBatchFolderPath}
+                upscaledImagePath={upscaledImagePath}
+                doubleUpscaylCounter={doubleUpscaylCounter}
+                setDimensions={setDimensions}
+                dimensions={dimensions}
+                onSendToRemoveBackground={sendToRemoveBackground}
+                removeBackgroundBusy={removeBgStatus === "processing"}
+              />
+            </div>
+            <div className={screenClass("remove-background")}>
+              <RemoveBackground
+                active={activeTab === "remove-background"}
+                incoming={removeBgIncoming}
+                onSendToUpscayl={sendToUpscayl}
+                upscaylBusy={upscaylRunning}
+                onStatusChange={setRemoveBgStatus}
+              />
+            </div>
+            <div className={screenClass("history")}>
+              <History />
+            </div>
           </div>
-          <div
-            className={cn(
-              "size-full",
-              activeTab !== "remove-background" && "hidden",
-            )}
-          >
-            <RemoveBackground
-              active={activeTab === "remove-background"}
-              incoming={removeBgIncoming}
-              onSendToUpscayl={sendToUpscayl}
-              upscaylBusy={upscaylRunning}
-              onStatusChange={setRemoveBgStatus}
-            />
-          </div>
-          {activeTab === "history" && <History />}
         </div>
         {activeTab === "home" && <OnboardingDialog />}
       </div>

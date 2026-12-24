@@ -82,6 +82,11 @@ const CATEGORIES: {
       { id: "tile-size", label: "Tile Size", keywords: "memory vram" },
       { id: "tta-mode", label: "TTA Mode", keywords: "test time augmentation" },
       {
+        id: "keep-model",
+        label: "Keep Imagine loaded",
+        keywords: "unload ram",
+      },
+      {
         id: "custom-models-folder",
         label: "Custom Models Folder",
         keywords: "import model path",

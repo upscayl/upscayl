@@ -32,7 +32,7 @@ export default function Header({
             <span
               aria-hidden
               className={cn(
-                "logo-halo absolute -inset-[3px] hidden rounded-[13px] group-hover:block group-focus-visible:block",
+                "logo-haloabsolute -inset-[3px] hidden rounded-[13px] group-hover:block group-focus-visible:block",
                 reduceAnimations && "lens-glow-still",
               )}
             />
@@ -40,20 +40,23 @@ export default function Header({
               src="./icon.png"
               className="absolute -inset-1 size-10 max-w-none"
             />
-            <span
+            {/* <span
               aria-hidden
               className={cn(
                 "lens-glow lens-glow-thin absolute -inset-px hidden rounded-[10px] group-hover:block group-focus-visible:block before:hidden",
                 reduceAnimations && "lens-glow-still",
               )}
-            />
+            /> */}
           </span>
-          <div className="flex items-center justify-start gap-1">
+          <div className="group flex items-center justify-start gap-1">
             <h1 className="text-lg font-medium text-foreground/80">
               {t`Upscayl`}
             </h1>
-            <Badge variant="outline">
-              {version} {FEATURE_FLAGS.APP_STORE_BUILD && "Mac"}
+            <Badge
+              variant="outline"
+              className="-translate-x-5 opacity-0 duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+            >
+              v{version} {FEATURE_FLAGS.APP_STORE_BUILD && "Mac"}
             </Badge>
           </div>
         </div>

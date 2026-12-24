@@ -92,6 +92,7 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
       saveImageAs,
       compression,
       keepMetadata: payload.copyMetadata,
+      keepModelMinutes: payload.keepModelMinutes,
     });
   } else {
     logit(

@@ -84,6 +84,7 @@ const SelectModelDialog = ({
   const models = cloud ? CLOUD_MODELS : Object.values(MODELS);
   const draft = models.find(({ id }) => id === draftModelId);
   const current = models.find(({ id }) => id === selectedModelId);
+  const thumbnailPath = getModelPreviewPaths(selectedModelId).thumbnail;
 
   const previewPaths = draft ? getModelPreviewPaths(draft.id) : null;
   const isBeforePreviewUnavailable =
@@ -129,17 +130,31 @@ const SelectModelDialog = ({
     <div className="flex flex-col gap-4">
       <Button
         variant="outline"
-        className="h-auto min-h-12 min-w-0 justify-start gap-2 rounded-2xl border border-foreground/6 bg-foreground/1 px-3 py-3 text-left whitespace-normal text-secondary-foreground hover:border-foreground/10"
+        className="h-auto min-w-0 justify-start gap-3 rounded-2xl border border-foreground/6 bg-foreground/1 p-2 pr-3 text-left whitespace-normal text-secondary-foreground hover:border-foreground/10"
         size="lg"
         onClick={() => setModelDialogOpen(true)}
       >
-        <BrainIcon className="mt-0.5 size-4 shrink-0 self-start text-muted-foreground" />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5 whitespace-normal">
+        {brokenPreviewPaths.includes(thumbnailPath) ? (
+          <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-foreground/10">
+            <BrainIcon className="size-6 text-muted-foreground" />
+          </span>
+        ) : (
+          <img
+            src={thumbnailPath}
+            alt=""
+            className="size-16 shrink-0 rounded-xl object-cover"
+            onError={() => markPreviewUnavailable(thumbnailPath)}
+          />
+        )}
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="font-semibold wrap-break-word text-foreground">
             {current ? t(current.name) : selectedModelId}
           </span>
+          <span className="line-clamp-2 text-xs font-normal text-muted-foreground">
+            {current ? t(current.description) : "Imported custom model"}
+          </span>
         </span>
-        <ChevronDownIcon className="ml-auto size-4 text-muted-foreground" />
+        <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
       </Button>
 
       <Dialog open={open} onOpenChange={setModelDialogOpen}>

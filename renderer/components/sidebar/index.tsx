@@ -22,6 +22,7 @@ import {
   saveImageAsAtom,
   userStatsAtom,
   ttaModeAtom,
+  keepModelMinutesAtom,
   copyMetadataAtom,
 } from "../../atoms/user-settings-atom";
 import useLogger from "../hooks/use-logger";
@@ -94,6 +95,7 @@ const Sidebar = ({
   const [showSidebar, setShowSidebar] = useAtom(showSidebarAtom);
   const setUserStats = useSetAtom(userStatsAtom);
   const ttaMode = useAtomValue(ttaModeAtom);
+  const keepModelMinutes = useAtomValue(keepModelMinutesAtom);
   const [copyMetadata] = useAtom(copyMetadataAtom);
   const cloudEnhancements = useAtomValue(cloudEnhancementsAtom);
 
@@ -176,6 +178,7 @@ const Sidebar = ({
           tileSize,
           ttaMode,
           copyMetadata,
+          keepModelMinutes,
         };
         if (cloudModel) {
           setProgress(t("Uploading to Upscayl Cloud…"));

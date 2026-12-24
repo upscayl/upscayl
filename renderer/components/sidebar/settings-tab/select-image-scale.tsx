@@ -61,7 +61,7 @@ export function SelectImageScale({
             aria-controls="custom-image-scale"
             className="underline"
             onClick={() => {
-              setShowCustomInput(true);
+              setShowCustomInput(!showCustomInput);
               setCustomScale(isImageScalePreset(scale) ? "" : scale);
             }}
           >
