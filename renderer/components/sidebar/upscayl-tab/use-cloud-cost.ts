@@ -70,7 +70,6 @@ export function useCloudCost(enabled: boolean, settings: CloudEstimate | null) {
     tiers: stale ? undefined : current?.result?.enhancementCredits,
     failed: matching?.expiresAt === 0,
     expired: !!matching && stale,
-    expiresAt: matching?.expiresAt,
     retry,
   };
 }

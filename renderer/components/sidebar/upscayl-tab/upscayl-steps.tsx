@@ -177,7 +177,7 @@ function UpscaylSteps({
     [imagePath, width, height, cloudModel, scale, enhancements],
   );
 
-  const { credits, tiers, failed, expired, expiresAt, retry } = useCloudCost(
+  const { credits, tiers, failed, expired, retry } = useCloudCost(
     needsEstimate && !progress && (!imagePath || !!estimateSettings),
     estimateSettings,
   );
@@ -582,7 +582,7 @@ function UpscaylSteps({
         )}
 
         <StepActionButton
-          disabled={!progress && needsEstimate && credits == null}
+          disabled={!progress && cloud && !imagePath && !batchMode}
           onClick={() => {
             if (progress) {
               if (launching) return;
@@ -598,11 +598,6 @@ function UpscaylSteps({
 
             if (cloud && useCustomWidth) {
               toast.error(t("Disable custom width in Settings to use Cloud."));
-              return;
-            }
-
-            if (needsEstimate && (credits == null || Date.now() >= expiresAt)) {
-              retry();
               return;
             }
 
