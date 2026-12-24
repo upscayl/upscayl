@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
+import { sidenavExpandedAtom } from "@/atoms/user-settings-atom";
 import {
   CornerDownLeftIcon,
   CpuIcon,
@@ -178,6 +179,7 @@ const CommandPalette = ({
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
   const setCategory = useSetAtom(settingsCategoryAtom);
   const [open, setOpen] = useState(false);
+  const expanded = useAtomValue(sidenavExpandedAtom);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -332,6 +334,8 @@ const CommandPalette = ({
     <>
       <NavItem
         label={`${t("Search")} (${isMac ? "⌘" : "Ctrl+"}K)`}
+        text={t("Search")}
+        expanded={expanded}
         icon={AnimatedSearchIcon}
         onClick={() => setOpen(true)}
         variant="outline"

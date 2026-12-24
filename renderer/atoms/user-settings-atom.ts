@@ -114,6 +114,8 @@ export const tileSizeAtom = atomWithStorage<number | null>("tileSize", null);
 // CLIENT SIDE ONLY
 export const showSidebarAtom = atomWithStorage("showSidebar", true);
 
+export const sidenavExpandedAtom = atomWithStorage("sidenavExpanded", false);
+
 export const autoUpdateAtom = atomWithStorage("autoUpdate", true);
 
 export const enableContributionAtom = atomWithStorage(

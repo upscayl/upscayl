@@ -4,11 +4,14 @@ import {
   LayoutDashboard,
   LogIn,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
   Star,
   UserIcon,
   Zap,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { toast } from "sonner";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import {
@@ -16,7 +19,9 @@ import {
   cloudModeAtom,
   desktopCreditsAtom,
   desktopUserAtom,
+  sidenavExpandedAtom,
 } from "@/atoms/user-settings-atom";
+import { cn } from "@/lib/utils";
 import {
   EraserIcon,
   HistoryIcon,
@@ -26,7 +31,7 @@ import {
 
 import { showSettingsDialogAtom } from "@/atoms/toggle-settings";
 import useTranslation from "@/components/hooks/use-translation";
-import NavItem from "@/components/nav-item";
+import NavItem, { NavLabel } from "@/components/nav-item";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +43,9 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
+
+const LEAD_SPRING = { type: "spring", stiffness: 520, damping: 34 } as const;
+const TRAIL_SPRING = { type: "spring", stiffness: 180, damping: 17 } as const;
 
 export type AppTab = "home" | "remove-background" | "history";
 
@@ -52,47 +60,115 @@ const Sidenav = ({
 }) => {
   const t = useTranslation();
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
+  const [expanded, setExpanded] = useAtom(sidenavExpandedAtom);
+
+  const pillRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState<{
+    top: number;
+    bottom: number;
+    dir: number;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const pill = pillRef.current;
+    const active = pill?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!pill || !active) return;
+    const top = active.offsetTop;
+    const bottom = pill.clientHeight - top - active.offsetHeight;
+    setIndicator((prev) => {
+      if (prev && prev.top === top && prev.bottom === bottom) return prev;
+      return { top, bottom, dir: prev ? Math.sign(top - prev.top) : 0 };
+    });
+  }, [activeTab, expanded]);
+
+  const toggleLabel = expanded ? t("Collapse sidebar") : t("Expand sidebar");
 
   return (
-    <nav className="relative flex shrink-0 flex-col items-center justify-between gap-3 py-2 pl-2">
-      <div className="flex flex-col gap-1 rounded-full border border-border/60 bg-card p-1">
+    <nav
+      className={cn(
+        "relative flex shrink-0 flex-col items-center justify-between gap-3 py-2 pl-2 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        expanded ? "w-56" : "w-[62px]",
+      )}
+    >
+      <div
+        ref={pillRef}
+        className="relative isolate flex w-full flex-col gap-2 rounded-[27px] border border-border/60 bg-card p-1.5"
+      >
+        {indicator && (
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-1.5 -z-10 rounded-full bg-primary/20"
+            initial={false}
+            animate={{ top: indicator.top, bottom: indicator.bottom }}
+            transition={{
+              top: indicator.dir < 0 ? LEAD_SPRING : TRAIL_SPRING,
+              bottom: indicator.dir > 0 ? LEAD_SPRING : TRAIL_SPRING,
+            }}
+            style={{ top: indicator.top, bottom: indicator.bottom }}
+          />
+        )}
+        <Button
+          variant="ghost"
+          size="default"
+          aria-label={toggleLabel}
+          aria-expanded={expanded}
+          title={toggleLabel}
+          onClick={() => setExpanded(!expanded)}
+          className={cn(
+            "size-8 justify-center rounded-full border-none p-0 text-muted-foreground hover:bg-transparent! hover:text-foreground focus-visible:ring-0",
+            expanded ? "self-end" : "self-center",
+          )}
+        >
+          {expanded ? (
+            <PanelLeftClose className="size-4.5 shrink-0" />
+          ) : (
+            <PanelLeftOpen className="size-4.5 shrink-0" />
+          )}
+        </Button>
         {children}
         <NavItem
           label={t("Home")}
           icon={HomeIcon}
+          expanded={expanded}
           active={activeTab === "home"}
           onClick={() => onTabChange("home")}
         />
         <NavItem
           label={t("Remove background")}
           icon={EraserIcon}
+          expanded={expanded}
           active={activeTab === "remove-background"}
           onClick={() => onTabChange("remove-background")}
         />
         <NavItem
           label={t("History")}
           icon={HistoryIcon}
+          expanded={expanded}
           active={activeTab === "history"}
           onClick={() => onTabChange("history")}
         />
       </div>
 
-      <div className="flex flex-col gap-2 rounded-full border border-border/60 bg-card p-1">
+      <div
+        className={cn(
+          "flex w-full flex-col gap-2 rounded-[27px] border border-border/60 bg-card p-1.5",
+        )}
+      >
         <NavItem
           label={t("Settings")}
           icon={SettingsIcon}
+          expanded={expanded}
           onClick={() => setShowSettings(true)}
         />
 
-        <AccountMenu />
+        <AccountMenu expanded={expanded} />
       </div>
     </nav>
   );
 };
 
-function AccountMenu() {
+function AccountMenu({ expanded }: { expanded?: boolean }) {
   const t = useTranslation();
-  const setShowSettings = useSetAtom(showSettingsDialogAtom);
   const [user, setUser] = useAtom(desktopUserAtom);
   const setCloud = useSetAtom(cloudModeAtom);
 
@@ -113,6 +189,23 @@ function AccountMenu() {
   };
 
   const getMoreCredits = () => openCloudPage("/pricing?tab=payg");
+
+  const accountSummary = (
+    <NavLabel show={!!expanded}>
+      <span className="flex flex-col leading-tight">
+        <span className="truncate">
+          {user
+            ? user.displayName || user.email?.split("@")[0] || t("Upscayl user")
+            : t("Log In")}
+        </span>
+        {user && typeof credits === "number" && (
+          <span className="truncate text-xs text-muted-foreground">
+            {credits.toLocaleString()} {t("credits")}
+          </span>
+        )}
+      </span>
+    </NavLabel>
+  );
 
   const loadAccount = async () => {
     const account = await window.electron.invoke(
@@ -193,9 +286,9 @@ function AccountMenu() {
           <button
             type="button"
             aria-label={t("Account and settings")}
-            className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex w-full items-center rounded-full text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <Avatar className="size-10 p-1">
+            <Avatar className="size-10 shrink-0 p-1">
               <AvatarImage
                 src={user.photoURL}
                 alt=""
@@ -205,15 +298,17 @@ function AccountMenu() {
                 <UserIcon className="size-5" />
               </AvatarFallback>
             </Avatar>
+            {accountSummary}
           </button>
         ) : (
           <Button
             variant="outline"
-            size="icon-lg"
-            className="rounded-full"
+            size="default"
+            className="h-10 w-full justify-start gap-0 rounded-full px-[11px]"
             aria-label={t("Account and settings")}
           >
-            <UserIcon className="size-5" />
+            <UserIcon className="size-5 shrink-0" />
+            {accountSummary}
           </Button>
         )}
       </DropdownMenuTrigger>
@@ -287,10 +382,6 @@ function AccountMenu() {
           </>
         )}
 
-        <DropdownMenuItem onSelect={() => setShowSettings(true)}>
-          <SettingsIcon className="size-4" />
-          {t("Settings")}
-        </DropdownMenuItem>
         <DropdownMenuItem disabled={busy} onSelect={handleAuth}>
           {user ? <LogOut /> : <LogIn />}
           {busy ? t("Please wait…") : user ? t("Log Out") : t("Log In")}
@@ -315,14 +406,6 @@ function AccountMenu() {
                     : t("Manage Plan")}
               </DropdownMenuItem>
             )}
-
-            <DropdownMenuItem
-              onSelect={getMoreCredits}
-              className="justify-center rounded-2xl border font-medium"
-            >
-              <Zap />
-              {t("Get More Credits")}
-            </DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>
