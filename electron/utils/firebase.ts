@@ -61,9 +61,7 @@ export const cloudOrigin = app.isPackaged
   ? "https://upscayl.org"
   : "http://localhost:3000";
 
-export const functionsUrl = app.isPackaged
-  ? "https://us-central1-upscayl-cloud.cloudfunctions.net"
-  : "http://127.0.0.1:5001/upscayl-cloud-dev/us-central1";
+export const functionsUrl = `https://us-central1-${cloud.options.projectId}.cloudfunctions.net`;
 
 const estimate = httpsCallableFromURL<
   CloudEstimate | { tiersOnly: true },
