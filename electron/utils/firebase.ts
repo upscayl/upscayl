@@ -2,13 +2,9 @@ import { app } from "electron";
 import { initializeApp } from "firebase/app";
 import { initializeAuth, signOut, type User } from "firebase/auth";
 import { doc, getFirestore, onSnapshot, updateDoc } from "firebase/firestore";
-import { getFunctions, httpsCallableFromURL } from "firebase/functions";
 import { AuthPersistence } from "./auth-persistence";
-import type {
-  CloudEstimate,
-  CloudEstimateResult,
-  DesktopCredits,
-} from "../../common/types/types";
+import { getCloudPricing } from "../../common/calculate-image-credits";
+import type { DesktopCredits } from "../../common/types/types";
 
 const cloud = initializeApp(
   app.isPackaged
@@ -62,47 +58,6 @@ export const cloudOrigin = app.isPackaged
   : "http://localhost:3000";
 
 export const functionsUrl = `https://us-central1-${cloud.options.projectId}.cloudfunctions.net`;
-
-const estimate = httpsCallableFromURL<
-  CloudEstimate | { tiersOnly: true },
-  CloudEstimateResult
->(getFunctions(cloud), `${functionsUrl}/estimateTaskCredits`, {
-  timeout: 10000,
-});
-
-export async function estimateTaskCredits(settings: CloudEstimate | null) {
-  const user = auth.currentUser;
-
-  if (!user) throw new Error("Sign in to estimate credits.");
-
-  const { data } = await estimate(
-    settings
-      ? {
-          width: settings.width,
-          height: settings.height,
-          model: settings.model,
-          scale: settings.scale,
-          enhanceFace: settings.enhanceFace,
-          restoreDetails: settings.restoreDetails,
-        }
-      : { tiersOnly: true },
-  );
-
-  const { credits, enhancementCredits } = data;
-
-  if (
-    auth.currentUser !== user ||
-    (settings &&
-      (credits === null || !Number.isSafeInteger(credits) || credits < 1)) ||
-    ![enhancementCredits.pro, enhancementCredits.max].every(
-      (cost) => Number.isSafeInteger(cost) && cost >= 0,
-    )
-  ) {
-    throw new Error("Cloud estimate unavailable.");
-  }
-
-  return data;
-}
 
 export async function getDesktopUser() {
   await auth.authStateReady();
@@ -167,10 +122,7 @@ export function watchDesktopCredits(
         credits: (profile.credits ?? 0) + (profile.extraCredits ?? 0),
         planStatus: profile.isOnTrial ? "on trial" : status,
         planAction: needsPaymentFix ? "fix" : canUpgrade ? "upgrade" : "manage",
-        canUseEnhancements: Boolean(
-          !profile.isOnTrial &&
-          (profile.subscribed || profile.extraCredits > 0),
-        ),
+        ...getCloudPricing(profile),
       });
     },
     () => send({ credits: null, canUseEnhancements: false }),

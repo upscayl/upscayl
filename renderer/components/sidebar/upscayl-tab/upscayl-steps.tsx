@@ -4,6 +4,7 @@ import useLogger from "../../hooks/use-logger";
 import {
   savedOutputPathAtom,
   cloudModeAtom,
+  desktopCreditsAtom,
   desktopUserAtom,
   cloudEnhancementsAtom,
   selectedModelIdAtom,
@@ -18,8 +19,10 @@ import {
 import { FEATURE_FLAGS } from "@common/feature-flags";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import { CLOUD_MODELS } from "@common/models-list";
-import type { CloudEstimate } from "@common/types/types";
-import { useCloudCost } from "./use-cloud-cost";
+import {
+  calculateImageCredits,
+  ENHANCEMENT_CREDITS,
+} from "@common/calculate-image-credits";
 import { toast } from "sonner";
 import { translationAtom } from "@/atoms/translations-atom";
 import { SelectImageScale } from "../settings-tab/select-image-scale";
@@ -48,7 +51,6 @@ import {
   useIconHover,
 } from "@/components/animated-icons";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   IMAGE_OPTION_TABS,
   SelectImageFormat,
@@ -160,37 +162,24 @@ function UpscaylSteps({
   const useCustomWidth = useAtomValue(useCustomWidthAtom);
 
   const { width, height } = dimensions;
-  const needsEstimate = cloud && !batchMode && !useCustomWidth;
-
-  const estimateSettings = React.useMemo<CloudEstimate | null>(
-    () =>
-      imagePath && width && height
-        ? {
-            width,
-            height,
-            model: cloudModel,
-            scale: Number(scale),
-            enhanceFace: enhancements?.enhanceFace ?? "off",
-            restoreDetails: enhancements?.restoreDetails ?? "off",
-          }
-        : null,
-    [imagePath, width, height, cloudModel, scale, enhancements],
-  );
-
-  const { credits, tiers, failed, expired, retry } = useCloudCost(
-    needsEstimate && !progress && (!imagePath || !!estimateSettings),
-    estimateSettings,
-  );
+  const profile = useAtomValue(desktopCreditsAtom);
 
   const logit = useLogger();
   const t = useAtomValue(translationAtom);
 
   const estimateLabel = () => {
-    if (expired) return t("Estimate expired");
-    if (failed) return t("Estimate unavailable");
+    if (!width || !height) return t("Waiting for image dimensions…");
+    if (!profile) return t("Loading credits…");
+    if (!profile.maxOutputResolution) return t("Estimate unavailable");
 
-    if (!estimateSettings) return t("Waiting for image dimensions…");
-    if (credits == null) return t("Estimating…");
+    const credits = calculateImageCredits({
+      width,
+      height,
+      scale: Number(scale),
+      model: cloudModel,
+      maxOutputResolution: profile.maxOutputResolution,
+      ...enhancements,
+    });
 
     return `${credits} ${t(credits === 1 ? "credit" : "credits")}`;
   };
@@ -387,7 +376,7 @@ function UpscaylSteps({
                           : t("Detail Recovery");
 
                       const tier = enhancements?.[key] ?? "off";
-                      const cost = tier === "off" ? undefined : tiers?.[tier];
+                      const cost = ENHANCEMENT_CREDITS[tier];
 
                       return (
                         <div key={key} className="flex flex-col gap-1.5">
@@ -395,7 +384,7 @@ function UpscaylSteps({
                             <span className="text-sm font-medium">{label}</span>
 
                             <AnimatePresence mode="wait">
-                              {cost !== undefined && (
+                              {cost > 0 && (
                                 <motion.span
                                   key={tier}
                                   className="inline-flex"
@@ -559,25 +548,14 @@ function UpscaylSteps({
       <div className="animate-step-in flex shrink-0 flex-col gap-2">
         <p className="step-heading sr-only">{t("Step 4")}</p>
 
-        {needsEstimate && !progress && (imagePath || failed || expired) && (
+        {cloud && !batchMode && !useCustomWidth && !progress && imagePath && (
           <div
             className="inline-flex items-center justify-center pt-2 text-xs"
             aria-live="polite"
           >
-            {imagePath && (
-              <>
-                <span className="text-muted-foreground">{t("1 image")}</span>
-                <DotIcon className="size-5 text-muted-foreground" />
-              </>
-            )}
-
+            <span className="text-muted-foreground">{t("1 image")}</span>
+            <DotIcon className="size-5 text-muted-foreground" />
             <span className="font-semibold">{estimateLabel()}</span>
-
-            {(failed || expired) && (
-              <Button size="xs" variant="link" onClick={retry}>
-                {expired ? t("Refresh") : t("Retry")}
-              </Button>
-            )}
           </div>
         )}
 

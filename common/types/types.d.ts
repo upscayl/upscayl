@@ -2,6 +2,7 @@ import { ImageFormat } from "@electron/types/types";
 
 export type DesktopCredits = {
   credits: number | null;
+  maxOutputResolution?: number;
   planStatus?: string;
   planAction?: "upgrade" | "manage" | "fix";
   canUseEnhancements: boolean;
@@ -39,18 +40,6 @@ export type EnhancementTier = "off" | "pro" | "max";
 export type CloudEnhancements = {
   enhanceFace: EnhancementTier;
   restoreDetails: EnhancementTier;
-};
-
-export type CloudEstimate = CloudEnhancements & {
-  width: number;
-  height: number;
-  model: string;
-  scale: number;
-};
-
-export type CloudEstimateResult = {
-  credits: number | null;
-  enhancementCredits: Record<EnhancementTier, number>;
 };
 
 export type ImageUpscaylPayload = {
