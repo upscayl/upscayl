@@ -103,7 +103,7 @@ const Sidebar = ({
     if (imagePath !== "" || batchFolderPath !== "") {
       setProgress(t("APP.PROGRESS.WAIT_TITLE"));
       // Double Upscayl
-      if (doubleUpscayl) {
+      if (!batchMode && doubleUpscayl) {
         window.electron.send<DoubleUpscaylPayload>(
           ELECTRON_COMMANDS.DOUBLE_UPSCAYL,
           {
