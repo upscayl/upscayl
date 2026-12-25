@@ -18,9 +18,9 @@ import {
   desktopUserAtom,
 } from "@/atoms/user-settings-atom";
 import {
+  EraserIcon,
   HistoryIcon,
   HomeIcon,
-  ImageOffIcon,
   SettingsIcon,
 } from "@/components/animated-icons";
 
@@ -65,7 +65,7 @@ const Sidenav = ({
         />
         <NavItem
           label={t("Remove background")}
-          icon={ImageOffIcon}
+          icon={EraserIcon}
           active={activeTab === "remove-background"}
           onClick={() => onTabChange("remove-background")}
         />
