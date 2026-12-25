@@ -16,6 +16,7 @@ const locales = {
   uk: "Українська",
   ja: "日本語",
   zh: "简体中文",
+  zhTW: "繁體中文（台灣）",
   es: "Español",
   fr: "Français",
   de: "Deutsch",
