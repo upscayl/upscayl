@@ -100,10 +100,13 @@ const Sidebar = ({
     logit("🔄 Resetting Upscaled Image Path");
     setUpscaledImagePath("");
     setUpscaledBatchFolderPath("");
-    if (imagePath !== "" || batchFolderPath !== "") {
+    const hasRequiredInput = batchMode
+      ? batchFolderPath !== ""
+      : imagePath !== "";
+    if (hasRequiredInput) {
       setProgress(t("APP.PROGRESS.WAIT_TITLE"));
       // Double Upscayl
-      if (doubleUpscayl) {
+      if (!batchMode && doubleUpscayl) {
         window.electron.send<DoubleUpscaylPayload>(
           ELECTRON_COMMANDS.DOUBLE_UPSCAYL,
           {
@@ -155,7 +158,7 @@ const Sidebar = ({
           ...prev,
           totalUpscayls: prev.totalUpscayls + 1,
           lastUsedAt: new Date().getTime(),
-          batchUpscayls: prev.doubleUpscayls + 1,
+          batchUpscayls: prev.batchUpscayls + 1,
         }));
         logit("🏁 FOLDER_UPSCAYL");
       } else {
