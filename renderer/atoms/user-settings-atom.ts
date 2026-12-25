@@ -98,6 +98,7 @@ export const keepModelMinutesAtom = atomWithStorage("keepModelMinutes", 5);
 export type ViewType = "slider" | "lens";
 
 export const viewTypeAtom = atom<ViewType>("slider");
+export const historyViewTypeAtom = atom<ViewType>("slider");
 
 export const lensSizeAtom = atomWithStorage<number>("lensSize", 100);
 

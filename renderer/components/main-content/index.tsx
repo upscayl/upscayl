@@ -479,15 +479,18 @@ const MainContent = ({
 
             {progress.length === 0 && (
               <ToolBar
+                viewAtom={viewTypeAtom}
                 zoomAmount={zoomAmount}
                 setZoomAmount={setZoomAmount}
                 resetImagePaths={resetImagePaths}
                 maximize={maximize}
                 setMaximize={setMaximize}
-                hasImage={imagePath.length > 0 || selectedBatchImage.length > 0}
+                hasImage={!!previewPath}
                 hasUpscayledImage={
-                  sanitizedUpscaledImagePath.length > 0 ||
-                  selectedUpscayldBatchImage.length > 0
+                  !!previewPath &&
+                  !!(batchMode
+                    ? selectedUpscayldBatchImage
+                    : sanitizedUpscaledImagePath)
                 }
                 onSendToRemoveBackground={
                   onSendToRemoveBackground &&

@@ -210,7 +210,6 @@ function createLucideAnimatedIcon(
   return Icon;
 }
 
-
 const DRAW: Variants = {
   normal: { pathLength: 1, opacity: 1 },
   animate: { opacity: [0, 1], pathLength: [0, 1] },
@@ -488,7 +487,6 @@ export const MonitorCogIcon = createSvgIcon(
   ),
   StaticMonitorCogIcon,
 );
-
 
 export const SearchIcon = createSvgIcon(
   "SearchIcon",
@@ -1139,7 +1137,6 @@ export const CopyCheckIcon = createSvgIcon(
   StaticCopyCheckIcon,
 );
 
-
 const SHAKE_TRANSITION: Transition = { duration: 0.5, ease: "easeInOut" };
 
 const shake: Variants = {
@@ -1570,8 +1567,8 @@ export const Settings2Icon = createSvgIcon(
 const DOWNLOAD_ARROW: Variants = {
   normal: { y: 0 },
   animate: {
-    y: [0, 2.5, 0],
-    transition: { duration: 0.5, ease: "easeInOut" },
+    y: 2,
+    transition: { type: "spring", stiffness: 200, damping: 10, mass: 1 },
   },
 };
 

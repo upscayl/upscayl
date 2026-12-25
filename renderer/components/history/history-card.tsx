@@ -6,7 +6,6 @@ import dayjs from "dayjs";
 import { toast } from "sonner";
 import type { CloudHistoryItem } from "@common/types/types";
 import {
-  DownloadIcon,
   HistoryIcon,
   LoaderCircleIcon,
   FolderIcon,
@@ -47,6 +46,7 @@ import useTranslation from "../hooks/use-translation";
 import { HistoryViewer } from "./history-viewer";
 import { imageUrl } from "./image-utils";
 import { Separator } from "../ui/separator";
+import { DownloadIcon, useIconHover } from "../animated-icons";
 
 const cardEntrance: Variants = {
   hidden: { opacity: 0, transform: "translateY(56px)" },
@@ -276,6 +276,7 @@ const HistoryCard = memo(function HistoryCard({
     "loading",
   );
   const [downloading, setDownloading] = useState(false);
+  const downloadHover = useIconHover();
 
   const cloud = item.kind === "cloud";
   const missing = imageState === "missing" || (cloud && !item.thumbnail);
@@ -330,10 +331,6 @@ const HistoryCard = memo(function HistoryCard({
     targetPath &&
     window.electron.send(ELECTRON_COMMANDS.SHOW_IN_FOLDER, targetPath);
 
-  // The shared DialogContent hardcodes a grid display plus a small width and
-  // radius that win over utility classes on stylesheet order, so the geometry
-  // is set inline instead: compact and translucent for a batch, fullscreen for
-  // a single image (which the card opens straight into).
   const dialogStyle: CSSProperties = isBatch
     ? {
         display: "flex",
@@ -370,12 +367,17 @@ const HistoryCard = memo(function HistoryCard({
 
   const downloadButton = cloud && item.resultUrl && (
     <Button
-      variant="ghost"
-      size="icon-sm"
-      title={t("Download")}
+      variant={open ? "outline" : "ghost"}
+      size={open ? "icon" : "icon-sm"}
+      title={open ? undefined : t("Download")}
       aria-label={`${t("Download")} ${title}`}
-      className="bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
+      className={
+        open
+          ? undefined
+          : "bg-black/40 text-white backdrop-blur-md hover:bg-black/60 hover:text-white"
+      }
       disabled={downloading}
+      {...downloadHover.hoverProps}
       onClick={async () => {
         setDownloading(true);
 
@@ -397,7 +399,7 @@ const HistoryCard = memo(function HistoryCard({
       {downloading ? (
         <LoaderCircleIcon className="size-4 animate-spin" />
       ) : (
-        <DownloadIcon className="size-4" />
+        <DownloadIcon ref={downloadHover.ref} className="size-4" />
       )}
     </Button>
   );
@@ -513,7 +515,7 @@ const HistoryCard = memo(function HistoryCard({
 
         <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
           {cloud ? (
-            downloadButton
+            !open && downloadButton
           ) : (
             <>
               {!isBatch && (
@@ -557,6 +559,15 @@ const HistoryCard = memo(function HistoryCard({
         {open && (
           <Dialog open onOpenChange={() => select(null)}>
             <DialogContent
+              showCloseButton={false}
+              onOpenAutoFocus={(event) => {
+                if (isBatch || !(event.currentTarget instanceof HTMLElement))
+                  return;
+
+                // Keep initial focus off toolbar buttons so their tooltips stay closed.
+                event.preventDefault();
+                event.currentTarget.focus();
+              }}
               style={dialogStyle}
               resize={
                 isBatch
@@ -568,35 +579,31 @@ const HistoryCard = memo(function HistoryCard({
               }
               overlayClassName={batchId ? "animate-none!" : undefined}
               className={cn(
-                "max-h-screen",
-                isBatch && "overflow-hidden shadow-2xl",
+                "max-h-screen overflow-hidden",
+                isBatch && "shadow-2xl",
                 batchId && "animate-none!",
               )}
             >
-              <div className="flex shrink-0 items-center justify-end gap-4 pr-8 pl-1">
-                <div className={cn("min-w-0 flex-1", !isBatch && "sr-only")}>
-                  <DialogTitle
-                    className={cn(
-                      "truncate font-semibold",
-                      isBatch ? "text-sm" : "text-base",
-                    )}
-                  >
-                    {title}
-                  </DialogTitle>
+              <div className={isBatch ? "min-w-0 shrink-0 pl-1" : "sr-only"}>
+                <DialogTitle
+                  className={cn(
+                    "truncate font-semibold",
+                    isBatch ? "text-sm" : "text-base",
+                  )}
+                >
+                  {title}
+                </DialogTitle>
 
-                  <DialogDescription
-                    className={cn(
-                      "mt-0.5 truncate text-xs",
-                      isBatch && "text-muted-foreground",
-                    )}
-                  >
-                    {isBatch
-                      ? summary
-                      : [kindLabel, date, ...details].join(" · ")}
-                  </DialogDescription>
-                </div>
-
-                {downloadButton}
+                <DialogDescription
+                  className={cn(
+                    "mt-0.5 truncate text-xs",
+                    isBatch && "text-muted-foreground",
+                  )}
+                >
+                  {isBatch
+                    ? summary
+                    : [kindLabel, date, ...details].join(" · ")}
+                </DialogDescription>
               </div>
 
               {isBatch && <Separator />}
@@ -607,6 +614,7 @@ const HistoryCard = memo(function HistoryCard({
                 ) : (
                   <HistoryViewer
                     item={item}
+                    downloadButton={downloadButton}
                     maximize
                     onMissing={() => {
                       setImageState("missing");

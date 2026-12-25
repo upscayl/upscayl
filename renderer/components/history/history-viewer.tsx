@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
 import type { CloudHistoryItem } from "@common/types/types";
 import { Button } from "../ui/button";
-import { Columns2, LoaderCircle } from "lucide-react";
+import { ImagePlus, LoaderCircle, XIcon } from "lucide-react";
+import { DialogClose } from "../ui/dialog";
+import ToolbarHint from "../main-content/toolbar-hint";
 import { HistoryItem } from "@/atoms/history-atom";
-import { viewTypeAtom } from "@/atoms/user-settings-atom";
+import { historyViewTypeAtom } from "@/atoms/user-settings-atom";
 import { cn } from "@/lib/utils";
 import useTranslation from "../hooks/use-translation";
 import LensViewer from "../main-content/lens-view";
@@ -14,16 +16,17 @@ import { imageUrl, ImageSize, loadImageSize } from "./image-utils";
 
 export const HistoryViewer = ({
   item,
+  downloadButton,
   maximize,
   onMissing,
 }: {
   item: HistoryItem | CloudHistoryItem;
+  downloadButton: React.ReactNode;
   maximize: boolean;
-  // Omitted when the view is fixed to the fullscreen preview.
   onMissing: () => void;
 }) => {
   const t = useTranslation();
-  const viewType = useAtomValue(viewTypeAtom);
+  const viewType = useAtomValue(historyViewTypeAtom);
 
   const [zoomAmount, setZoomAmount] = useState("100");
   const [sizes, setSizes] = useState<{ before: ImageSize; after: ImageSize }>();
@@ -74,13 +77,10 @@ export const HistoryViewer = ({
     };
   }, [originalImage, upscaledImage]);
 
-  if (missingOutput || !upscaledImage) {
-    return (
-      <p role="alert" className="text-center">
-        {t("Could not load the Cloud result.")}
-      </p>
-    );
-  }
+  const originalLabel =
+    originalImage && !missingInput
+      ? t("Change original")
+      : t("Choose original to compare");
 
   const aspectRatio = sizes && sizes.after.width / sizes.after.height;
 
@@ -91,42 +91,23 @@ export const HistoryViewer = ({
   return (
     <div className={cn("relative", fillsViewport ? "size-full" : "w-full")}>
       {cloud && (
-        <div className="absolute bottom-[calc(100%+1rem)] left-0 z-10 flex max-w-[calc(100%-5rem)] items-center gap-2">
-          <input
-            hidden
-            type="file"
-            ref={picker}
-            accept="image/png,image/jpeg,image/webp"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
+        <input
+          hidden
+          type="file"
+          ref={picker}
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
 
-              if (!file) return;
+            if (!file) return;
 
-              event.target.value = "";
+            event.target.value = "";
 
-              setMissingInput(false);
-              setSizes(undefined);
-              setChosen(URL.createObjectURL(file));
-            }}
-          />
-
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => picker.current?.click()}
-          >
-            <Columns2 className="size-4" />
-            {originalImage && !missingInput
-              ? t("Change original")
-              : t("Choose original to compare")}
-          </Button>
-
-          {missingInput && (
-            <span role="alert" className="text-sm">
-              {t("Could not load the original.")}
-            </span>
-          )}
-        </div>
+            setMissingInput(false);
+            setSizes(undefined);
+            setChosen(URL.createObjectURL(file));
+          }}
+        />
       )}
 
       {/* Size the view to the image so the slider stops at its edges. */}
@@ -157,7 +138,11 @@ export const HistoryViewer = ({
               : undefined
           }
         >
-          {!originalImage || missingInput ? (
+          {missingOutput || !upscaledImage ? (
+            <p role="alert" className="grid size-full place-items-center">
+              {t("Could not load the Cloud result.")}
+            </p>
+          ) : !originalImage || missingInput ? (
             <img
               className="size-full object-contain"
               src={upscaledImage}
@@ -188,19 +173,49 @@ export const HistoryViewer = ({
         </div>
       </div>
 
-      {sizes && (
-        <ToolBar
-          zoomAmount={zoomAmount}
-          setZoomAmount={setZoomAmount}
-          resetImagePaths={() => {
-            setZoomAmount("100");
-          }}
-          maximize={maximize}
-          hasImage
-          hasUpscayledImage={!isRemoveBackground}
-          className="pb-0 lg:pb-4"
-        />
+      {missingInput && (
+        <span
+          role="alert"
+          className="absolute bottom-20 left-1/2 -translate-x-1/2 rounded-xl bg-popover px-3 py-1 text-sm"
+        >
+          {t("Could not load the original.")}
+        </span>
       )}
+
+      <ToolBar
+        viewAtom={historyViewTypeAtom}
+        zoomAmount={zoomAmount}
+        setZoomAmount={setZoomAmount}
+        maximize={maximize}
+        hasImage={!!sizes}
+        hasUpscayledImage={!isRemoveBackground && !!sizes}
+        className="pb-0 lg:pb-4"
+      >
+        {cloud && !missingOutput && upscaledImage && (
+          <ToolbarHint label={originalLabel}>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={originalLabel}
+              onClick={() => picker.current?.click()}
+            >
+              <ImagePlus />
+            </Button>
+          </ToolbarHint>
+        )}
+
+        {downloadButton && (
+          <ToolbarHint label={t("Download")}>{downloadButton}</ToolbarHint>
+        )}
+
+        <ToolbarHint label={t("Close")}>
+          <DialogClose asChild>
+            <Button variant="destructive" size="icon" aria-label={t("Close")}>
+              <XIcon />
+            </Button>
+          </DialogClose>
+        </ToolbarHint>
+      </ToolBar>
     </div>
   );
 };
