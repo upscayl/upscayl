@@ -36,17 +36,16 @@ import useTranslation from "../hooks/use-translation";
 import SliderView from "./slider-view";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
-import {
-  ArrowRightIcon,
-  FolderOpenIcon,
-  LoaderCircle,
-  SidebarIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import useUpscaylResolution from "../hooks/use-upscayl-resolution";
 import getFilenameFromPath from "@common/get-file-name";
 import getBaseFileName from "@common/get-base-file-name";
 import ToolBar from "./toolbar";
+import {
+  FolderOpenIcon,
+  SidebarIcon,
+  useIconHover,
+} from "@/components/animated-icons";
 
 type MainContentProps = {
   active: boolean;
@@ -160,6 +159,8 @@ const MainContent = ({
   ]);
 
   const [revealPath, setRevealPath] = useState("");
+  const sidebarHover = useIconHover();
+  const folderHover = useIconHover();
   const wasUpscaling = useRef(false);
   useLayoutEffect(() => {
     wasUpscaling.current = false;
@@ -176,7 +177,6 @@ const MainContent = ({
     }
   }, [progress, upscaledImagePath]);
 
-  // BATCH MODE HANDLERS
   const resetBatchFolderPath = () => {
     setUpscaledBatchFolderPath("");
     setSelectedBatchImage("");
@@ -184,7 +184,6 @@ const MainContent = ({
     setBatchImagePaths([]);
   };
 
-  // DRAG AND DROP HANDLERS
   const handleDragEnter = (e) => {
     e.preventDefault();
     console.log("drag enter");
@@ -299,7 +298,6 @@ const MainContent = ({
   };
 
   useEffect(() => {
-    // Events
     const handlePasteEvent = (e) => handlePaste(e);
     const handlePasteImageSaveSuccess = (_: any, imageFilePath: string) => {
       setImagePath(imageFilePath);
@@ -324,7 +322,6 @@ const MainContent = ({
     };
   }, [t, outputPath]);
 
-  // Get image paths within batch folder
   useEffect(() => {
     window.electron.on(
       ELECTRON_COMMANDS.IMAGE_FILES_LIST,
@@ -391,7 +388,6 @@ const MainContent = ({
     }
   }, [batchMode]);
 
-  // Merge original + upscayled image paths by matching base filename
   const batchImageFiles = useMemo(() => {
     const upscaylDone =
       upscayledBatchImagePaths.length === batchImagePaths.length;
@@ -451,7 +447,6 @@ const MainContent = ({
               </button>
             </div>
           )}
-          {/* DEFAULT PANE INFO */}
           {showInformationCard && (
             <div
               onDrop={handleDrop}
@@ -503,7 +498,6 @@ const MainContent = ({
               />
             )}
 
-            {/* BATCH UPSCALE SHOW SELECTED FOLDER */}
             {selectedBatchImage.length > 0 &&
               upscaledBatchFolderPath.length === 0 &&
               batchFolderPath.length > 0 && (
@@ -515,7 +509,6 @@ const MainContent = ({
                 />
               )}
 
-            {/* SHOW SELECTED IMAGE */}
             {!batchMode &&
               upscaledImagePath.length === 0 &&
               imagePath.length > 0 && (
@@ -527,7 +520,6 @@ const MainContent = ({
                 />
               )}
 
-            {/* COMPARISON SLIDER */}
             {!batchMode &&
               viewType === "slider" &&
               imagePath.length > 0 &&
@@ -543,7 +535,6 @@ const MainContent = ({
                 />
               )}
 
-            {/* BATCH COMPARISON SLIDER */}
             {batchMode &&
               viewType === "slider" &&
               selectedBatchImage.length > 0 &&
@@ -623,8 +614,9 @@ const MainContent = ({
                     variant="outline"
                     className="absolute -left-14 xl:hidden"
                     onClick={() => setIsBatchSidebarOpen((prev) => !prev)}
+                    {...sidebarHover.hoverProps}
                   >
-                    <SidebarIcon />
+                    <SidebarIcon ref={sidebarHover.ref} className="size-4" />
                   </Button>
                 )}
                 <div className="inline-flex items-center gap-1 pl-1 text-xs font-medium">
@@ -682,8 +674,12 @@ const MainContent = ({
               {batchMode && upscaledBatchFolderPath.length > 0 && (
                 <div className="flex w-full flex-col items-center justify-center gap-3">
                   <p className="sr-only">{t("All done!")}</p>
-                  <Button onClick={openFolderHandler} className="w-full">
-                    <FolderOpenIcon />
+                  <Button
+                    onClick={openFolderHandler}
+                    className="w-full"
+                    {...folderHover.hoverProps}
+                  >
+                    <FolderOpenIcon ref={folderHover.ref} className="size-4" />
                     {t("Open Upscayled Folder")}
                   </Button>
                 </div>

@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { BrainIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
+import {
+  BrainIcon,
+  ChevronDownIcon,
+  SearchIcon,
+  useIconHover,
+} from "@/components/animated-icons";
 import { CLOUD_MODELS, MODELS } from "@common/models-list";
 import { useAtomValue } from "jotai";
 import { customModelIdsAtom } from "@/atoms/models-list-atom";
@@ -44,6 +49,10 @@ const SelectModelDialog = ({
   onSelect: (id: string) => void;
 }) => {
   const t = useTranslation();
+  const thumbnailHover = useIconHover();
+  const chevronHover = useIconHover();
+  const searchHover = useIconHover();
+  const selectedHover = useIconHover();
   const cloud = mode === "cloud";
 
   const customModelIds = useAtomValue(customModelIdsAtom);
@@ -133,10 +142,21 @@ const SelectModelDialog = ({
         className="h-auto min-w-0 justify-start gap-3 rounded-2xl border border-foreground/6 bg-foreground/4 bg-clip-border p-2 pr-3 text-left whitespace-normal text-secondary-foreground hover:border-foreground/10 hover:bg-foreground/5"
         size="lg"
         onClick={() => setModelDialogOpen(true)}
+        onMouseEnter={() => {
+          thumbnailHover.hoverProps.onMouseEnter();
+          chevronHover.hoverProps.onMouseEnter();
+        }}
+        onMouseLeave={() => {
+          thumbnailHover.hoverProps.onMouseLeave();
+          chevronHover.hoverProps.onMouseLeave();
+        }}
       >
         {brokenPreviewPaths.includes(thumbnailPath) ? (
           <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-foreground/10">
-            <BrainIcon className="size-6 text-muted-foreground" />
+            <BrainIcon
+              ref={thumbnailHover.ref}
+              className="size-6 text-muted-foreground"
+            />
           </span>
         ) : (
           <img
@@ -154,7 +174,10 @@ const SelectModelDialog = ({
             {current ? t(current.description) : "Imported custom model"}
           </span>
         </span>
-        <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
+        <ChevronDownIcon
+          ref={chevronHover.ref}
+          className="size-4 shrink-0 text-muted-foreground"
+        />
       </Button>
 
       <Dialog open={open} onOpenChange={setModelDialogOpen}>
@@ -164,8 +187,11 @@ const SelectModelDialog = ({
           style={{ height: MIN_DIALOG_SIZE.height }}
           resize={{ id: "model", minSize: MIN_DIALOG_SIZE }}
         >
-          <div className="flex items-center gap-2 border-b p-0 px-3 pr-1.5">
-            <SearchIcon className="size-4 shrink-0" />
+          <div
+            className="flex items-center gap-2 border-b p-0 px-3 pr-1.5"
+            {...searchHover.hoverProps}
+          >
+            <SearchIcon ref={searchHover.ref} className="size-4 shrink-0" />
             <input
               autoFocus
               value={searchQuery}
@@ -193,7 +219,6 @@ const SelectModelDialog = ({
           </div>
           {visibleModels.length > 0 ? (
             <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,45fr)_1px_minmax(0,55fr)] grid-rows-[minmax(0,1fr)] gap-2 pr-0.5 pl-3">
-              {/* Models list */}
               <ModelSelectionPanel
                 selectedModelId={draftModelId}
                 visibleModels={visibleModels}
@@ -219,8 +244,11 @@ const SelectModelDialog = ({
           )}
 
           <DialogFooter className="mt-0 inline-flex w-full items-center justify-between p-2 pt-0 pb-3 pl-4 text-sm [&>div]:inline-flex [&>div]:gap-2">
-            <div className="mr-auto inline-flex items-center gap-1! font-medium">
-              <BrainIcon className="size-4" />
+            <div
+              className="mr-auto inline-flex items-center gap-1! font-medium"
+              {...selectedHover.hoverProps}
+            >
+              <BrainIcon ref={selectedHover.ref} className="size-4" />
               {selectedModelName}
             </div>
             <DialogTrigger asChild>

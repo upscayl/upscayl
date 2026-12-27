@@ -1,4 +1,8 @@
-import { FolderIcon, MaximizeIcon } from "lucide-react";
+import {
+  FolderIcon,
+  MaximizeIcon,
+  useIconHover,
+} from "@/components/animated-icons";
 import useTranslation from "@/components/hooks/use-translation";
 import type { ModelDetailsPanelProps } from "@/types/model-selection";
 import ModelImageComparison from "./model-image-comparison";
@@ -17,6 +21,8 @@ const ModelDetailsPanel = ({
   onZoom,
 }: ModelDetailsPanelProps) => {
   const t = useTranslation();
+  const maximizeHover = useIconHover();
+  const folderHover = useIconHover();
 
   return (
     <ScrollArea className="h-full min-h-0 min-w-0 flex-1 pr-3">
@@ -40,8 +46,9 @@ const ModelDetailsPanel = ({
                 className="absolute top-2 right-2 z-20"
                 size="icon-sm"
                 onClick={onZoom}
+                {...maximizeHover.hoverProps}
               >
-                <MaximizeIcon />
+                <MaximizeIcon ref={maximizeHover.ref} className="size-4" />
               </Button>
             )}
           </div>
@@ -89,10 +96,16 @@ const ModelDetailsPanel = ({
           </h3>
 
           <div className="mt-2 divide-y divide-border/50">
-            <div className="flex items-center justify-between gap-4 py-2 text-xs">
+            <div
+              className="flex items-center justify-between gap-4 py-2 text-xs"
+              {...folderHover.hoverProps}
+            >
               <span className="text-muted-foreground">Model Type</span>
               <span className="flex items-center gap-2 text-foreground">
-                <FolderIcon className="size-4 text-primary" />
+                <FolderIcon
+                  ref={folderHover.ref}
+                  className="size-4 text-primary"
+                />
                 Custom model
               </span>
             </div>
