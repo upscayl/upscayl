@@ -67,6 +67,11 @@ const CATEGORIES: {
     settings: [
       { id: "language", label: "Language", keywords: "locale translation" },
       {
+        id: "expanded-mode",
+        label: "Expanded Mode",
+        keywords: "expand collapse labels sidebar navigation rail",
+      },
+      {
         id: "reduce-animations",
         label: "Reduce Animations",
         keywords: "motion accessibility static icons",
@@ -339,7 +344,11 @@ const CommandPalette = ({
         icon={AnimatedSearchIcon}
         onClick={() => setOpen(true)}
         variant="outline"
-        className="border border-border/40"
+        className={cn(
+          "border border-border/40",
+          expanded &&
+            "h-[54px] border-solid border-border/60 bg-card bg-clip-border px-[17px] hover:bg-muted",
+        )}
       />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent

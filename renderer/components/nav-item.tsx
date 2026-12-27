@@ -60,20 +60,33 @@ export default function NavItem({
           size={animated ? "default" : "icon-lg"}
           className={cn(
             "rounded-full border-none",
-            animated && "h-10 w-full justify-start gap-0 px-[11px]",
+            animated &&
+              "relative isolate h-10 w-full justify-start gap-0 px-[11px]",
             !variant && [
               "text-muted-foreground transition-colors",
-              "hover:bg-primary/10! hover:text-foreground",
+              active && animated
+                ? "text-primary hover:bg-transparent! hover:text-primary"
+                : "hover:bg-primary/10! hover:text-foreground",
               active &&
-                (animated
-                  ? "text-primary hover:text-primary"
-                  : "bg-primary/20 text-primary hover:bg-primary/15 hover:text-primary"),
+                !animated &&
+                "bg-primary/20 text-primary hover:bg-primary/15 hover:text-primary",
             ],
             className,
           )}
           onClick={onClick}
           {...iconHover.hoverProps}
         >
+          {animated && !variant && (
+            <span
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute inset-0 -z-10 rounded-full bg-primary/20 transition-[opacity,scale] ease-out motion-reduce:transition-none",
+                active
+                  ? "scale-100 opacity-100 duration-200"
+                  : "scale-90 opacity-0 duration-[120ms]",
+              )}
+            />
+          )}
           <Icon ref={iconHover.ref} className="size-4.5 shrink-0" />
           {animated && <NavLabel show={!!expanded}>{text ?? label}</NavLabel>}
         </Button>

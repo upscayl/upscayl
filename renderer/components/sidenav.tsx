@@ -1,17 +1,15 @@
-import { useAtom, useSetAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   ArrowUpRight,
   LayoutDashboard,
   LogIn,
   LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
+  ChevronUp,
   Star,
   UserIcon,
   Zap,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import {
@@ -44,8 +42,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 
-const LEAD_SPRING = { type: "spring", stiffness: 520, damping: 34 } as const;
-const TRAIL_SPRING = { type: "spring", stiffness: 180, damping: 17 } as const;
+const CARD = "w-full rounded-[27px] border border-border/60 bg-card p-1.5";
 
 export type AppTab = "home" | "remove-background" | "history";
 
@@ -60,28 +57,7 @@ const Sidenav = ({
 }) => {
   const t = useTranslation();
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
-  const [expanded, setExpanded] = useAtom(sidenavExpandedAtom);
-
-  const pillRef = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState<{
-    top: number;
-    bottom: number;
-    dir: number;
-  } | null>(null);
-
-  useLayoutEffect(() => {
-    const pill = pillRef.current;
-    const active = pill?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!pill || !active) return;
-    const top = active.offsetTop;
-    const bottom = pill.clientHeight - top - active.offsetHeight;
-    setIndicator((prev) => {
-      if (prev && prev.top === top && prev.bottom === bottom) return prev;
-      return { top, bottom, dir: prev ? Math.sign(top - prev.top) : 0 };
-    });
-  }, [activeTab, expanded]);
-
-  const toggleLabel = expanded ? t("Collapse sidebar") : t("Expand sidebar");
+  const expanded = useAtomValue(sidenavExpandedAtom);
 
   return (
     <nav
@@ -90,78 +66,46 @@ const Sidenav = ({
         expanded ? "w-56" : "w-[62px]",
       )}
     >
-      <div
-        ref={pillRef}
-        className="relative isolate flex w-full flex-col gap-2 rounded-[27px] border border-border/60 bg-card p-1.5"
-      >
-        {indicator && (
-          <motion.div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-1.5 -z-10 rounded-full bg-primary/20"
-            initial={false}
-            animate={{ top: indicator.top, bottom: indicator.bottom }}
-            transition={{
-              top: indicator.dir < 0 ? LEAD_SPRING : TRAIL_SPRING,
-              bottom: indicator.dir > 0 ? LEAD_SPRING : TRAIL_SPRING,
-            }}
-            style={{ top: indicator.top, bottom: indicator.bottom }}
-          />
-        )}
-        <Button
-          variant="ghost"
-          size="default"
-          aria-label={toggleLabel}
-          aria-expanded={expanded}
-          title={toggleLabel}
-          onClick={() => setExpanded(!expanded)}
-          className={cn(
-            "size-8 justify-center rounded-full border-none p-0 text-muted-foreground hover:bg-transparent! hover:text-foreground focus-visible:ring-0",
-            expanded ? "self-end" : "self-center",
-          )}
-        >
-          {expanded ? (
-            <PanelLeftClose className="size-4.5 shrink-0" />
-          ) : (
-            <PanelLeftOpen className="size-4.5 shrink-0" />
-          )}
-        </Button>
+      <div className={cn("flex w-full flex-col gap-2", !expanded && CARD)}>
         {children}
-        <NavItem
-          label={t("Home")}
-          icon={HomeIcon}
-          expanded={expanded}
-          active={activeTab === "home"}
-          onClick={() => onTabChange("home")}
-        />
-        <NavItem
-          label={t("Remove background")}
-          icon={EraserIcon}
-          expanded={expanded}
-          active={activeTab === "remove-background"}
-          onClick={() => onTabChange("remove-background")}
-        />
-        <NavItem
-          label={t("History")}
-          icon={HistoryIcon}
-          expanded={expanded}
-          active={activeTab === "history"}
-          onClick={() => onTabChange("history")}
-        />
+        <div className={cn("flex w-full flex-col gap-2", expanded && CARD)}>
+          <NavItem
+            label={t("Home")}
+            icon={HomeIcon}
+            expanded={expanded}
+            active={activeTab === "home"}
+            onClick={() => onTabChange("home")}
+          />
+          <NavItem
+            label={t("Remove background")}
+            icon={EraserIcon}
+            expanded={expanded}
+            active={activeTab === "remove-background"}
+            onClick={() => onTabChange("remove-background")}
+          />
+          <NavItem
+            label={t("History")}
+            icon={HistoryIcon}
+            expanded={expanded}
+            active={activeTab === "history"}
+            onClick={() => onTabChange("history")}
+          />
+        </div>
       </div>
 
-      <div
-        className={cn(
-          "flex w-full flex-col gap-2 rounded-[27px] border border-border/60 bg-card p-1.5",
-        )}
-      >
-        <NavItem
-          label={t("Settings")}
-          icon={SettingsIcon}
-          expanded={expanded}
-          onClick={() => setShowSettings(true)}
-        />
+      <div className={cn("flex w-full flex-col gap-2", !expanded && CARD)}>
+        <div className={cn("w-full", expanded && CARD)}>
+          <NavItem
+            label={t("Settings")}
+            icon={SettingsIcon}
+            expanded={expanded}
+            onClick={() => setShowSettings(true)}
+          />
+        </div>
 
-        <AccountMenu expanded={expanded} />
+        <div className={cn("w-full", expanded && CARD)}>
+          <AccountMenu expanded={expanded} />
+        </div>
       </div>
     </nav>
   );
@@ -205,6 +149,10 @@ function AccountMenu({ expanded }: { expanded?: boolean }) {
         )}
       </span>
     </NavLabel>
+  );
+
+  const menuChevron = expanded && (
+    <ChevronUp className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-90" />
   );
 
   const loadAccount = async () => {
@@ -286,7 +234,10 @@ function AccountMenu({ expanded }: { expanded?: boolean }) {
           <button
             type="button"
             aria-label={t("Account and settings")}
-            className="flex w-full items-center rounded-full text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className={cn(
+              "group flex w-full items-center rounded-full text-left transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              expanded && "pr-[11px]",
+            )}
           >
             <Avatar className="size-10 shrink-0 p-1">
               <AvatarImage
@@ -299,16 +250,18 @@ function AccountMenu({ expanded }: { expanded?: boolean }) {
               </AvatarFallback>
             </Avatar>
             {accountSummary}
+            {menuChevron}
           </button>
         ) : (
           <Button
             variant="outline"
             size="default"
-            className="h-10 w-full justify-start gap-0 rounded-full px-[11px]"
+            className="group h-10 w-full justify-start gap-0 rounded-full px-[11px]"
             aria-label={t("Account and settings")}
           >
             <UserIcon className="size-5 shrink-0" />
             {accountSummary}
+            {menuChevron}
           </Button>
         )}
       </DropdownMenuTrigger>
