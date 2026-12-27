@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAtomValue, useSetAtom } from "jotai";
-import { sidenavExpandedAtom } from "@/atoms/user-settings-atom";
+import { atom, useAtomValue, useSetAtom, type WritableAtom } from "jotai";
+import {
+  autoUpdateAtom,
+  doubleUpscaylAtom,
+  overwriteAtom,
+  reduceAnimationsAtom,
+  rememberOutputFolderAtom,
+  savedOutputPathAtom,
+  sidenavExpandedAtom,
+  ttaModeAtom,
+  turnOffNotificationsAtom,
+} from "@/atoms/user-settings-atom";
 import {
   CornerDownLeftIcon,
   CpuIcon,
@@ -10,6 +20,7 @@ import {
   HomeIcon,
   ImageIcon,
   ImageOffIcon,
+  LayersIcon,
   MonitorCogIcon,
   PaletteIcon,
   ScrollTextIcon,
@@ -44,6 +55,7 @@ type CommandItem = {
   group: string;
   icon: LucideIcon;
   keywords?: string;
+  checked?: boolean;
   run: () => void;
 };
 
@@ -145,6 +157,95 @@ const CATEGORIES: {
   { id: "help", label: "Help", icon: HelpCircleIcon, settings: [] },
 ];
 
+type QuickToggle = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  keywords: string;
+  atom: WritableAtom<boolean, [boolean], void>;
+  inverted?: boolean;
+};
+
+const QUICK_TOGGLES: QuickToggle[] = [
+  {
+    id: "expanded-mode",
+    label: "Expanded Mode",
+    icon: PaletteIcon,
+    keywords: "expand collapse labels sidebar navigation rail",
+    atom: sidenavExpandedAtom,
+  },
+  {
+    id: "reduce-animations",
+    label: "Reduce Animations",
+    icon: PaletteIcon,
+    keywords: "motion accessibility static icons",
+    atom: atom(
+      (get) => get(reduceAnimationsAtom) as boolean,
+      (_get, set, reduced: boolean) => {
+        set(reduceAnimationsAtom, reduced);
+      },
+    ),
+  },
+  {
+    id: "double-upscayl",
+    label: "Double Upscayl",
+    icon: LayersIcon,
+    keywords: "twice upscale",
+    atom: doubleUpscaylAtom,
+  },
+  {
+    id: "tta-mode",
+    label: "TTA Mode",
+    icon: CpuIcon,
+    keywords: "test time augmentation",
+    atom: ttaModeAtom,
+  },
+  {
+    id: "overwrite",
+    label: "Overwrite Files",
+    icon: ImageIcon,
+    keywords: "replace previous upscale",
+    atom: overwriteAtom,
+  },
+  {
+    id: "save-output-folder",
+    label: "Remember Output Folder",
+    icon: ImageIcon,
+    keywords: "save path",
+    atom: atom(
+      (get) => get(rememberOutputFolderAtom),
+      (_get, set, remember: boolean) => {
+        set(rememberOutputFolderAtom, remember);
+        if (!remember) set(savedOutputPathAtom, "");
+      },
+    ),
+  },
+  {
+    id: "notifications",
+    label: "Notifications",
+    icon: MonitorCogIcon,
+    keywords: "alerts mute",
+    atom: turnOffNotificationsAtom,
+    inverted: true,
+  },
+  {
+    id: "auto-update",
+    label: "Auto Update",
+    icon: MonitorCogIcon,
+    keywords: "updates",
+    atom: autoUpdateAtom,
+  },
+];
+
+const quickTogglesAtom = atom(
+  (get) =>
+    QUICK_TOGGLES.map((toggle) => get(toggle.atom) !== !!toggle.inverted),
+  (get, set, index: number) => {
+    const toggle = QUICK_TOGGLES[index];
+    set(toggle.atom, !get(toggle.atom));
+  },
+);
+
 const scrollToSetting = (settingId: string) => {
   const selector = `[data-setting="${settingId}"]`;
   const highlight = (el: HTMLElement) => {
@@ -185,6 +286,8 @@ const CommandPalette = ({
   const setCategory = useSetAtom(settingsCategoryAtom);
   const [open, setOpen] = useState(false);
   const expanded = useAtomValue(sidenavExpandedAtom);
+  const quickToggles = useAtomValue(quickTogglesAtom);
+  const flipToggle = useSetAtom(quickTogglesAtom);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -255,6 +358,15 @@ const CommandPalette = ({
           onSelectFolder();
         },
       },
+      ...QUICK_TOGGLES.map(({ id, label, icon, keywords }, index) => ({
+        id: `toggle-${id}`,
+        label,
+        group: t("Quick Toggles"),
+        icon,
+        keywords: `${keywords} toggle switch on off`,
+        checked: quickToggles[index],
+        run: () => flipToggle(index),
+      })),
       {
         id: "settings",
         label: t("Settings"),
@@ -293,6 +405,8 @@ const CommandPalette = ({
     onSelectFolder,
     setCategory,
     setShowSettings,
+    quickToggles,
+    flipToggle,
   ]);
 
   const filtered = useMemo(() => {
@@ -315,6 +429,10 @@ const CommandPalette = ({
 
   const runItem = (item?: CommandItem) => {
     if (!item) return;
+    if (item.checked !== undefined) {
+      item.run();
+      return;
+    }
     setOpen(false);
     // Let the palette dialog close before opening another one.
     setTimeout(item.run, 0);
@@ -398,6 +516,11 @@ const CommandPalette = ({
                   <button
                     type="button"
                     data-index={index}
+                    role={item.checked === undefined ? undefined : "switch"}
+                    aria-checked={item.checked}
+                    onMouseDown={(e) => {
+                      if (item.checked !== undefined) e.preventDefault();
+                    }}
                     onMouseMove={() => setActiveIndex(index)}
                     onClick={() => runItem(item)}
                     className={cn(
@@ -411,6 +534,22 @@ const CommandPalette = ({
                     <span className="flex-1 truncate">{item.label}</span>
                     {index === activeIndex && (
                       <CornerDownLeftIcon className="size-3.5 opacity-60" />
+                    )}
+                    {item.checked !== undefined && (
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                          item.checked ? "bg-primary" : "bg-foreground/20",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "size-3 rounded-full bg-background transition-transform",
+                            item.checked && "translate-x-3",
+                          )}
+                        />
+                      </span>
                     )}
                   </button>
                 </div>

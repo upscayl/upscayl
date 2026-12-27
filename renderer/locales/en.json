@@ -55,6 +55,7 @@
   "Command palette": "Command palette",
   "Navigation": "Navigation",
   "Actions": "Actions",
+  "Quick Toggles": "Quick Toggles",
   "If enabled, Upscayl will process the image again instead of loading it directly.": "If enabled, Upscayl will process the image again instead of loading it directly.",
   "RESET UPSCAYL": "RESET UPSCAYL",
   "Upscayl has been reset. Please restart the app.": "Upscayl has been reset. Please restart the app.",
