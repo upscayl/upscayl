@@ -2,7 +2,13 @@ import { useEffect, useRef } from "react";
 
 export const lastDimmed: { canvas?: HTMLCanvasElement } = {};
 
-function DimmedCopy({ imageUrl }: { imageUrl: string }) {
+function DimmedCopy({
+  imageUrl,
+  keepForReveal = true,
+}: {
+  imageUrl: string;
+  keepForReveal?: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -18,13 +24,13 @@ function DimmedCopy({ imageUrl }: { imageUrl: string }) {
       );
       context.filter = "blur(2px)";
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      lastDimmed.canvas = canvas;
+      if (keepForReveal) lastDimmed.canvas = canvas;
     };
     image.src = imageUrl;
     return () => {
       image.onload = null;
     };
-  }, [imageUrl]);
+  }, [imageUrl, keepForReveal]);
 
   return (
     <div aria-hidden className="absolute inset-0 bg-background">
