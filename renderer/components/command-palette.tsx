@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { atom, useAtomValue, useSetAtom, type WritableAtom } from "jotai";
 import {
   autoUpdateAtom,
+  batchModeAtom,
+  cloudModeAtom,
+  desktopUserAtom,
   doubleUpscaylAtom,
   overwriteAtom,
   reduceAnimationsAtom,
@@ -286,6 +289,11 @@ const CommandPalette = ({
   const setCategory = useSetAtom(settingsCategoryAtom);
   const [open, setOpen] = useState(false);
   const expanded = useAtomValue(sidenavExpandedAtom);
+  const batchMode = useAtomValue(batchModeAtom);
+  const cloudEnabled = useAtomValue(cloudModeAtom);
+  const user = useAtomValue(desktopUserAtom);
+  const showDoubleUpscayl = !batchMode && !(user && cloudEnabled);
+
   const quickToggles = useAtomValue(quickTogglesAtom);
   const flipToggle = useSetAtom(quickTogglesAtom);
   const [query, setQuery] = useState("");
@@ -397,7 +405,10 @@ const CommandPalette = ({
         });
       }
     }
-    return list;
+
+    return showDoubleUpscayl
+      ? list
+      : list.filter((item) => item.id !== "toggle-double-upscayl");
   }, [
     t,
     onTabChange,
@@ -405,6 +416,7 @@ const CommandPalette = ({
     onSelectFolder,
     setCategory,
     setShowSettings,
+    showDoubleUpscayl,
     quickToggles,
     flipToggle,
   ]);
