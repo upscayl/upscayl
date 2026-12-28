@@ -91,7 +91,11 @@ const CATEGORIES: {
         label: "Reduce Animations",
         keywords: "motion accessibility static icons",
       },
-      { id: "theme", label: "Theme", keywords: "dark light color glass" },
+      {
+        id: "theme",
+        label: "UPSCAYL THEME",
+        keywords: "dark light color glass",
+      },
     ],
   },
   {
@@ -100,7 +104,7 @@ const CATEGORIES: {
     icon: CpuIcon,
     settings: [
       { id: "gpu-id", label: "GPU ID", keywords: "graphics device" },
-      { id: "tile-size", label: "Tile Size", keywords: "memory vram" },
+      { id: "tile-size", label: "CUSTOM TILE SIZE", keywords: "memory vram" },
       { id: "tta-mode", label: "TTA Mode", keywords: "test time augmentation" },
       {
         id: "keep-model",
@@ -109,8 +113,8 @@ const CATEGORIES: {
       },
       {
         id: "custom-models-folder",
-        label: "Custom Models Folder",
-        keywords: "import model path",
+        label: "ADD CUSTOM MODELS",
+        keywords: "folder import model path",
       },
     ],
   },
@@ -121,17 +125,17 @@ const CATEGORIES: {
     settings: [
       {
         id: "image-format",
-        label: "Image Format",
-        keywords: "png jpg webp save as",
+        label: "SAVE IMAGE AS",
+        keywords: "format png jpg webp",
       },
-      { id: "copy-metadata", label: "Copy Metadata", keywords: "exif" },
+      { id: "copy-metadata", label: "COPY IMAGE METADATA", keywords: "exif" },
       { id: "image-scale", label: "Image Scale", keywords: "zoom factor" },
       {
         id: "custom-resolution",
-        label: "Custom Resolution",
-        keywords: "width size",
+        label: "CUSTOM OUTPUT WIDTH",
+        keywords: "resolution size",
       },
-      { id: "compression", label: "Compression", keywords: "quality" },
+      { id: "compression", label: "Image Compression", keywords: "quality" },
       {
         id: "save-output-folder",
         label: "Remember Output Folder",
@@ -149,10 +153,14 @@ const CATEGORIES: {
       { id: "auto-update", label: "Auto Update", keywords: "updates" },
       {
         id: "contributions",
-        label: "Contributions",
-        keywords: "analytics telemetry",
+        label: "HELP IMPROVE UPSCAYL",
+        keywords: "contributions analytics telemetry",
       },
-      { id: "reset-settings", label: "Reset Settings", keywords: "defaults" },
+      {
+        id: "reset-settings",
+        label: "RESET UPSCAYL",
+        keywords: "settings defaults",
+      },
       { id: "system-info", label: "System Info", keywords: "version os" },
     ],
   },
@@ -368,10 +376,10 @@ const CommandPalette = ({
       },
       ...QUICK_TOGGLES.map(({ id, label, icon, keywords }, index) => ({
         id: `toggle-${id}`,
-        label,
+        label: t(label),
         group: t("Quick Toggles"),
         icon,
-        keywords: `${keywords} toggle switch on off`,
+        keywords: `${label} ${keywords} toggle switch on off`,
         checked: quickToggles[index],
         run: () => flipToggle(index),
       })),
@@ -388,19 +396,19 @@ const CommandPalette = ({
     for (const cat of CATEGORIES) {
       list.push({
         id: `cat-${cat.id}`,
-        label: cat.label,
+        label: t(cat.label),
         group: t("Settings"),
         icon: cat.icon,
-        keywords: "settings",
+        keywords: `${cat.label} settings`,
         run: () => openSettings(cat.id),
       });
       for (const s of cat.settings) {
         list.push({
           id: `setting-${s.id}`,
-          label: `${cat.label} › ${s.label}`,
+          label: `${t(cat.label)} › ${t(s.label)}`,
           group: t("Settings"),
           icon: cat.icon,
-          keywords: s.keywords,
+          keywords: `${cat.label} ${s.label} ${s.keywords ?? ""}`,
           run: () => openSettings(cat.id, s.id),
         });
       }

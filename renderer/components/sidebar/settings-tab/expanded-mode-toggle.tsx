@@ -17,7 +17,7 @@ const ExpandedModeToggle = () => {
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel htmlFor="expanded-mode-switch">
-          {t`EXPANDED MODE`.toLowerCase()}
+          {t`Expanded Mode`.toLowerCase()}
         </FieldLabel>
         <FieldDescription>
           {t`If enabled, the sidebar and history filters show labels next to their icons.`}

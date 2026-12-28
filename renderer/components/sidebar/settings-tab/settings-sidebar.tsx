@@ -1,4 +1,5 @@
 import { useAtom } from "jotai";
+import useTranslation from "@/components/hooks/use-translation";
 import {
   PaletteIcon,
   CpuIcon,
@@ -31,6 +32,8 @@ function SettingsNavButton({
   onClick: () => void;
 }) {
   const iconHover = useIconActive();
+  const t = useTranslation();
+  const translatedLabel = t(label);
 
   return (
     <button
@@ -45,7 +48,9 @@ function SettingsNavButton({
       )}
     >
       <Icon ref={iconHover.ref} className="size-4 shrink-0" />
-      <span className="truncate">{label}</span>
+      <span className="truncate" title={translatedLabel}>
+        {translatedLabel}
+      </span>
     </button>
   );
 }
