@@ -9,7 +9,7 @@
     "NEWS_TITLE": "UPSCAYL HABERLERİ",
     "COPYRIGHT": "Telif Hakkı ©",
     "TITLE": "Geliştiren: ",
-    "LINK_TITLE": "The Upscayl Ekibi"
+    "LINK_TITLE": "Upscayl Ekibi"
   },
   "SETTINGS": {
     "TITLE": "Ayarlar",
@@ -21,13 +21,13 @@
     "CUSTOM_MODELS": {
       "TITLE": "ÖZEL MODELLER EKLE",
       "BUTTON_FOLDER": "Klasör Seçin",
-      "DESCRIPTION": "Kendi modellerini zahmetsizce ekleyebilirsin. Detaylar için:",
+      "DESCRIPTION": "Kendi modellerinizi kolayca ekleyebilirsiniz. Ayrıntılar için:",
       "LINK_TITLE": "Özel Model Deposu"
     },
     "CUSTOM_INPUT_RESOLUTION": {
-      "TITLE": "ÖZEL ÇIKIŞ GENİŞLİĞİ",
+      "TITLE": "ÖZEL ÇIKTI GENİŞLİĞİ",
       "RESTART": "YENİDEN BAŞLATMA GEREKLİ",
-      "DESCRIPTION": "Çıktı görseller için özel bir genişlik kullan. Yükseklik kendiliğinden ayarlanacak. Bunu etkinleştirmek ölçeklendirme ayarlarını geçersiz kılacak.."
+      "DESCRIPTION": "Çıktı görselleri için özel bir genişlik kullanın. Yükseklik kendiliğinden ayarlanır. Bunu etkinleştirmek ölçek ayarını geçersiz kılar."
     },
     "DONATE": {
       "DESCRIPTION": "Yaptıklarımızı beğendiyseniz :)",
@@ -35,11 +35,11 @@
     },
     "GPU_ID_INPUT": {
       "TITLE": "GPU ID",
-      "DESCRIPTION": "Daha fazla bilgi için lütfen Upscayl Dökümantasyonunu okuyun.",
-      "ADDITIONAL_DESCRIPTION": "Windows'da daha iyi sonuçlar için performnas modunu etkinleştirin."
+      "DESCRIPTION": "Daha fazla bilgi için lütfen Upscayl belgelerini okuyun.",
+      "ADDITIONAL_DESCRIPTION": "Windows'ta daha iyi sonuçlar için performans modunu etkinleştirin."
     },
     "IMAGE_FORMAT": {
-      "TITLE": "RESMİ ŞU OLARAK KAYDET:",
+      "TITLE": "GÖRSELİ ŞU BİÇİMDE KAYDET",
       "PNG": "PNG",
       "JPG": "JPG",
       "WEBP": "WEBP"
@@ -60,12 +60,12 @@
     },
     "LOG_AREA": {
       "ON_COPY": "KOPYALANDI ✅",
-      "BUTTON_TITLE": "KOPYA KAYITLARI 📋",
+      "BUTTON_TITLE": "KAYITLARI KOPYALA 📋",
       "NO_LOGS": "Gösterecek kayıt yok."
     },
     "OVERWRITE_TOGGLE": {
-      "TITLE": "ÖNCEKİ GELİŞTİRME AYARLARININ ÜZERİNE YAZ",
-      "DESCRIPTION": "Etkinleştirilirdiği takdirde, Upscayl görüntüyü doğrudan yüklemek yerine tekrardan işleyecektir."
+      "TITLE": "ÖNCEKİ SONUCUN ÜZERİNE YAZ",
+      "DESCRIPTION": "Etkinleştirildiğinde Upscayl, önceki sonucu yüklemek yerine görseli yeniden işler."
     },
     "RESET_SETTINGS": {
       "BUTTON_TITLE": "UPSCAYL'I SIFIRLA",
@@ -91,7 +91,7 @@
     },
     "CUSTOM_TILE_SIZE": {
       "TITLE": "ÖZEL KARO BOYUTU",
-      "DESCRIPTION": "Resmi parçalara ayırmak için özel bir karo boyutu kullanın. Bu, oluşturulan karo sayısını azaltarak görselleri daha hızlı işlemeye yardımcı olabilir."
+      "DESCRIPTION": "Görseli parçalara ayırmak için özel bir karo boyutu kullanın. Bu, oluşturulan karo sayısını azaltarak görsellerin daha hızlı işlenmesine yardımcı olabilir."
     },
     "TURN_OFF_NOTIFICATIONS": {
       "TITLE": "BİLDİRİMLERİ KAPAT",
@@ -100,11 +100,11 @@
     "SUPPORT": {
       "TITLE": "Sorun mu var?",
       "DOCS_BUTTON_TITLE": "🙏 DESTEK ALIN",
-      "EMAIL_BUTTON_TITLE": "📧 GELİŞTİRİCİYE BİR E-POSTA"
+      "EMAIL_BUTTON_TITLE": "📧 GELİŞTİRİCİYE E-POSTA GÖNDER"
     },
     "TTA_MODE": {
       "TITLE": "TTA Modu",
-      "DESCRIPTION": "Test Zamanı Artırmasını (TTA) etkinleştirerek, örnek vermek gerekirse çizikler gibi bozulmaları kaldırarak daha iyi sonuçlar elde edebilirsiniz, LAKİN bu işlem süresini 8 kat uzatacaktır!"
+      "DESCRIPTION": "Bozulmaları gidermek gibi daha iyi sonuçlar için Test Zamanı Artırma'yı (TTA) etkinleştirin. ANCAK bu, işlem süresini 8 kat uzatır!"
     },
     "SYSTEM_INFO": {
       "TITLE": "Sistem Bilgisi"
@@ -113,8 +113,8 @@
   "APP": {
     "TITLE": "Upscayl",
     "BATCH_MODE": {
-      "TITLE": "Topyekün Upscayl",
-      "DESCRIPTION": "Bununla birlikte tek seferde bir bütün klasörü Upscayl edebilirsiniz."
+      "TITLE": "Toplu Upscayl",
+      "DESCRIPTION": "Bir klasördeki tüm görselleri tek seferde Upscayl'lamanızı sağlar."
     },
     "FILE_SELECTION": {
       "TITLE": "1. Adım",
@@ -138,15 +138,15 @@
           "DESCRIPTION": "Çoğu görsel için ideal. Minimal kalite kaybıyla, yüksek hızda ölçeklendirme."
         },
         "remacri-4x": {
-          "NAME": "Remacri (Ticari Değildir)",
+          "NAME": "Remacri (Ticari Kullanıma Kapalı)",
           "DESCRIPTION": "Doğal görüntüler için idealdir. Keskinlik ve detay ekler. Ticari kullanım için değildir."
         },
         "ultramix-balanced-4x": {
-          "NAME": "Ultramix (Ticari Değildir)",
+          "NAME": "Ultramix (Ticari Kullanıma Kapalı)",
           "DESCRIPTION": "Keskinlik ve detay dengesiyle doğal görseller için idealdir."
         },
         "ultrasharp-4x": {
-          "NAME": "Ultrasharp (Ticari Değildir)",
+          "NAME": "Ultrasharp (Ticari Kullanıma Kapalı)",
           "DESCRIPTION": "Keskinlik odaklı doğal görseller için idealdir."
         },
         "digital-art-4x": {
@@ -154,46 +154,46 @@
           "DESCRIPTION": "Dijital sanat ve illüstrasyonlar için idealdir."
         },
         "high-fidelity-4x": {
-          "NAME": "Yüksek Doğruluk",
+          "NAME": "Yüksek Sadakat",
           "DESCRIPTION": "Her türden görsel için idealdir, gerçekçi detaylara ve pürüzsüz dokulara odaklanır."
         }
       }
     },
     "DOUBLE_UPSCAYL": {
       "TITLE": "Çifte Upscayl",
-      "DESCRIPTION": "Bu seçeneği etkinleştirerek, bir görüntü üzerinde Upscayl'ı iki kez çalıştırabilirsiniz. Lakin, bu işlem süresinde önemli bir uzamaya ve 4X'ten büyük ölçeklerde performans sorunlarına yol açabilir."
+      "DESCRIPTION": "Bir görseli Upscayl'dan iki kez geçirmek için bu seçeneği etkinleştirin. Bunun işlem süresini önemli ölçüde uzatabileceğini ve 4X'ten büyük ölçeklerde performans sorunlarına yol açabileceğini unutmayın."
     },
     "OUTPUT_PATH_SELECTION": {
       "TITLE": "3. Adım",
       "MAC_APP_STORE_ALERT": "MacOS App Store güvenlik kısıtlamaları nedeniyle, Upscayl her başlatıldığında bir çıktı klasörü seçmenizi isteyecektir.\n\nBunu engellemek için, Upscayl'ın 'Ayarlar' sekmesinde varsayılan bir çıktı klasörü kalıcı olarak kaydedebilirsiniz.",
       "NOT_SELECTED": "Seçilmemiş",
-      "DEFAULT_IMG_PATH": "Çıktı resim, girdi resmin dizinine",
-      "DEFAULT_FOLDER_PATH": "Çıktı klasör, girdi klasörün dizine",
+      "DEFAULT_IMG_PATH": "Varsayılan: görselin bulunduğu klasör",
+      "DEFAULT_FOLDER_PATH": "Varsayılan: seçilen klasörün bulunduğu yer",
       "BUTTON_TITLE": "Çıktı klasörünü seç"
     },
     "SCALE_SELECTION": {
       "TITLE": "4. Adım",
       "FROM_TITLE": "",
-      "TO_TITLE": "'dan ->",
+      "TO_TITLE": " → ",
       "NO_OUTPUT_FOLDER_ALERT": "Lütfen önce bir çıktı klasörü seçin.",
       "START_BUTTON_TITLE": "Upscayl'la 🚀",
       "IN_PROGRESS_BUTTON_TITLE": "Upscayl'lanıyor ⏳"
     },
     "MORE_OPTIONS_DRAWER": {
-      "RESET_BUTTON_TITLE": "Resmi Sıfırla",
-      "LENS_VIEW_TITLE": "Lensli Büyüteç",
-      "SLIDER_VIEW_TITLE": "Kaydırmalı Büyüteç",
+      "RESET_BUTTON_TITLE": "Görseli Sıfırla",
+      "LENS_VIEW_TITLE": "Büyüteç Görünümü",
+      "SLIDER_VIEW_TITLE": "Kaydırıcı Görünümü",
       "ZOOM_AMOUNT_TITLE": "Yakınlaştırma Miktarı",
-      "TOTAL_UPSCAYLS": "Toplam Upscayllar",
-      "TOTAL_BATCH_UPSCAYLS": "Toplam Topyekün Upscayllar",
-      "TOTAL_IMAGE_UPSCAYLS": "Toplam Görsel Upscaylları",
-      "TOTAL_DOUBLE_UPSCAYLS": "Toplam Çifte Upscayllar",
+      "TOTAL_UPSCAYLS": "Toplam Upscayl",
+      "TOTAL_BATCH_UPSCAYLS": "Toplam Toplu Upscayl",
+      "TOTAL_IMAGE_UPSCAYLS": "Toplam Görsel Upscayl",
+      "TOTAL_DOUBLE_UPSCAYLS": "Toplam Çifte Upscayl",
       "AVERAGE_UPSCAYL_TIME": "Ortalama Upscayl Süresi",
       "LAST_UPSCAYL_DURATION": "Son Upscayl Süresi",
-      "LAST_USED_AT": "En son şu tarihte kullanıldı"
+      "LAST_USED_AT": "Son Kullanım"
     },
     "PROGRESS_BAR": {
-      "BATCH_UPSCAYL_IN_PROGRESS_TITLE": "Topyekün Upscayl ediliyor...",
+      "BATCH_UPSCAYL_IN_PROGRESS_TITLE": "Toplu Upscayl sürüyor:",
       "IN_PROGRESS_TITLE": "Upscayl sihrini konuşturuyor...",
       "STOP_BUTTON_TITLE": "DURDUR"
     },
@@ -201,9 +201,9 @@
     "RIGHT_PANE_INFO": {
       "SELECT_FOLDER": "Klasör Seçin",
       "SELECT_IMAGE": "Görsel Seçin",
-      "SELECT_FOLDER_DESCRIPTION": "Lütfen klasörün PNG, JPG, JPEG ve WEBP uzantılı görseller haricinde birşey içermediğinden emin olun.",
-      "SELECT_IMAGES_DESCRIPTION": "Lütfen PNG, JPG, JPEG yahut WEBP uzantılı bir görsel seçin ya da sürükleyip buraya bırakın.",
-      "PASTE_IMAGE_DESCRIPTION": "Ctrl+V yahut ⌘+V tuşlarına basarak bir görsel yapıştırın."
+      "SELECT_FOLDER_DESCRIPTION": "Klasörde PNG, JPG, JPEG ve WEBP görselleri dışında bir şey olmadığından emin olun.",
+      "SELECT_IMAGES_DESCRIPTION": "Bir PNG, JPG, JPEG veya WEBP görseli seçin ya da sürükleyip buraya bırakın.",
+      "PASTE_IMAGE_DESCRIPTION": "Panodaki görseli yapıştırmak için Ctrl+V veya ⌘+V tuşlarına basın"
     },
     "PROGRESS": {
       "PROCESSING_TITLE": "Görsel işleniyor...",
@@ -213,12 +213,12 @@
       "BATCH": {
         "SELECTED_FOLDER_TITLE": "Seçili klasör:",
         "DONE_TITLE": "Hepsi tamamlandı!",
-        "OPEN_UPSCAYLED_FOLDER_TITLE": "Upscayllenmiş klasörü açın"
+        "OPEN_UPSCAYLED_FOLDER_TITLE": "Sonuç Klasörünü Aç"
       }
     },
     "SLIDER": {
-      "ORIGINAL_TITLE": "Orjinali",
-      "UPSCAYLED_TITLE": "Upscayllanmışı"
+      "ORIGINAL_TITLE": "Orijinal",
+      "UPSCAYLED_TITLE": "Upscayl'lanmış"
     },
     "DIALOG_BOX": {
       "CLOSE": "Kapat"
@@ -227,7 +227,7 @@
   "ERRORS": {
     "GPU_ERROR": {
       "TITLE": "GPU Hatası",
-      "DESCRIPTION": "GPU'da bir hata meydana geldi. Sorun giderme için dökümantasyonu okuyun! ({data})"
+      "DESCRIPTION": "GPU ile ilgili bir sorun oluştu. Sorun giderme için lütfen belgeleri okuyun! ({data})"
     },
     "COPY_ERROR": {
       "TITLE": "Kopyalama Hatası",
@@ -235,14 +235,14 @@
     },
     "READ_WRITE_ERROR": {
       "TITLE": "Okuma/Yazma Hatası",
-      "DESCRIPTION": "Dizinin doğru olduğundan veya yeterli okuma/yazma izinlerinizin bulunduğundan emin olun. \n({data})"
+      "DESCRIPTION": "Yolun doğru olduğundan ve yeterli okuma/yazma izniniz bulunduğundan emin olun. \n({data})"
     },
     "TILE_SIZE_ERROR": {
       "TITLE": "Hata",
       "DESCRIPTION": "Karo boyutu yanlış. Lütfen ayarlarda karo boyutunu değiştirin veya 0 olarak ayarlayın. ({data})"
     },
     "EXCEPTION_ERROR": {
-      "TITLE": "İstinai Hata",
+      "TITLE": "Beklenmeyen Hata",
       "DESCRIPTION": "Upscayl bir hata ile karşılaştı. Muhtemelen, upscayl ikili dosyası komutları düzgün şekilde çalıştırmayı başaramadı. Bilgi almak için log dosyalarını kontrol etmeyi deneyin. Daha fazla yardım için Upscayl'ın GitHub deposunda bir sorun bildirisi oluşturabilirsiniz."
     },
     "GENERIC_ERROR": {
@@ -254,7 +254,7 @@
     },
     "INVALID_IMAGE_ERROR": {
       "TITLE": "Geçersiz görsel",
-      "DESCRIPTION": "Lütfen PNG, JPG, JPEG, JFIF veya WEBP gibi geçerli uzantıya sahip bir görsel seçin veya yapıştırın,",
+      "DESCRIPTION": "Lütfen PNG, JPG, JPEG, JFIF veya WEBP gibi geçerli uzantıya sahip bir görsel seçin veya yapıştırın.",
       "ADDITIONAL_DESCRIPTION": "Lütfen bir görseli sürükleyip bırakın.",
       "CLIPBOARD_DESCRIPTION": "Panoda yapıştıracak görsel bulunamadı!"
     },
@@ -266,7 +266,7 @@
       "TITLE": "Meta Veri Kopyalama Hatası",
       "DESCRIPTION": "Orijinal görüntüden oluşturulan görüntüye meta veriler kopyalanamadı. ({data})"
     },
-    "OPEN_DOCS_TITLE": "Dökümantasyonu açın",
+    "OPEN_DOCS_TITLE": "Belgeleri Aç",
     "OPEN_DOCS_BUTTON_TITLE": "Sorun giderme"
   },
   "WARNING": {
@@ -281,7 +281,7 @@
   "UPSCAYL_CLOUD": {
     "COMING_SOON": "Yakında sizlerle!",
     "CATCHY_PHRASE_1": "Artık hatalar, donanım uyuşmazlıkları, kalite tavizleri ya da uzun yükleme süreleri yok!",
-    "CATCHY_PHRASE_2": "🌐 Upscayl her yerde, her zaman , her cihazda\n☁️ Ekran kartına ya da donanıma gerek yok.\n👩 Yüz güzelleştirici\n🦋 Seçilebilecek 10 model ve fazlası\n🏎 Upscayl Desktop'tan 5 kat daha hızlı\n🎞 Video İyileştirici\n💰 Ticari Kullanım\n😴 Siz uyurken Upscayl",
+    "CATCHY_PHRASE_2": "🌐 Her yerde, her zaman, her cihazda Upscayl\n☁️ Ekran kartı veya özel donanım gerekmez\n👩 Yüz iyileştirme\n🦋 10'dan fazla model seçeneği\n🏎 Upscayl Desktop'tan 5 kat daha hızlı\n🎞 Video iyileştirme\n💰 Ticari kullanım\n😴 Siz uyurken Upscayl",
     "ALREADY_REGISTERED_ALERT": "Teşekkürler {name}! Görünüşe göre e-postanı zaten kaydetmişiz :D Eğer bu bir hata ise, tekrar deneyin.",
     "ADD_SUCCESS": "Bekleme listesine katıldığın için teşekkürler! Upscayl Cloud senin için hazır olduğunda mutlaka ulaşacağız!",
     "INCORRECT_FIELDS_ALERT": "Lütfen tüm alanları tam doldurun.",
@@ -292,21 +292,21 @@
     "NEXT_BUTTON_TITLE": "Sonraki",
     "BACK_BUTTON_TITLE": "Önceki",
     "GET_STARTED_BUTTON_TITLE": "Başlayın",
-    "SETTINGS_NOTE": "Tüm bu ayarları istersen sonra değiştirebilirsin.",
+    "SETTINGS_NOTE": "Bu ayarları daha sonra istediğiniz zaman değiştirebilirsiniz.",
     "STEP_1": {
-      "TITLE": "Upscayl'e hoş geldiniz! 🎉",
-      "DESCRIPTION": "Hadi sizi bir kaç adımda hazır edelim."
+      "TITLE": "Upscayl'a hoş geldiniz 🎉",
+      "DESCRIPTION": "Birkaç kısa adımda başlayalım."
     },
     "STEP_2": {
       "TITLE": "Tercihlerinizi belirtin 🎨",
-      "DESCRIPTION": "Ön ayarlarınızı yapılandırın."
+      "DESCRIPTION": "Başlangıç ayarlarınızı yapın."
     },
     "STEP_3": {
-      "TITLE": "Upscayl'ı nasıl kullanacağım? 🚀",
-      "DESCRIPTION": "Bu kısa videoyu izleyerek en yeni özellikleri öğrenin"
+      "TITLE": "Upscayl'ı nasıl kullanırım? 🚀",
+      "DESCRIPTION": "Yeni özellikleri öğrenmek için bu kısa videoyu izleyin."
     },
     "STEP_4": {
-      "TITLE": "Hazır ve nazırsınız! 🎉",
+      "TITLE": "Her şey hazır! 🎉",
       "DESCRIPTION": "Upscayl ile görsellerinizi iyileştirmeye hazırsınız!"
     }
   }
