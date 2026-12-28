@@ -34,19 +34,15 @@ import {
   useAnimation,
   type Variants,
 } from "motion/react";
+import { DotIcon, LockKeyholeIcon, TriangleAlertIcon } from "lucide-react";
 import {
   CloudIcon,
-  DotIcon,
   FileImageIcon,
+  FoldersIcon,
   LayersIcon,
-  LockKeyholeIcon,
   MonitorIcon,
   SparklesIcon,
   SquareIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
-import {
-  FoldersIcon,
   UploadIcon,
   useIconHover,
 } from "@/components/animated-icons";
@@ -186,6 +182,11 @@ function UpscaylSteps({
 
   const uploadHover = useIconHover();
   const foldersHover = useIconHover();
+  const localHover = useIconHover();
+  const cloudHover = useIconHover();
+  const doubleHover = useIconHover();
+  const saveHover = useIconHover();
+  const actionHover = useIconHover();
 
   const rocketControls = useAnimation();
   const [launching, setLaunching] = useState(false);
@@ -260,15 +261,23 @@ function UpscaylSteps({
           aria-label={t("Processing mode")}
           className="grid h-10 w-full grid-cols-2 rounded-2xl bg-foreground/5 [&_[data-state=active]]:bg-background [&_[data-state=active]]:text-foreground [&_[data-state=active]]:shadow-sm"
         >
-          <TabsTrigger value="local" disabled={!!progress}>
-            <MonitorIcon />
+          <TabsTrigger
+            value="local"
+            disabled={!!progress}
+            {...localHover.hoverProps}
+          >
+            <MonitorIcon ref={localHover.ref} className="size-4" />
             {t("Local")}
           </TabsTrigger>
           <Tooltip>
             <TooltipTrigger asChild>
               <span className="flex h-full" tabIndex={user ? undefined : 0}>
-                <TabsTrigger value="cloud" disabled={!user || !!progress}>
-                  <CloudIcon />
+                <TabsTrigger
+                  value="cloud"
+                  disabled={!user || !!progress}
+                  {...cloudHover.hoverProps}
+                >
+                  <CloudIcon ref={cloudHover.ref} className="size-4" />
                   {t("Cloud")}
                   {!user && <LockKeyholeIcon className="size-3" />}
                 </TabsTrigger>
@@ -457,12 +466,16 @@ function UpscaylSteps({
                   <FieldGroup>
                     <FieldLabel
                       htmlFor="double-upscayl-toggle"
+                      {...doubleHover.hoverProps}
                       className="border-foreground/6 bg-foreground/4 text-secondary-foreground has-data-checked:border-foreground/6 has-data-checked:bg-foreground/4 has-[>[data-slot=field]]:rounded-2xl *:data-[slot=field]:px-3.25 dark:has-data-checked:border-foreground/6 dark:has-data-checked:bg-foreground/4"
                     >
                       <Field orientation="horizontal" className="items-start">
                         <FieldContent>
                           <FieldTitle>
-                            <LayersIcon className="size-4 text-muted-foreground" />
+                            <LayersIcon
+                              ref={doubleHover.ref}
+                              className="size-4 text-muted-foreground"
+                            />
                             {t("Double Upscayl")}
                           </FieldTitle>
                           <FieldDescription className="max-w-full pl-6 text-xs leading-snug whitespace-normal">
@@ -489,9 +502,15 @@ function UpscaylSteps({
                 )}
               </div>
 
-              <div className="flex flex-col gap-2 rounded-2xl border border-foreground/6 bg-foreground/4 p-3">
+              <div
+                className="flex flex-col gap-2 rounded-2xl border border-foreground/6 bg-foreground/4 p-3"
+                {...saveHover.hoverProps}
+              >
                 <span className="flex w-fit items-center gap-2 px-px text-sm font-medium capitalize">
-                  <FileImageIcon className="size-4 text-muted-foreground" />
+                  <FileImageIcon
+                    ref={saveHover.ref}
+                    className="size-4 text-muted-foreground"
+                  />
                   {t("SAVE IMAGE AS").toLowerCase()}
                 </span>
 
@@ -560,6 +579,7 @@ function UpscaylSteps({
         )}
 
         <StepActionButton
+          {...actionHover.hoverProps}
           disabled={!progress && cloud && !imagePath && !batchMode}
           onClick={() => {
             if (progress) {
@@ -596,9 +616,9 @@ function UpscaylSteps({
           }}
         >
           {progress.length > 0 && !launching ? (
-            <SquareIcon aria-hidden="true" />
+            <SquareIcon ref={actionHover.ref} className="size-4" />
           ) : (
-            <SparklesIcon aria-hidden="true" />
+            <SparklesIcon ref={actionHover.ref} className="size-4" />
           )}
           {progress.length > 0 && !launching ? (
             <span>{cloud ? t("Stop waiting") : t("STOP")}</span>

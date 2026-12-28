@@ -2,7 +2,10 @@ import { useState } from "react";
 import { useAtomValue } from "jotai";
 import { RefreshCw } from "lucide-react";
 import { useHistoryPage } from "@/atoms/history-atom";
-import { desktopUserAtom } from "@/atoms/user-settings-atom";
+import {
+  desktopUserAtom,
+  sidenavExpandedAtom,
+} from "@/atoms/user-settings-atom";
 import { Button } from "@/components/ui/button";
 import useTranslation from "../hooks/use-translation";
 import { ClearHistoryDialog } from "./clear-history-dialog";
@@ -77,6 +80,7 @@ const History = () => {
 
   const cloud = selectedFilter === "cloud";
   const user = useAtomValue(desktopUserAtom);
+  const showLabels = useAtomValue(sidenavExpandedAtom);
   const [cloudRevision, refreshCloud] = useState(0);
 
   const history = useHistoryPage(
@@ -88,7 +92,7 @@ const History = () => {
 
   return (
     <section className="relative flex size-full min-h-0 flex-col overflow-hidden rounded-4xl border bg-secondary glass-panel">
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 p-2 *:pointer-events-auto">
+      <header className="@container pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 p-2 *:pointer-events-auto">
         <div
           data-slot="history-toolbar"
           className={cn("inline-flex gap-0.5", toolbarClass)}
@@ -117,6 +121,7 @@ const History = () => {
                       isActive
                         ? "text-secondary-foreground hover:text-secondary-foreground"
                         : "text-muted-foreground hover:text-muted-foreground",
+                      showLabels && "@4xl:w-auto @4xl:gap-1.5 @4xl:px-3",
                     )}
                   >
                     {isActive && (
@@ -135,6 +140,11 @@ const History = () => {
                       ref={filterHovers[filter.key].ref}
                       className="size-4"
                     />
+                    {showLabels && (
+                      <span className="hidden whitespace-nowrap @4xl:inline">
+                        {filter.label}
+                      </span>
+                    )}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>{filter.label}</TooltipContent>

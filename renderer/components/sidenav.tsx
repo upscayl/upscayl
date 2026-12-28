@@ -1,9 +1,10 @@
-import { useAtom, useSetAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   ArrowUpRight,
   LayoutDashboard,
   LogIn,
   LogOut,
+  ChevronUp,
   Star,
   UserIcon,
   Zap,
@@ -16,7 +17,9 @@ import {
   cloudModeAtom,
   desktopCreditsAtom,
   desktopUserAtom,
+  sidenavExpandedAtom,
 } from "@/atoms/user-settings-atom";
+import { cn } from "@/lib/utils";
 import {
   EraserIcon,
   HistoryIcon,
@@ -26,7 +29,7 @@ import {
 
 import { showSettingsDialogAtom } from "@/atoms/toggle-settings";
 import useTranslation from "@/components/hooks/use-translation";
-import NavItem from "@/components/nav-item";
+import NavItem, { NavLabel } from "@/components/nav-item";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +41,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
+
+const CARD = "w-full rounded-[27px] border border-border/60 bg-card p-1.5";
 
 export type AppTab = "home" | "remove-background" | "history";
 
@@ -52,47 +57,62 @@ const Sidenav = ({
 }) => {
   const t = useTranslation();
   const setShowSettings = useSetAtom(showSettingsDialogAtom);
+  const expanded = useAtomValue(sidenavExpandedAtom);
 
   return (
-    <nav className="relative flex shrink-0 flex-col items-center justify-between gap-3 py-2 pl-2">
-      <div className="flex flex-col gap-1 rounded-full border border-border/60 bg-card p-1">
+    <nav
+      className={cn(
+        "relative flex shrink-0 flex-col items-center justify-between gap-3 py-2 pl-2 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        expanded ? "w-56" : "w-[62px]",
+      )}
+    >
+      <div className={cn("flex w-full flex-col gap-2", !expanded && CARD)}>
         {children}
-        <NavItem
-          label={t("Home")}
-          icon={HomeIcon}
-          active={activeTab === "home"}
-          onClick={() => onTabChange("home")}
-        />
-        <NavItem
-          label={t("Remove background")}
-          icon={EraserIcon}
-          active={activeTab === "remove-background"}
-          onClick={() => onTabChange("remove-background")}
-        />
-        <NavItem
-          label={t("History")}
-          icon={HistoryIcon}
-          active={activeTab === "history"}
-          onClick={() => onTabChange("history")}
-        />
+        <div className={cn("flex w-full flex-col gap-2", expanded && CARD)}>
+          <NavItem
+            label={t("Home")}
+            icon={HomeIcon}
+            expanded={expanded}
+            active={activeTab === "home"}
+            onClick={() => onTabChange("home")}
+          />
+          <NavItem
+            label={t("Remove background")}
+            icon={EraserIcon}
+            expanded={expanded}
+            active={activeTab === "remove-background"}
+            onClick={() => onTabChange("remove-background")}
+          />
+          <NavItem
+            label={t("History")}
+            icon={HistoryIcon}
+            expanded={expanded}
+            active={activeTab === "history"}
+            onClick={() => onTabChange("history")}
+          />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-full border border-border/60 bg-card p-1">
-        <NavItem
-          label={t("Settings")}
-          icon={SettingsIcon}
-          onClick={() => setShowSettings(true)}
-        />
+      <div className={cn("flex w-full flex-col gap-2", !expanded && CARD)}>
+        <div className={cn("w-full", expanded && CARD)}>
+          <NavItem
+            label={t("Settings")}
+            icon={SettingsIcon}
+            expanded={expanded}
+            onClick={() => setShowSettings(true)}
+          />
+        </div>
 
-        <AccountMenu />
+        <div className={cn("w-full", expanded && CARD)}>
+          <AccountMenu expanded={expanded} />
+        </div>
       </div>
     </nav>
   );
 };
 
-function AccountMenu() {
+function AccountMenu({ expanded }: { expanded?: boolean }) {
   const t = useTranslation();
-  const setShowSettings = useSetAtom(showSettingsDialogAtom);
   const [user, setUser] = useAtom(desktopUserAtom);
   const setCloud = useSetAtom(cloudModeAtom);
 
@@ -113,6 +133,27 @@ function AccountMenu() {
   };
 
   const getMoreCredits = () => openCloudPage("/pricing?tab=payg");
+
+  const accountSummary = (
+    <NavLabel show={!!expanded}>
+      <span className="flex flex-col leading-tight">
+        <span className="truncate">
+          {user
+            ? user.displayName || user.email?.split("@")[0] || t("Upscayl user")
+            : t("Log In")}
+        </span>
+        {user && typeof credits === "number" && (
+          <span className="truncate text-xs text-muted-foreground">
+            {credits.toLocaleString()} {t("credits")}
+          </span>
+        )}
+      </span>
+    </NavLabel>
+  );
+
+  const menuChevron = expanded && (
+    <ChevronUp className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-90" />
+  );
 
   const loadAccount = async () => {
     const account = await window.electron.invoke(
@@ -193,9 +234,12 @@ function AccountMenu() {
           <button
             type="button"
             aria-label={t("Account and settings")}
-            className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className={cn(
+              "group flex w-full items-center rounded-full text-left transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              expanded && "pr-[11px]",
+            )}
           >
-            <Avatar className="size-10 p-1">
+            <Avatar className="size-10 shrink-0 p-1">
               <AvatarImage
                 src={user.photoURL}
                 alt=""
@@ -205,15 +249,19 @@ function AccountMenu() {
                 <UserIcon className="size-5" />
               </AvatarFallback>
             </Avatar>
+            {accountSummary}
+            {menuChevron}
           </button>
         ) : (
           <Button
             variant="outline"
-            size="icon-lg"
-            className="rounded-full"
+            size="default"
+            className="group h-10 w-full justify-start gap-0 rounded-full px-[11px]"
             aria-label={t("Account and settings")}
           >
-            <UserIcon className="size-5" />
+            <UserIcon className="size-5 shrink-0" />
+            {accountSummary}
+            {menuChevron}
           </Button>
         )}
       </DropdownMenuTrigger>
@@ -287,10 +335,6 @@ function AccountMenu() {
           </>
         )}
 
-        <DropdownMenuItem onSelect={() => setShowSettings(true)}>
-          <SettingsIcon className="size-4" />
-          {t("Settings")}
-        </DropdownMenuItem>
         <DropdownMenuItem disabled={busy} onSelect={handleAuth}>
           {user ? <LogOut /> : <LogIn />}
           {busy ? t("Please wait…") : user ? t("Log Out") : t("Log In")}
@@ -315,14 +359,6 @@ function AccountMenu() {
                     : t("Manage Plan")}
               </DropdownMenuItem>
             )}
-
-            <DropdownMenuItem
-              onSelect={getMoreCredits}
-              className="justify-center rounded-2xl border font-medium"
-            >
-              <Zap />
-              {t("Get More Credits")}
-            </DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>

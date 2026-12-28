@@ -12,7 +12,8 @@ import type { ImageScaleSelectProps } from "@/types/image-scale";
 import { useAtomValue } from "jotai";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ScalingIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
+import { ScalingIcon, useIconHover } from "@/components/animated-icons";
 
 export function SelectImageScale({
   scale,
@@ -30,6 +31,7 @@ export function SelectImageScale({
   );
   const hasValidCustomScale = isValidImageScale(customScale);
   const componentId = useId();
+  const scalingHover = useIconHover();
 
   useEffect(() => {
     const isCustomScale = !isImageScalePreset(scale);
@@ -39,10 +41,16 @@ export function SelectImageScale({
   }, [scale]);
 
   return (
-    <div className={cn("mt-2 space-y-2", useCustomWidth && "opacity-50")}>
+    <div
+      className={cn("mt-2 space-y-2", useCustomWidth && "opacity-50")}
+      {...scalingHover.hoverProps}
+    >
       <div className="flex items-center justify-between gap-2">
         <div className="step-heading flex flex-row items-center pl-1.5 text-sm">
-          <ScalingIcon className="size-4 text-muted-foreground" />
+          <ScalingIcon
+            ref={scalingHover.ref}
+            className="size-4 text-muted-foreground"
+          />
           <span className="w-fit rounded-lg pr-1.5 text-sm font-medium">
             {t("Image Scale")}
             {!hideInfo && useCustomWidth && " DISABLED"} -

@@ -106,7 +106,7 @@ const Sidebar = ({
     if (imagePath !== "" || batchFolderPath !== "") {
       setProgress(t("Hold on..."));
       // Double Upscayl
-      if (doubleUpscayl && !cloudModel) {
+      if (doubleUpscayl && !batchMode && !cloudModel) {
         window.electron.send<DoubleUpscaylPayload>(
           ELECTRON_COMMANDS.DOUBLE_UPSCAYL,
           {

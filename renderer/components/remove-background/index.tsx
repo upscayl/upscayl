@@ -20,6 +20,7 @@ import {
   Settings2Icon,
   SliderViewIcon,
   SparklesIcon as AnimatedSparklesIcon,
+  SquareIcon,
   useIconHover,
 } from "@/components/animated-icons";
 import { toast } from "sonner";
@@ -70,6 +71,8 @@ import {
 import ZoomSlider from "@/components/main-content/zoom-slider";
 import ToolbarHint from "@/components/main-content/toolbar-hint";
 import SliderView from "@/components/main-content/slider-view";
+import DimmedCopy from "@/components/main-content/dimmed-copy";
+import HolographicLoader from "@/components/main-content/holographic-loader";
 import {
   InfoOverview,
   StatNumber,
@@ -208,6 +211,7 @@ const RemoveBackground = ({
   const retryHover = useIconHover();
   const helpHover = useIconHover();
   const removeHover = useIconHover();
+  const stopHover = useIconHover();
   const t = useTranslation();
   const [outputPath, setOutputPath] = useAtom(savedOutputPathAtom);
   const rememberOutputFolder = useAtomValue(rememberOutputFolderAtom);
@@ -1162,24 +1166,51 @@ const RemoveBackground = ({
             </div>
           </div>
 
-          {status === "processing" && (
-            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-background/65 p-6 text-center backdrop-blur-[2px]">
-              <div className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-                <LoaderCircleIcon
-                  className="size-6 animate-spin"
-                  aria-hidden="true"
+          <AnimatePresence>
+            {status === "processing" && (
+              <motion.div
+                key="processing"
+                className="absolute inset-0 z-30 flex flex-col items-center justify-center"
+                initial={false}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: reduceAnimations ? 0 : 0.6,
+                  ease: "easeOut",
+                }}
+              >
+                <DimmedCopy
+                  imageUrl={imageUrl(inputPath)}
+                  keepForReveal={false}
                 />
-              </div>
-              <p className="mt-4 text-base font-semibold">
-                {t("Removing the background…")}
-              </p>
-              <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-                {t(
-                  "This happens locally. You can follow each step in the side panel.",
-                )}
-              </p>
-            </div>
-          )}
+                <HolographicLoader className="absolute inset-0" />
+                <div
+                  role="status"
+                  className="relative px-6 text-center text-white"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.p
+                      key={stage ?? "decode"}
+                      className="font-['Bebas_Neue'] text-7xl leading-none text-white/80 mix-blend-plus-lighter"
+                      initial={reduceAnimations ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={
+                        reduceAnimations
+                          ? { opacity: 0, transition: { duration: 0 } }
+                          : { opacity: 0, y: -6 }
+                      }
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                    >
+                      {stage === "inference"
+                        ? t("Removing background…")
+                        : stage === "encode"
+                          ? t("Finishing PNG…")
+                          : t("Preparing image…")}
+                    </motion.p>
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {status === "error" && (
             <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/80 p-6 backdrop-blur-[2px]">
@@ -1592,53 +1623,13 @@ const RemoveBackground = ({
                 {hasCutout ? t("Step 4") : t("Step 3")}
               </p>
               {status === "processing" ? (
-                <>
-                  <div className="flex items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
-                    <span className="relative flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
-                      <LoaderCircleIcon
-                        className="size-3.5 shrink-0 animate-spin"
-                        aria-hidden="true"
-                      />
-                      <AnimatePresence mode="wait" initial={false}>
-                        <motion.span
-                          key={stage ?? "decode"}
-                          aria-live="polite"
-                          className="truncate"
-                          initial={
-                            reduceAnimations ? false : { opacity: 0, y: 6 }
-                          }
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={
-                            reduceAnimations
-                              ? { opacity: 0, transition: { duration: 0 } }
-                              : { opacity: 0, y: -6 }
-                          }
-                          transition={{ duration: 0.18, ease: "easeOut" }}
-                        >
-                          {stage === "inference"
-                            ? t("Removing background…")
-                            : stage === "encode"
-                              ? t("Finishing PNG…")
-                              : t("Preparing image…")}
-                        </motion.span>
-                      </AnimatePresence>
-                    </span>
-                    <button
-                      type="button"
-                      className="shrink-0 rounded-md px-1 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-                      onClick={cancelProcessing}
-                    >
-                      {t("Cancel")}
-                    </button>
-                  </div>
-                  <StepActionButton disabled>
-                    <LoaderCircleIcon
-                      className="animate-spin"
-                      aria-hidden="true"
-                    />
-                    <span>{t("Processing…")}</span>
-                  </StepActionButton>
-                </>
+                <StepActionButton
+                  {...stopHover.hoverProps}
+                  onClick={cancelProcessing}
+                >
+                  <SquareIcon ref={stopHover.ref} className="size-4" />
+                  <span>{t("STOP")}</span>
+                </StepActionButton>
               ) : status === "complete" ? (
                 <>
                   {onSendToUpscayl && (

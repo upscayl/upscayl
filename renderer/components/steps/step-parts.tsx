@@ -1,6 +1,9 @@
 import React from "react";
-import { ChevronRightIcon } from "lucide-react";
-import { FoldersIcon, useIconHover } from "@/components/animated-icons";
+import {
+  ChevronRightIcon,
+  FoldersIcon,
+  useIconHover,
+} from "@/components/animated-icons";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -61,65 +64,80 @@ export const StepDropzone = ({
   subtitle,
   collapsed = false,
   className,
+  onMouseEnter,
+  onMouseLeave,
   ...props
 }: React.ComponentProps<"button"> & {
   collapsed?: boolean;
   isDragging: boolean;
   title: string;
   subtitle: string;
-}) => (
-  <button
-    type="button"
-    {...props}
-    className={cn(
-      "group flex h-42 w-full flex-col items-center justify-center",
-      "gap-3 rounded-3xl border border-dashed px-5 text-center",
-      "transition-all duration-200",
-      "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-      isDragging
-        ? "border-primary bg-primary/5"
-        : "border-border bg-foreground/4 hover:border-primary/50 hover:bg-muted/80",
-      collapsed && "h-11 flex-row gap-2 rounded-2xl",
-      className,
-    )}
-  >
-    <GallerySend
-      className={cn(
-        "size-10 shrink-0 text-muted-foreground transition-colors",
-        "group-hover:text-foreground",
-        collapsed && "size-5",
-        isDragging && "text-primary",
-      )}
-      strokeWidth={1.65}
-    />
+}) => {
+  const galleryHover = useIconHover();
 
-    <div className="flex min-w-0 flex-col items-center gap-1">
-      <span className="max-w-full truncate text-sm font-semibold tracking-tight">
-        {title}
-      </span>
+  return (
+    <button
+      type="button"
+      {...props}
+      onMouseEnter={(event) => {
+        onMouseEnter?.(event);
+        galleryHover.hoverProps.onMouseEnter();
+      }}
+      onMouseLeave={(event) => {
+        onMouseLeave?.(event);
+        galleryHover.hoverProps.onMouseLeave();
+      }}
+      className={cn(
+        "group flex h-42 w-full flex-col items-center justify-center",
+        "gap-3 rounded-3xl border border-dashed px-5 text-center",
+        "transition-all duration-200",
+        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        isDragging
+          ? "border-primary bg-primary/5"
+          : "border-border bg-foreground/4 hover:border-primary/50 hover:bg-muted/80",
+        collapsed && "h-11 flex-row gap-2 rounded-2xl",
+        className,
+      )}
+    >
+      <GallerySend
+        ref={galleryHover.ref}
+        className={cn(
+          "size-10 shrink-0 text-muted-foreground transition-colors",
+          "group-hover:text-foreground",
+          collapsed && "size-5",
+          isDragging && "text-primary",
+        )}
+        strokeWidth={1.65}
+      />
+
+      <div className="flex min-w-0 flex-col items-center gap-1">
+        <span className="max-w-full truncate text-sm font-semibold tracking-tight">
+          {title}
+        </span>
+
+        {!collapsed && (
+          <span className="text-xs text-muted-foreground">{subtitle}</span>
+        )}
+      </div>
 
       {!collapsed && (
-        <span className="text-xs text-muted-foreground">{subtitle}</span>
+        <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-3 py-1">
+          <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+            PNG
+          </span>
+          <span className="text-muted-foreground/40">·</span>
+          <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+            JPG
+          </span>
+          <span className="text-muted-foreground/40">·</span>
+          <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
+            WEBP
+          </span>
+        </div>
       )}
-    </div>
-
-    {!collapsed && (
-      <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-3 py-1">
-        <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-          PNG
-        </span>
-        <span className="text-muted-foreground/40">·</span>
-        <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-          JPG
-        </span>
-        <span className="text-muted-foreground/40">·</span>
-        <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
-          WEBP
-        </span>
-      </div>
-    )}
-  </button>
-);
+    </button>
+  );
+};
 
 export const SelectedImageCard = ({
   src,
@@ -201,6 +219,7 @@ export const OutputFolderButton = ({
 }) => {
   const t = useTranslation();
   const outputHover = useIconHover();
+  const chevronHover = useIconHover();
 
   const outputParts = path?.split(/[\\/]/).filter(Boolean) ?? [];
   const outputFolderName = outputParts.at(-1) ?? path;
@@ -221,7 +240,14 @@ export const OutputFolderButton = ({
             className,
           )}
           onClick={onClick}
-          {...outputHover.hoverProps}
+          onMouseEnter={() => {
+            outputHover.hoverProps.onMouseEnter();
+            chevronHover.hoverProps.onMouseEnter();
+          }}
+          onMouseLeave={() => {
+            outputHover.hoverProps.onMouseLeave();
+            chevronHover.hoverProps.onMouseLeave();
+          }}
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground/10">
             <FoldersIcon ref={outputHover.ref} className="size-4" />
@@ -238,7 +264,10 @@ export const OutputFolderButton = ({
             )}
           </span>
 
-          <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+          <ChevronRightIcon
+            ref={chevronHover.ref}
+            className="size-4 shrink-0 text-muted-foreground"
+          />
         </Button>
       </TooltipTrigger>
       {path && <TooltipContent className="break-all">{path}</TooltipContent>}

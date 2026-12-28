@@ -52,6 +52,13 @@ import {
   Columns2Icon as LucideColumns2,
   FolderOpenIcon as LucideFolderOpen,
   InfoIcon as LucideInfo,
+  BrainIcon as LucideBrain,
+  ChevronDownIcon as LucideChevronDown,
+  FolderIcon as LucideFolder,
+  MonitorIcon as LucideMonitor,
+  ScalingIcon as LucideScaling,
+  SidebarIcon as LucideSidebar,
+  SquareIcon as LucideSquare,
   Lens as LucideLens,
   MaximizeIcon as LucideMaximize,
   MinimizeIcon as LucideMinimize,
@@ -918,7 +925,7 @@ export const Trash2Icon = createSvgIcon(
 );
 
 const SPARKLE_VARIANTS: Variants = {
-  initial: { y: 0, fill: "none" },
+  initial: { y: 0, scale: 1, rotate: 0, fill: "none" },
   hover: {
     y: [0, -1.5, 0, 0],
     scale: [1, 1.18, 1, 1],
@@ -1442,10 +1449,51 @@ export const RefreshCwIcon = createLucideAnimatedIcon(
   LucideRefreshCw,
   toolbarVariants({ rotate: [0, 360] }, 0.6),
 );
+export const MonitorIcon = createLucideAnimatedIcon(
+  "MonitorIcon",
+  LucideMonitor,
+  toolbarVariants({ y: [0, -2.5, 0] }),
+);
+export const SquareIcon = createLucideAnimatedIcon(
+  "SquareIcon",
+  LucideSquare,
+  toolbarVariants({ scale: [1, 0.75, 1.1, 1] }),
+);
+export const BrainIcon = createLucideAnimatedIcon(
+  "BrainIcon",
+  LucideBrain,
+  toolbarVariants({ scale: [1, 1.15, 0.95, 1] }),
+);
+const CHEVRON_SLIDE: Transition = { duration: 0.2, ease: "easeOut" };
+const chevronSlide = (x: number, y: number): Variants => ({
+  normal: { x: 0, y: 0, transition: CHEVRON_SLIDE },
+  animate: { x, y, transition: CHEVRON_SLIDE },
+});
+
+export const ChevronDownIcon = createLucideAnimatedIcon(
+  "ChevronDownIcon",
+  LucideChevronDown,
+  chevronSlide(0, 3),
+);
+export const ScalingIcon = createLucideAnimatedIcon(
+  "ScalingIcon",
+  LucideScaling,
+  toolbarVariants({ scale: [1, 0.8, 1.15, 1] }),
+);
+export const FolderIcon = createLucideAnimatedIcon(
+  "FolderIcon",
+  LucideFolder,
+  toolbarVariants({ rotate: [0, -8, 4, 0], y: [0, -1.5, 0] }),
+);
+export const SidebarIcon = createLucideAnimatedIcon(
+  "SidebarIcon",
+  LucideSidebar,
+  toolbarVariants({ x: [0, -2, 1, 0] }),
+);
 export const ChevronRightIcon = createLucideAnimatedIcon(
   "ChevronRightIcon",
   LucideChevronRight,
-  toolbarVariants({ x: [0, 3, 0, 1.5, 0] }, 0.6),
+  chevronSlide(3, 0),
 );
 
 const EYE_TRANSITION: Transition = { duration: 0.4, ease: "easeInOut" };
