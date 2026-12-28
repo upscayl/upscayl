@@ -36,7 +36,6 @@ import useTranslation from "../hooks/use-translation";
 import SliderView from "./slider-view";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
-import { LoaderCircle } from "lucide-react";
 import useUpscaylResolution from "../hooks/use-upscayl-resolution";
 import getFilenameFromPath from "@common/get-file-name";
 import getBaseFileName from "@common/get-base-file-name";
@@ -52,7 +51,6 @@ type MainContentProps = {
   imagePath: string;
   resetImagePaths: () => void;
   upscaledBatchFolderPath: string;
-  setUpscaledBatchFolderPath: React.Dispatch<React.SetStateAction<string>>;
   setImagePath: React.Dispatch<React.SetStateAction<string>>;
   validateImagePath: (path: string) => void;
   selectFolderHandler: () => void;
@@ -60,7 +58,6 @@ type MainContentProps = {
   importDroppedPath: (path: string) => Promise<void>;
   upscaledImagePath: string;
   batchFolderPath: string;
-  setBatchFolderPath: React.Dispatch<React.SetStateAction<string>>;
   dimensions: Record<"width" | "height", number | null>;
   doubleUpscaylCounter: number;
   setDimensions: React.Dispatch<
@@ -73,12 +70,36 @@ type MainContentProps = {
   removeBackgroundBusy?: boolean;
 };
 
+function useFolderImages(path: string) {
+  const [images, setImages] = useState<string[]>([]);
+
+  useLayoutEffect(() => {
+    setImages([]);
+    if (!path) return;
+
+    const onImages = (
+      _event: unknown,
+      result: { folderPath: string; images: string[] },
+    ) => {
+      if (result.folderPath === path) setImages(result.images);
+    };
+
+    window.electron.on(ELECTRON_COMMANDS.IMAGE_FILES_LIST, onImages);
+    window.electron.send(ELECTRON_COMMANDS.GET_IMAGE_PATHS, path);
+
+    return () => {
+      window.electron.off(ELECTRON_COMMANDS.IMAGE_FILES_LIST, onImages);
+    };
+  }, [path]);
+
+  return images;
+}
+
 const MainContent = ({
   active,
   imagePath,
   resetImagePaths,
   upscaledBatchFolderPath,
-  setUpscaledBatchFolderPath,
   setImagePath,
   validateImagePath,
   selectFolderHandler,
@@ -86,7 +107,6 @@ const MainContent = ({
   importDroppedPath,
   upscaledImagePath,
   batchFolderPath,
-  setBatchFolderPath,
   dimensions,
   doubleUpscaylCounter,
   setDimensions,
@@ -108,13 +128,10 @@ const MainContent = ({
   const [zoomAmount, setZoomAmount] = useState("100");
   const [maximize, setMaximize] = useState(false);
 
-  const [batchImagePaths, setBatchImagePaths] = useState<string[]>([]);
-  const [upscayledBatchImagePaths, setUpscayledBatchImagePaths] = useState<
-    string[]
-  >([]);
-  const [selectedBatchImage, setSelectedBatchImage] = useState("");
-  const [selectedUpscayldBatchImage, setUpscayledSelectedBatchImage] =
-    useState("");
+  const batchImagePaths = useFolderImages(batchFolderPath);
+  const upscayledBatchImagePaths = useFolderImages(upscaledBatchFolderPath);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selectedBatchImage = batchImagePaths[selectedIndex] ?? "";
   const [isBatchSidebarOpen, setIsBatchSidebarOpen] = useState(false);
 
   const scale = useAtomValue(scaleAtom);
@@ -177,12 +194,11 @@ const MainContent = ({
     }
   }, [progress, upscaledImagePath]);
 
-  const resetBatchFolderPath = () => {
-    setUpscaledBatchFolderPath("");
-    setSelectedBatchImage("");
-    setBatchFolderPath("");
-    setBatchImagePaths([]);
-  };
+  useLayoutEffect(() => {
+    setSelectedIndex(0);
+    setIsBatchSidebarOpen(false);
+    setMaximize(false);
+  }, [batchFolderPath]);
 
   const handleDragEnter = (e) => {
     e.preventDefault();
@@ -321,72 +337,6 @@ const MainContent = ({
     };
   }, [t, outputPath]);
 
-  useEffect(() => {
-    window.electron.on(
-      ELECTRON_COMMANDS.IMAGE_FILES_LIST,
-      (_, { images, folderPath }) => {
-        if (folderPath !== batchFolderPath) return;
-
-        if (images?.[0].length > 0) setSelectedBatchImage(images[0]);
-        setBatchImagePaths(images);
-      },
-    );
-
-    if (batchFolderPath.length > 0) {
-      window.electron.send(ELECTRON_COMMANDS.GET_IMAGE_PATHS, batchFolderPath);
-    }
-  }, [batchFolderPath]);
-
-  useEffect(() => {
-    if (!batchMode) return;
-
-    window.electron.on(
-      ELECTRON_COMMANDS.IMAGE_FILES_LIST,
-      (_, { images, folderPath }) => {
-        if (folderPath !== upscaledBatchFolderPath) return;
-        if (!images || images.length === 0) return;
-
-        setUpscayledBatchImagePaths(images);
-
-        // Try to keep the upscayled preview in sync with whatever's selected in the
-        // original slider. Fall back to the first matching pair if the current
-        // selection has no upscayled counterpart yet.
-        const selectedBaseName = getBaseFileName(
-          getFilenameFromPath(selectedBatchImage),
-        );
-
-        const matchForSelected = selectedBaseName
-          ? (images as string[]).find(
-              (img) =>
-                getBaseFileName(getFilenameFromPath(img)) === selectedBaseName,
-            )
-          : null;
-
-        if (matchForSelected) setUpscayledSelectedBatchImage(matchForSelected);
-
-        // TODO: Handle failed upscayls — right now a failed image just won't have a
-        // matching entry in `images`, so selection can silently fall out of sync.
-        // Detect that case and re-sync selectedBatchImage <-> upscayledSelectedBatchImage
-        // (or skip to the next successfully upscayled image) instead of leaving stale state.
-      },
-    );
-
-    if (upscaledBatchFolderPath.length > 0) {
-      window.electron.send(
-        ELECTRON_COMMANDS.GET_IMAGE_PATHS,
-        upscaledBatchFolderPath,
-      );
-    }
-  }, [upscaledBatchFolderPath, selectedBatchImage]);
-
-  useEffect(() => {
-    if (!batchMode) {
-      resetBatchFolderPath();
-    } else if (batchMode && batchImagePaths.length > 0) {
-      resetImagePaths();
-    }
-  }, [batchMode]);
-
   const batchImageFiles = useMemo(() => {
     const upscaylDone =
       upscayledBatchImagePaths.length === batchImagePaths.length;
@@ -400,11 +350,13 @@ const MainContent = ({
       return {
         image,
         upscayledImage: upscayledImage ?? null,
-        isUpscayled: Boolean(upscayledImage),
         disabled: upscaylDone && !upscayledImage,
       };
     });
   }, [batchImagePaths, upscayledBatchImagePaths]);
+
+  const selectedUpscayldBatchImage =
+    batchImageFiles[selectedIndex]?.upscayledImage ?? "";
 
   useEffect(() => {
     if (!isBatchSidebarOpen) return;
@@ -433,19 +385,6 @@ const MainContent = ({
             !showInformationCard && "gap-2",
           )}
         >
-          {batchMode && upscaledBatchFolderPath.length > 0 && (
-            <div className="z-50 flex flex-col items-center">
-              <p className="text-base-content py-4 font-bold select-none">
-                {t("All done!")}
-              </p>
-              <button
-                className="bg-gradient-blue btn btn-primary rounded-btn p-3 font-medium text-white/90 transition-colors"
-                onClick={openFolderHandler}
-              >
-                {t("Open Upscayled Folder")}
-              </button>
-            </div>
-          )}
           {showInformationCard && (
             <div
               onDrop={handleDrop}
@@ -498,7 +437,7 @@ const MainContent = ({
             )}
 
             {selectedBatchImage.length > 0 &&
-              upscaledBatchFolderPath.length === 0 &&
+              !selectedUpscayldBatchImage &&
               batchFolderPath.length > 0 && (
                 <ImageViewer
                   imagePath={selectedBatchImage}
@@ -607,17 +546,17 @@ const MainContent = ({
               )}
             >
               <div className="relative inline-flex items-center justify-between text-sm">
-                {isBatchSidebarOpen && (
-                  <Button
-                    size="icon"
-                    variant="outline"
-                    className="absolute -left-14 xl:hidden"
-                    onClick={() => setIsBatchSidebarOpen((prev) => !prev)}
-                    {...sidebarHover.hoverProps}
-                  >
-                    <SidebarIcon ref={sidebarHover.ref} className="size-4" />
-                  </Button>
-                )}
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="absolute -left-20 xl:hidden"
+                  aria-label={t("Batch Upscayl")}
+                  aria-expanded={isBatchSidebarOpen}
+                  onClick={() => setIsBatchSidebarOpen((prev) => !prev)}
+                  {...sidebarHover.hoverProps}
+                >
+                  <SidebarIcon ref={sidebarHover.ref} className="size-4" />
+                </Button>
                 <div className="inline-flex items-center gap-1 pl-1 text-xs font-medium">
                   <span className="flex items-center justify-center rounded-full bg-foreground/10 px-2 py-1">
                     {batchImagePaths.length} images
@@ -627,7 +566,8 @@ const MainContent = ({
                   variant="ghost"
                   size="xs"
                   type="button"
-                  onClick={resetBatchFolderPath}
+                  disabled={!!progress}
+                  onClick={resetImagePaths}
                 >
                   Clear All
                 </Button>
@@ -635,38 +575,25 @@ const MainContent = ({
               <div className="h-full w-full scrollbar-none gap-2 space-y-3 overflow-y-auto">
                 {batchImageFiles.map((batch, index) => {
                   return (
-                    <div
+                    <button
                       key={`${componentId}-${index}`}
-                      aria-disabled={batch.disabled}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (batch.disabled || progress.length > 0) return;
-
-                        setSelectedBatchImage(batch.image);
-
-                        if (batch.isUpscayled && batch.upscayledImage) {
-                          setUpscayledSelectedBatchImage(batch.upscayledImage);
-                        }
-                      }}
+                      type="button"
+                      aria-label={getFilenameFromPath(batch.image)}
+                      aria-pressed={selectedIndex === index}
+                      disabled={!!progress || batch.disabled}
+                      onClick={() => setSelectedIndex(index)}
                       className={cn(
-                        "group relative aspect-square overflow-hidden rounded-xl border-2 bg-secondary p-1 transition-all duration-200 ease-out",
-                        selectedBatchImage === batch.image && "border-white",
-                        batch.disabled
-                          ? "cursor-not-allowed opacity-40 grayscale"
-                          : "cursor-pointer",
+                        "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-xl border-2 bg-secondary p-1 transition-all duration-200 ease-out",
+                        "disabled:cursor-not-allowed disabled:opacity-40 disabled:grayscale disabled:*:pointer-events-none",
+                        selectedIndex === index && "border-white",
                       )}
                     >
-                      {progress.length > 0 && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                          <LoaderCircle className="animate-spin" />
-                        </div>
-                      )}
                       <ImageViewer
                         imagePath={batch.image}
                         setDimensions={setDimensions}
                         className="rounded-lg object-cover"
                       />
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -675,11 +602,14 @@ const MainContent = ({
                   <p className="sr-only">{t("All done!")}</p>
                   <Button
                     onClick={openFolderHandler}
-                    className="w-full"
+                    title={t("Open Upscayled Folder")}
+                    className="h-auto min-h-9 w-full px-2 py-2 whitespace-normal"
                     {...folderHover.hoverProps}
                   >
                     <FolderOpenIcon ref={folderHover.ref} className="size-4" />
-                    {t("Open Upscayled Folder")}
+                    <span className="min-w-0 wrap-anywhere">
+                      {t("Open folder")}
+                    </span>
                   </Button>
                 </div>
               )}

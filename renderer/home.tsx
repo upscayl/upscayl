@@ -89,7 +89,6 @@ const Home = () => {
       }
     }
     validateImagePath(path);
-    setBatchMode(false);
   };
 
   const selectFolderHandler = async () => {
@@ -104,11 +103,9 @@ const Home = () => {
       setBatchMode(true);
     } else {
       logit("🚫 Folder selection cancelled");
-      setBatchFolderPath("");
       if (!rememberOutputFolder) {
         setOutputPath("");
       }
-      setBatchMode(false);
     }
   };
 
@@ -157,7 +154,6 @@ const Home = () => {
       setOutputPath(dirname);
     }
     validateImagePath(path);
-    setBatchMode(false);
   };
 
   const sendToUpscayl = (path: string) => {
@@ -423,6 +419,7 @@ const Home = () => {
   // HANDLERS
   const resetImagePaths = () => {
     setViewType("slider");
+    setBatchMode(false);
     logit("🔄 Resetting image paths");
     setDimensions({
       width: null,
@@ -485,14 +482,12 @@ const Home = () => {
                 imagePath={imagePath}
                 resetImagePaths={resetImagePaths}
                 upscaledBatchFolderPath={upscaledBatchFolderPath}
-                setUpscaledBatchFolderPath={setUpscaledBatchFolderPath}
                 setImagePath={setImagePath}
                 validateImagePath={validateImagePath}
                 selectFolderHandler={selectFolderHandler}
                 selectImageHandler={selectImageHandler}
                 importDroppedPath={importDroppedPath}
                 batchFolderPath={batchFolderPath}
-                setBatchFolderPath={setBatchFolderPath}
                 upscaledImagePath={upscaledImagePath}
                 doubleUpscaylCounter={doubleUpscaylCounter}
                 setDimensions={setDimensions}
