@@ -477,7 +477,7 @@ const CommandPalette = ({
         className={cn(
           "border border-border/40",
           expanded &&
-            "h-[54px] border-solid border-border/60 bg-card bg-clip-border px-[17px] hover:bg-muted",
+            "h-12 border-solid border-border/60 bg-card bg-clip-border px-[17px] hover:bg-muted",
         )}
       />
       <Dialog open={open} onOpenChange={setOpen}>
