@@ -81,7 +81,9 @@
     "asar": true,
     "asarUnpack": [
       "**/node_modules/sharp/**/*",
-      "**/node_modules/@img/sharp-*/**/*"
+      "**/node_modules/@img/sharp-*/**/*",
+      "**/node_modules/exiftool-vendored.pl/**/*",
+      "**/node_modules/exiftool-vendored.exe/**/*"
     ],
     "extraFiles": [
       {
