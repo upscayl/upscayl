@@ -230,7 +230,30 @@
       "provider": "github",
       "owner": "upscayl",
       "repo": "upscayl"
-    }
+    },
+    "electronLanguages": [
+      "ar",
+      "ca",
+      "de",
+      "en",
+      "en-US",
+      "es",
+      "fr",
+      "hu",
+      "id",
+      "ja",
+      "pl",
+      "pt-BR",
+      "pt-PT",
+      "pt_BR",
+      "pt_PT",
+      "ru",
+      "tr",
+      "uk",
+      "vi",
+      "zh-CN",
+      "zh_CN"
+    ]
   },
   "devDependencies": {
     "@ark-ui/react": "^5.40.3",
