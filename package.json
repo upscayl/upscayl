@@ -134,6 +134,10 @@
             "universal"
           ]
         }
+      ],
+      "files": [
+        "out",
+        "!node_modules/better-sqlite3/prebuilds/{linux,linuxmusl,win32}-*.node"
       ]
     },
     "mac": {
@@ -160,6 +164,10 @@
             "universal"
           ]
         }
+      ],
+      "files": [
+        "out",
+        "!node_modules/better-sqlite3/prebuilds/{linux,linuxmusl,win32}-*.node"
       ]
     },
     "dmg": {
@@ -188,14 +196,23 @@
       "category": "Graphics;2DGraphics;RasterGraphics;ImageProcessing;",
       "synopsis": "AI Image Upscaler",
       "description": "Free and Open Source AI Image Upscaler",
-      "icon": "resources/icons/"
+      "icon": "resources/icons/",
+      "files": [
+        "out",
+        "!node_modules/better-sqlite3/prebuilds/{darwin,linuxmusl,win32}-*.node",
+        "!node_modules/@img/*linuxmusl*/**"
+      ]
     },
     "win": {
       "target": [
         "nsis",
         "zip"
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "files": [
+        "out",
+        "!node_modules/better-sqlite3/prebuilds/{darwin,linux,linuxmusl}-*.node"
+      ]
     },
     "nsis": {
       "allowToChangeInstallationDirectory": true,
@@ -204,7 +221,10 @@
       "perMachine": true
     },
     "files": [
-      "out"
+      "out",
+      "!**/node_modules/**/*.map",
+      "!node_modules/better-sqlite3/{deps,src}/**",
+      "!node_modules/better-sqlite3/binding.gyp"
     ],
     "publish": {
       "provider": "github",
