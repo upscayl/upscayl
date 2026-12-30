@@ -23,21 +23,34 @@ export const scaleAtom = atomWithStorage<string>("scale", "4");
 
 export const batchModeAtom = atom<boolean>(false);
 
-/**
- * The path to the last folder the user saved an image to.
- * Reset to "" if rememberOutputFolder is false.
- */
-export const savedOutputPathAtom = atomWithStorage<string | null>(
-  "savedOutputPath",
-  null,
-);
-
 export const progressAtom = atom<string>("");
 
 export const rememberOutputFolderAtom = atomWithStorage<boolean>(
   "rememberOutputFolder",
   false,
 );
+
+const storedOutputPathAtom = atomWithStorage<string | null>(
+  "savedOutputPath",
+  null,
+);
+
+// Track explicit choices only for this session, even when the path is persisted.
+const outputFolderSelectedAtom = atom(false);
+
+export const savedOutputPathAtom = atom(
+  (get) => get(storedOutputPathAtom),
+  (_get, set, path: string | null) => {
+    set(outputFolderSelectedAtom, Boolean(path));
+    set(storedOutputPathAtom, path);
+  },
+);
+
+export const setOutputFromInputAtom = atom(null, (get, set, path: string) => {
+  if (!get(rememberOutputFolderAtom) && !get(outputFolderSelectedAtom)) {
+    set(storedOutputPathAtom, path);
+  }
+});
 
 export const dontShowCloudModalAtom = atomWithStorage<boolean>(
   "dontShowCloudModal",

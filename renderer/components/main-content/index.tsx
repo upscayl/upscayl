@@ -2,14 +2,14 @@
 import useLogger from "../hooks/use-logger";
 import { useState, useMemo, useEffect } from "react";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import {
   batchModeAtom,
   lensSizeAtom,
   savedOutputPathAtom,
   progressAtom,
   viewTypeAtom,
-  rememberOutputFolderAtom,
+  setOutputFromInputAtom,
 } from "../../atoms/user-settings-atom";
 import { useToast } from "@/components/ui/use-toast";
 import { sanitizePath } from "@common/sanitize-path";
@@ -63,13 +63,13 @@ const MainContent = ({
   const { toast } = useToast();
   const version = useUpscaylVersion();
 
-  const [outputPath, setOutputPath] = useAtom(savedOutputPathAtom);
+  const outputPath = useAtomValue(savedOutputPathAtom);
+  const setOutputFromInput = useSetAtom(setOutputFromInputAtom);
   const progress = useAtomValue(progressAtom);
   const batchMode = useAtomValue(batchModeAtom);
 
   const viewType = useAtomValue(viewTypeAtom);
   const lensSize = useAtomValue(lensSizeAtom);
-  const rememberOutputFolder = useAtomValue(rememberOutputFolderAtom);
   const [zoomAmount, setZoomAmount] = useState("100");
 
   const sanitizedUpscaledImagePath = useMemo(
@@ -152,11 +152,8 @@ const MainContent = ({
       logit("🖼 Setting image path: ", filePath);
       setImagePath(filePath);
       const dirname = getDirectoryFromPath(filePath);
-      logit("🗂 Setting output path: ", dirname);
       if (!FEATURE_FLAGS.APP_STORE_BUILD) {
-        if (!rememberOutputFolder) {
-          setOutputPath(dirname);
-        }
+        setOutputFromInput(dirname);
       }
       validateImagePath(filePath);
     }

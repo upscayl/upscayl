@@ -5,9 +5,8 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { customModelIdsAtom } from "../atoms/models-list-atom";
 import {
   batchModeAtom,
-  savedOutputPathAtom,
+  setOutputFromInputAtom,
   progressAtom,
-  rememberOutputFolderAtom,
   userStatsAtom,
 } from "../atoms/user-settings-atom";
 import useLogger from "../components/hooks/use-logger";
@@ -39,8 +38,7 @@ const Home = () => {
     width: null,
     height: null,
   });
-  const setOutputPath = useSetAtom(savedOutputPathAtom);
-  const rememberOutputFolder = useAtomValue(rememberOutputFolderAtom);
+  const setOutputFromInput = useSetAtom(setOutputFromInputAtom);
   const batchMode = useAtomValue(batchModeAtom);
   const [batchFolderPath, setBatchFolderPath] = useState("");
   const [upscaledBatchFolderPath, setUpscaledBatchFolderPath] = useState("");
@@ -58,9 +56,7 @@ const Home = () => {
     const dirname = getDirectoryFromPath(path);
     logit("📁 Selected Image Directory: ", dirname);
     if (!FEATURE_FLAGS.APP_STORE_BUILD) {
-      if (!rememberOutputFolder) {
-        setOutputPath(dirname);
-      }
+      setOutputFromInput(dirname);
     }
     validateImagePath(path);
   };
@@ -71,15 +67,11 @@ const Home = () => {
     if (path !== null) {
       logit("🖼 Selected Folder Path: ", path);
       setBatchFolderPath(path);
-      if (!rememberOutputFolder) {
-        setOutputPath(path);
-      }
+      setOutputFromInput(path);
     } else {
       logit("🚫 Folder selection cancelled");
       setBatchFolderPath("");
-      if (!rememberOutputFolder) {
-        setOutputPath("");
-      }
+      setOutputFromInput("");
     }
   };
 
