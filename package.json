@@ -284,7 +284,7 @@
     "daisyui": "^5.5.19",
     "dayjs": "^1.11.23",
     "dotenv": "^17.4.2",
-    "electron": "^39.8.10",
+    "electron": "^43.10.1",
     "electron-builder": "^26.8.1",
     "electron-vite": "^5.0.0",
     "firebase": "^12.13.0",
