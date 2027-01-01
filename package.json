@@ -74,17 +74,12 @@
     "update-icon": "bash scripts/update-icon.sh"
   },
   "build": {
+    "extends": "electron-builder.common.json",
     "productName": "Upscayl",
     "appId": "org.upscayl.Upscayl",
     "artifactName": "${name}-${version}-${os}.${ext}",
     "afterSign": "./notarize.js",
     "asar": true,
-    "asarUnpack": [
-      "**/node_modules/sharp/**/*",
-      "**/node_modules/@img/sharp-*/**/*",
-      "**/node_modules/exiftool-vendored.pl/**/*",
-      "**/node_modules/exiftool-vendored.exe/**/*"
-    ],
     "extraFiles": [
       {
         "from": "resources/${os}/bin",
@@ -136,10 +131,6 @@
             "universal"
           ]
         }
-      ],
-      "files": [
-        "out",
-        "!node_modules/better-sqlite3/prebuilds/{linux,linuxmusl,win32}-*.node"
       ]
     },
     "mac": {
@@ -166,10 +157,6 @@
             "universal"
           ]
         }
-      ],
-      "files": [
-        "out",
-        "!node_modules/better-sqlite3/prebuilds/{linux,linuxmusl,win32}-*.node"
       ]
     },
     "dmg": {
@@ -222,12 +209,6 @@
       "allowElevation": true,
       "perMachine": true
     },
-    "files": [
-      "out",
-      "!**/node_modules/**/*.map",
-      "!node_modules/better-sqlite3/{deps,src}/**",
-      "!node_modules/better-sqlite3/binding.gyp"
-    ],
     "publish": {
       "provider": "github",
       "owner": "upscayl",
