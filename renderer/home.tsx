@@ -52,9 +52,6 @@ const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<AppTab>("home");
   const [visitedTabs, setVisitedTabs] = useState(new Set<AppTab>(["home"]));
-  if (!visitedTabs.has(activeTab)) {
-    setVisitedTabs(new Set(visitedTabs).add(activeTab));
-  }
   const [imagePath, setImagePath] = useState("");
   const [upscaledImagePath, setUpscaledImagePath] = useState("");
   const [dimensions, setDimensions] = useState({
@@ -78,6 +75,11 @@ const Home = () => {
   const setUserStats = useSetAtom(userStatsAtom);
   const setHistoryRevision = useSetAtom(historyRevisionAtom);
   const setViewType = useSetAtom(viewTypeAtom);
+
+  const openTab = (tab: AppTab) => {
+    setActiveTab(tab);
+    setVisitedTabs((visited) => new Set(visited).add(tab));
+  };
 
   const selectImageHandler = async () => {
     resetImagePaths();
@@ -168,7 +170,7 @@ const Home = () => {
 
     logit("🔁 Sending Remove Background result to Upscayl: ", path);
     loadImageIntoUpscayl(path, false);
-    setActiveTab("home");
+    openTab("home");
     if (saveImageAs === "jpg" || saveImageAs === "jpeg") {
       toast(t("Transparency will be lost"), {
         description: t(
@@ -182,7 +184,7 @@ const Home = () => {
     logit("🔁 Sending upscayled image to Remove Background: ", path);
     // A fresh id lets the same file be sent twice in a row.
     setRemoveBgIncoming({ path, id: Date.now() });
-    setActiveTab("remove-background");
+    openTab("remove-background");
   };
 
   const validateImagePath = (path: string) => {
@@ -459,9 +461,9 @@ const Home = () => {
       )}
     >
       <div className="flex size-full min-h-0 flex-row gap-2">
-        <Sidenav activeTab={activeTab} onTabChange={setActiveTab}>
+        <Sidenav activeTab={activeTab} onTabChange={openTab}>
           <CommandPalette
-            onTabChange={setActiveTab}
+            onTabChange={openTab}
             onSelectImage={selectImageHandler}
             onSelectFolder={selectFolderHandler}
           />
