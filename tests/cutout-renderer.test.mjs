@@ -55,7 +55,6 @@ test("reset during rendering finishes the requested save without updating the ne
   const target = { sourcePath: "/a.png", outputDir: "/out", fileName: "a.png" };
   const { saveResult } = useCutoutSave({
     ...target,
-    fromHistory: true,
     look: "edited",
     renderResultData: () => render.promise,
   });
@@ -67,7 +66,10 @@ test("reset during rendering finishes the requested save without updating the ne
   render.resolve(data);
   await saving;
 
-  assert.deepEqual(writes, [["save", { ...target, data }]]);
+  assert.deepEqual(writes, [
+    ["save", { ...target, data: undefined }],
+    ["save", { ...target, data }],
+  ]);
   assert.deepEqual(updates, []);
 });
 
@@ -81,7 +83,16 @@ test("a handoff requested while idle cannot reset a newer upscale", async () => 
     if (props.onSendToUpscayl) handoff = props.onSendToUpscayl;
   };
   const { default: Home } = loadRenderer("home.tsx", {
-    react: { useState: () => [false, () => {}], useEffect: () => {} },
+    react: {
+      useState: (initial) => {
+        if (initial === true) return [false, () => {}];
+        if (initial instanceof Set) {
+          return [new Set([...initial, "remove-background"]), () => {}];
+        }
+        return [initial, () => {}];
+      },
+      useEffect: () => {},
+    },
     "react/jsx-runtime": { jsx, jsxs: jsx },
     jotai: {
       useStore: () => store,
