@@ -323,6 +323,7 @@
     "electron-settings": "^4.0.4",
     "electron-updater": "^6.8.3",
     "exiftool-vendored": "^35.20.0",
+    "protobufjs": "^7.6.6",
     "sharp": "^0.34.5"
   },
   "volta": {
