@@ -14,6 +14,9 @@ export default defineConfig({
     },
     build: {
       outDir: "out/main",
+      minify: true,
+      // Firestore cannot connect if protobufjs is in the bundle.
+      externalizeDeps: { include: ["protobufjs"] },
       rollupOptions: {
         input: {
           index: resolve(__dirname, "./electron/index.ts"),
@@ -30,6 +33,7 @@ export default defineConfig({
     },
     build: {
       outDir: "out/preload",
+      minify: true,
       rollupOptions: {
         input: {
           index: resolve(__dirname, "./electron/preload.ts"),
@@ -66,6 +70,7 @@ export default defineConfig({
     },
     build: {
       outDir: resolve(__dirname, "./out/renderer"),
+      minify: true,
       rollupOptions: {
         input: {
           index: resolve(__dirname, "./renderer/index.html"),

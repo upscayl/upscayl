@@ -1,9 +1,9 @@
 {
+  "extends": "electron-builder.common.json",
   "appId": "org.upscayl.Upscayl",
   "afterSign": "./notarize.js",
   "asar": true,
   "artifactName": "${name}-${version}-${os}.${ext}",
-  "asarUnpack": ["**/node_modules/sharp/**/*"],
   "extraFiles": [
     {
       "from": "resources/${os}/bin",

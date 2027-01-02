@@ -1,0 +1,20 @@
+{
+  "asarUnpack": [
+    "**/node_modules/sharp/**/*",
+    "**/node_modules/@img/sharp-*/**/*",
+    "**/node_modules/exiftool-vendored.pl/**/*",
+    "**/node_modules/exiftool-vendored.exe/**/*"
+  ],
+  "files": [
+    "out",
+    "!**/node_modules/**/*.map",
+    "!node_modules/better-sqlite3/{deps,src}/**",
+    "!node_modules/better-sqlite3/binding.gyp"
+  ],
+  "mac": {
+    "files": [
+      "out",
+      "!node_modules/better-sqlite3/prebuilds/{linux,linuxmusl,win32}-*.node"
+    ]
+  }
+}

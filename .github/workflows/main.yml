@@ -9,26 +9,23 @@ on:
 # this is where the magic happens, each job happens in parallel btw
 jobs:
   linux:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v3
 
       - uses: actions/setup-node@v3.5.0
         with:
-          node-version: 18
+          node-version-file: package.json
 
       - name: Install Modules and Publish build
         run: |
           sudo apt-get install elfutils -y
           sudo apt install rpm
-          npm install -g node-gyp
           npm install
-          rm -rf node_modules/sharp
-          SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install --arch=x64 --platform=linux --libc=glibc --build-from-source sharp
           GH_TOKEN=${{ secrets.GITHUB_TOKEN }} npm run publish-linux-app
 
   macos:
-    runs-on: macos-13
+    runs-on: macos-26-intel
     env:
       CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
       CSC_LINK: ${{ secrets.CSC_LINK }}
@@ -41,14 +38,14 @@ jobs:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v3.5.0
         with:
-          node-version: 18
+          node-version-file: package.json
       - name: Install Modules and Publish build
         run: |
           npm install
-          rm -rf node_modules/sharp
           echo -n "$PROVISION_PROFILE" | base64 --decode > embedded.provisionprofile
-          npm install --platform=darwin --arch=x64 sharp
-          npm rebuild --platform=darwin --arch=arm64 sharp
+          SHARP_VERSION=$(node -p 'require("sharp/package.json").optionalDependencies["@img/sharp-darwin-arm64"]')
+          LIBVIPS_VERSION=$(node -p 'require("sharp/package.json").optionalDependencies["@img/sharp-libvips-darwin-arm64"]')
+          npm install --no-save --force "@img/sharp-darwin-arm64@$SHARP_VERSION" "@img/sharp-libvips-darwin-arm64@$LIBVIPS_VERSION"
           npm run publish-mac-universal-app
 
   windows:
@@ -58,7 +55,7 @@ jobs:
 
       - uses: actions/setup-node@v3.5.0
         with:
-          node-version: 18
+          node-version-file: package.json
 
       - name: Install Modules and Publish build
         env:
