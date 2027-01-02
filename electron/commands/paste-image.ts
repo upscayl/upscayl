@@ -12,7 +12,7 @@ interface IClipboardFileParameters {
   extension: ImageFormat;
   size: number;
   type: string;
-  encodedBuffer: string;
+  data: Uint8Array;
 }
 
 const isImageFormatValid = (format: string): format is ImageFormat => {
@@ -23,9 +23,7 @@ const createTempFileFromClipboard = async (
   inputFileParams: IClipboardFileParameters,
 ): Promise<string> => {
   const tempFilePath = path.join(inputFileParams.path, inputFileParams.name);
-  const buffer = Buffer.from(inputFileParams.encodedBuffer, "base64");
-
-  await fs.promises.writeFile(tempFilePath, buffer);
+  await fs.promises.writeFile(tempFilePath, inputFileParams.data);
   return tempFilePath;
 };
 
@@ -35,7 +33,7 @@ const pasteImage = async (
 ) => {
   const mainWindow = getMainWindow();
   if (!mainWindow) return;
-  if (!file || !file.name || !file.encodedBuffer) return;
+  if (!file || !file.name || !file.data) return;
   if (isImageFormatValid(file.extension)) {
     try {
       const imageFilePath = await createTempFileFromClipboard(file);

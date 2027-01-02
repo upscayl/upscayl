@@ -3,6 +3,7 @@ import { useAtomValue } from "jotai";
 import { translationAtom } from "@/atoms/translations-atom";
 import { cloudModeAtom } from "@/atoms/user-settings-atom";
 import HolographicLoader from "./holographic-loader";
+import { cn } from "@/lib/utils";
 
 function ProgressBar({
   progress,
@@ -17,6 +18,10 @@ function ProgressBar({
   const [percent, setPercent] = React.useState(0);
   const t = useAtomValue(translationAtom);
   const cloudMode = useAtomValue(cloudModeAtom);
+  // Local runs show a percent except while warming up. Cloud runs also send words, such as "Saving…".
+  const showWords = cloudMode
+    ? !progress.includes("%")
+    : progress === t("Warming up");
 
   useEffect(() => {
     const progressString = progress.trim().replace(/\n/g, "");
@@ -31,18 +36,20 @@ function ProgressBar({
   }, [progress]);
 
   return (
-    <div className="absolute inset-0 z-50 flex flex-col items-center justify-center">
+    <div className="absolute inset-0 z-50 flex animate-in flex-col items-center justify-center duration-700 fade-in-0 motion-reduce:animate-none">
       <HolographicLoader className="absolute inset-0" />
       <div
         role="status"
         className="relative flex flex-col items-center gap-2 px-6 text-center text-white"
       >
-        {!cloudMode && (
-          <p className="font-['Bebas_Neue'] text-[11rem] leading-none text-white/80 tabular-nums mix-blend-plus-lighter">
-            {percent}%
-          </p>
-        )}
-        {cloudMode && <p className="text-2xl font-bold">{progress}</p>}
+        <p
+          className={cn(
+            "font-['Bebas_Neue'] text-[11rem] leading-none text-white/80 tabular-nums mix-blend-plus-lighter",
+            showWords && "animate-pulse uppercase",
+          )}
+        >
+          {showWords ? progress : `${percent}%`}
+        </p>
         {batchMode && (
           <p className="text-sm font-bold">
             {t("Batch Upscayl In Progress:")} {batchProgress}

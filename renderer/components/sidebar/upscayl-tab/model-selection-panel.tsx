@@ -1,14 +1,23 @@
-import { Badge } from "@/components/ui/badge";
+import useTranslation from "@/components/hooks/use-translation";
 import { cn } from "@/lib/utils";
 import type { ModelSelectionPanelProps } from "@/types/model-selection";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { motion } from "motion/react";
+import { CloudIcon, FolderIcon, MonitorIcon } from "lucide-react";
+
+const KINDS = {
+  "built-in": { Icon: MonitorIcon, label: "On this computer" },
+  cloud: { Icon: CloudIcon, label: "Cloud model" },
+  custom: { Icon: FolderIcon, label: "Custom model" },
+};
 
 const ModelSelectionPanel = ({
   selectedModelId,
   visibleModels,
   onModelSelect,
 }: ModelSelectionPanelProps) => {
+  const t = useTranslation();
+
   return (
     <ScrollArea
       className={cn(
@@ -18,7 +27,11 @@ const ModelSelectionPanel = ({
     >
       <div className="flex flex-col gap-2 p-0.5">
         {visibleModels.map((model) => {
-          const isSelected = model.id === selectedModelId;
+          const isSelected =
+            selectedModelId === model.id || selectedModelId === model.cloudId;
+          const kinds = model.cloudId
+            ? (["built-in", "cloud"] as const)
+            : [model.kind];
 
           return (
             <motion.button
@@ -53,12 +66,17 @@ const ModelSelectionPanel = ({
                 </p>
               </div>
 
-              <Badge
-                variant="ghost"
-                className="mr-1 ml-auto shrink-0 text-muted-foreground"
-              >
-                {model.kind}
-              </Badge>
+              <span className="mr-2 ml-auto flex shrink-0 gap-1.5 text-muted-foreground">
+                {kinds.map((kind) => {
+                  const { Icon, label } = KINDS[kind];
+
+                  return (
+                    <span key={kind} title={t(label)}>
+                      <Icon className="size-4" aria-label={t(label)} />
+                    </span>
+                  );
+                })}
+              </span>
             </motion.button>
           );
         })}

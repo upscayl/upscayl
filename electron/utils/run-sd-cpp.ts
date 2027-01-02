@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import { setTimeout as sleep } from "timers/promises";
 import { ELECTRON_COMMANDS } from "../../common/electron-commands";
-import type { ImageFormat } from "../types/types";
+import type { ImageFormat, SdServer } from "../types/types";
 import { setStopped, stopped } from "./config-variables";
 import finishUpscale from "./finish-upscale";
 import logit from "./logit";
@@ -35,6 +35,7 @@ const runSdCppUpscale = async (job: {
   compression: string;
   keepMetadata: boolean;
   keepModelMinutes: number;
+  creativity: number;
 }) => {
   const { mainWindow } = job;
   const showPercent = (percent: string) =>
@@ -60,15 +61,30 @@ const runSdCppUpscale = async (job: {
   const source = buildJobScript({
     input,
     outputPattern: path.join(workDir, `out_%05d.${job.saveImageAs}`),
-    upscale4x: factor === 4,
+    factor,
+    creativity: job.creativity,
     quality: Math.max(1, 100 - Number(job.compression)),
   });
 
   const totalTiles = countTiles(job.imagePath, factor);
   let doneTiles = 0;
   let lastLog = "";
+  let loadLog = "";
+  let server: SdServer | undefined;
   const readLog = (data: Buffer) => {
     lastLog = data.toString();
+    // The engine loads the model during the first upscale. The .gguf file is the big one, so warming up ends when it has loaded.
+    if (server && !server.warm) {
+      loadLog += lastLog;
+      if (
+        /tensors from [^\n]*\.gguf[\s\S]*loading tensors completed/.test(
+          loadLog,
+        )
+      ) {
+        server.warm = true;
+        showPercent("0.00%");
+      }
+    }
     const finished = lastLog.match(/vae_decode completed/g)?.length;
     if (!finished) return;
     doneTiles += finished;
@@ -78,7 +94,9 @@ const runSdCppUpscale = async (job: {
   };
 
   try {
-    const server = await startSdServer();
+    showPercent("warming");
+    server = await startSdServer();
+    if (server.warm) showPercent("0.00%");
     server.process.stdout.on("data", readLog);
     server.process.stderr.on("data", readLog);
     try {
@@ -104,7 +122,8 @@ const runSdCppUpscale = async (job: {
     // A failed server may be in a bad state, for example out of memory, so the next upscale starts a new one.
     stopSdServer();
     const message = error instanceof Error ? error.message : "";
-    if (!stopped) showError(`Upscayl Imagine failed. ${message} ${lastLog}`);
+    if (!stopped)
+      showError(`Upscayl Imagine Plus failed. ${message} ${lastLog}`);
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }

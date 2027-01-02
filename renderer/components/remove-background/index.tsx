@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import {
   AlertCircleIcon,
   CheckCircle2Icon,
+  ImageIcon,
   LoaderCircleIcon,
   PlusIcon,
 } from "lucide-react";
@@ -73,6 +74,7 @@ import ToolbarHint from "@/components/main-content/toolbar-hint";
 import SliderView from "@/components/main-content/slider-view";
 import DimmedCopy from "@/components/main-content/dimmed-copy";
 import HolographicLoader from "@/components/main-content/holographic-loader";
+import { wheelZoom } from "@/lib/wheel-zoom";
 import {
   InfoOverview,
   StatNumber,
@@ -89,6 +91,7 @@ import {
 } from "@/components/steps/step-parts";
 import useTranslation from "../hooks/use-translation";
 import { ALPHA_BACKDROP, composeCutout } from "./compose-cutout";
+import type { BackdropFit } from "@/types/backdrop-fit";
 import { useCutoutSave } from "./use-cutout-save";
 import { DEFAULT_DROP_SHADOW, type DropShadow } from "./drop-shadow";
 import { Switch } from "@/components/ui/switch";
@@ -244,6 +247,12 @@ const RemoveBackground = ({
     setBackdrop(value);
     rememberBackdrop(value);
   };
+  const [backdropFit, setBackdropFit] = useState<BackdropFit>({
+    zoom: 100,
+    x: 50,
+    y: 50,
+  });
+  const [backdropAspect, setBackdropAspect] = useState(1);
   const [feather, setFeather] = useState(0);
   const [shadow, setShadow] = useState<DropShadow>(DEFAULT_DROP_SHADOW);
   const [shadowOpen, setShadowOpen] = useState(false);
@@ -282,10 +291,31 @@ const RemoveBackground = ({
   const previewAlt = showingCutout
     ? t("Background removed preview")
     : t("Original image preview");
+  const isImageBackdrop = backdrop.startsWith("file:");
   const backdropLabel =
-    backdrop === ALPHA_BACKDROP ? t("Alpha") : backdrop.toUpperCase();
+    backdrop === ALPHA_BACKDROP
+      ? t("Alpha")
+      : isImageBackdrop
+        ? t("Image")
+        : backdrop.toUpperCase();
+  // The preview needs to know which side of the background picture touches the frame first, because CSS cannot zoom "cover".
+  const backdropSize =
+    backdropAspect > dimensions.width / dimensions.height
+      ? `auto ${backdropFit.zoom}%`
+      : `${backdropFit.zoom}% auto`;
+  const backdropStyle =
+    backdrop === ALPHA_BACKDROP
+      ? {}
+      : isImageBackdrop
+        ? {
+            backgroundImage: `url("${backdrop}")`,
+            backgroundSize: backdropSize,
+            backgroundPosition: `${backdropFit.x}% ${backdropFit.y}%`,
+          }
+        : { backgroundColor: backdrop };
   const isCustomBackdrop =
     backdrop !== ALPHA_BACKDROP &&
+    !isImageBackdrop &&
     !(BACKDROP_PRESETS as readonly string[]).includes(backdrop);
 
   const imageDir = inputPath ? getDirectoryFromPath(inputPath) : "";
@@ -353,6 +383,7 @@ const RemoveBackground = ({
     const blob = await composeCutout({
       url: imageUrl(resultPath),
       backdrop,
+      backdropFit,
       feather,
       shadow,
     });
@@ -364,7 +395,7 @@ const RemoveBackground = ({
       sourcePath: status === "complete" ? resultPath : "",
       outputDir,
       fileName: outputFileName,
-      look: `${backdrop}|${feather}|${shadowKey}`,
+      look: `${backdrop}|${feather}|${shadowKey}${isImageBackdrop ? `|${Object.values(backdropFit)}` : ""}`,
       renderResultData,
     },
   );
@@ -534,6 +565,18 @@ const RemoveBackground = ({
   const browseForImage = async () => {
     const path = await window.electron.invoke(ELECTRON_COMMANDS.SELECT_FILE);
     if (typeof path === "string") await importImage(path);
+  };
+
+  const chooseBackdropImage = async () => {
+    const path = await window.electron.invoke(ELECTRON_COMMANDS.SELECT_FILE);
+    if (typeof path !== "string") return;
+
+    const picture = new Image();
+    picture.src = imageUrl(path);
+    await picture.decode();
+    setBackdropAspect(picture.naturalWidth / picture.naturalHeight);
+    setBackdropFit({ zoom: 100, x: 50, y: 50 });
+    setBackdrop(picture.src);
   };
 
   const chooseOutputFolder = async () => {
@@ -909,6 +952,7 @@ const RemoveBackground = ({
             onPointerCancel={() => {
               panDrag.current = null;
             }}
+            onWheel={previewPath ? wheelZoom(setZoom) : undefined}
           >
             {sliderActive ? (
               <div
@@ -923,9 +967,7 @@ const RemoveBackground = ({
                   style={{
                     aspectRatio: sliderAspect,
                     width: `min(100cqw, 100cqh * ${sliderAspect})`,
-                    ...(backdrop !== ALPHA_BACKDROP
-                      ? { backgroundColor: backdrop }
-                      : {}),
+                    ...backdropStyle,
                   }}
                 >
                   <SliderView
@@ -973,9 +1015,7 @@ const RemoveBackground = ({
                             height: "auto",
                           }
                         : {}),
-                      ...(showingCutout && backdrop !== ALPHA_BACKDROP
-                        ? { backgroundColor: backdrop }
-                        : {}),
+                      ...(showingCutout ? backdropStyle : {}),
                     }}
                     className={cn(
                       "block max-h-full max-w-full min-w-0 rounded-md object-contain shadow-2xl ring-1 shadow-black/40 ring-foreground/10 select-none",
@@ -1315,7 +1355,7 @@ const RemoveBackground = ({
                       <ColorPicker
                         className="w-full"
                         value={
-                          backdrop === ALPHA_BACKDROP
+                          backdrop === ALPHA_BACKDROP || isImageBackdrop
                             ? BACKDROP_PRESETS[0]
                             : backdrop
                         }
@@ -1374,7 +1414,53 @@ const RemoveBackground = ({
                           />
                         </ColorPickerContent>
                       </ColorPicker>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-pressed={isImageBackdrop}
+                        className={cn(
+                          "col-span-full rounded-lg",
+                          isImageBackdrop &&
+                            "ring-2 ring-foreground ring-inset",
+                        )}
+                        onClick={() => void chooseBackdropImage()}
+                      >
+                        <ImageIcon />
+                        {t("Choose image")}
+                      </Button>
                     </div>
+                    {isImageBackdrop && (
+                      <div className="mt-2 flex flex-col gap-2">
+                        {(
+                          [
+                            ["zoom", t("Zoom"), 100, 300],
+                            ["x", t("Left / Right"), 0, 100],
+                            ["y", t("Up / Down"), 0, 100],
+                          ] as const
+                        ).map(([key, label, min, max]) => (
+                          <div key={key} className="relative">
+                            <FilledSlider
+                              aria-label={label}
+                              min={min}
+                              max={max}
+                              value={[backdropFit[key]]}
+                              onValueChange={([value]) =>
+                                setBackdropFit((current) => ({
+                                  ...current,
+                                  [key]: value,
+                                }))
+                              }
+                            />
+                            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-between px-3 font-medium text-white mix-blend-difference">
+                              <span>{label}</span>
+                              <span className="tabular-nums">
+                                {backdropFit[key]}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </PanelCard>
 
                   <PanelCard
@@ -1625,6 +1711,7 @@ const RemoveBackground = ({
               {status === "processing" ? (
                 <StepActionButton
                   {...stopHover.hoverProps}
+                  className="stop-button"
                   onClick={cancelProcessing}
                 >
                   <SquareIcon ref={stopHover.ref} className="size-4" />
@@ -1633,9 +1720,8 @@ const RemoveBackground = ({
               ) : status === "complete" ? (
                 <>
                   {onSendToUpscayl && (
-                    <button
+                    <StepActionButton
                       {...sendHover.hoverProps}
-                      type="button"
                       disabled={upscaylBusy || sendingToUpscayl}
                       title={
                         upscaylBusy
@@ -1643,7 +1729,7 @@ const RemoveBackground = ({
                           : undefined
                       }
                       onClick={() => void sendResultToUpscayl()}
-                      className="group flex w-full items-center gap-3 rounded-2xl border border-foreground/6 bg-foreground/4 p-3 text-left transition-colors hover:border-foreground/10 hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [@media(max-height:1011px)]:gap-2 [@media(max-height:1011px)]:p-2"
+                      className="send-button group h-auto! justify-start gap-3 rounded-full p-3 pr-5 text-left font-normal! [@media(max-height:1011px)]:gap-2 [@media(max-height:1011px)]:p-2 [@media(max-height:1011px)]:pr-4"
                     >
                       <UpscaylSVGLogo
                         className="size-10 shrink-0 [@media(max-height:1011px)]:size-8"
@@ -1665,7 +1751,7 @@ const RemoveBackground = ({
                         ref={sendHover.ref}
                         className="size-4 shrink-0 text-muted-foreground"
                       />
-                    </button>
+                    </StepActionButton>
                   )}
 
                   <StepActionButton

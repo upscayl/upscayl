@@ -13,6 +13,8 @@ const ELECTRON_COMMANDS = {
   LOGOUT_DESKTOP: "logout-desktop",
   WATCH_DESKTOP_CREDITS: "watch-desktop-credits",
   DESKTOP_CREDITS: "desktop-credits",
+  CONFIRM_DOWNLOAD: "Confirm Model Download",
+  ANSWER_DOWNLOAD: "Answer Model Download",
   UPSCAYL_DONE: "Upscaling Done",
   UPSCAYL_PROGRESS: "Send Progress from Main to Renderer",
   DOUBLE_UPSCAYL: "Double Upscale the Image",

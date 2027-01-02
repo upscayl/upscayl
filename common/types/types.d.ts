@@ -58,6 +58,7 @@ export type ImageUpscaylPayload = {
   ttaMode: boolean;
   copyMetadata: boolean;
   keepModelMinutes: number;
+  creativity: number;
 };
 
 export type DoubleUpscaylPayload = {
@@ -178,3 +179,5 @@ export type ExportRemoveBackgroundPayload = {
   fileName: string;
   data?: Uint8Array;
 };
+
+export type DownloadModel = "imagine-plus";

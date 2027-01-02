@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="56" viewBox="0 0 300 56" preserveAspectRatio="none">
+  <!-- Red and green encode horizontal and vertical offsets. Gray leaves the center undistorted. -->
+  <defs>
+    <linearGradient id="x">
+      <stop stop-color="#ff0000"/>
+      <stop offset=".1" stop-color="#800000"/>
+      <stop offset=".9" stop-color="#800000"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="y" x2="0" y2="1">
+      <stop stop-color="#00ff00"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="300" height="56" fill="url(#x)"/>
+  <rect width="300" height="56" fill="url(#y)" style="mix-blend-mode:screen"/>
+  <rect x="6" y="6" width="288" height="44" rx="22" fill="#808080" filter="url(#soft)"/>
+</svg>

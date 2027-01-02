@@ -45,6 +45,7 @@ import {
   SidebarIcon,
   useIconHover,
 } from "@/components/animated-icons";
+import { wheelZoom } from "@/lib/wheel-zoom";
 
 type MainContentProps = {
   active: boolean;
@@ -257,7 +258,6 @@ const MainContent = ({
           extension: fileName.split(".").pop() as ImageFormat,
           size: fileObject.size,
           type: fileObject.type.split("/")[0],
-          encodedBuffer: "",
         };
 
         logit(
@@ -273,26 +273,12 @@ const MainContent = ({
           file.type === "image" &&
           VALID_IMAGE_FORMATS.includes(file.extension)
         ) {
-          const reader = new FileReader();
-          reader.onload = async (event) => {
-            const result = event.target?.result;
-            if (typeof result === "string") {
-              file.encodedBuffer = Buffer.from(result, "utf-8").toString(
-                "base64",
-              );
-            } else if (result instanceof ArrayBuffer) {
-              file.encodedBuffer = Buffer.from(new Uint8Array(result)).toString(
-                "base64",
-              );
-            } else {
-              logit("🚫 Invalid file pasted");
-              toast(t("Invalid Image"), {
-                description: t("No Image file found in Clipboard to paste!"),
-              });
-            }
-            window.electron.send(ELECTRON_COMMANDS.PASTE_IMAGE, file);
-          };
-          reader.readAsArrayBuffer(fileObject);
+          fileObject.arrayBuffer().then((data) => {
+            window.electron.send(ELECTRON_COMMANDS.PASTE_IMAGE, {
+              ...file,
+              data: new Uint8Array(data),
+            });
+          });
         } else {
           logit("🚫 Invalid file pasted");
           toast(t("Invalid Image"), {
@@ -443,6 +429,7 @@ const MainContent = ({
                   imagePath={selectedBatchImage}
                   setDimensions={setDimensions}
                   zoomAmount={zoomAmount}
+                  onWheel={wheelZoom(setZoomAmount)}
                   dimmed={progress.length > 0}
                 />
               )}
@@ -454,6 +441,7 @@ const MainContent = ({
                   imagePath={imagePath}
                   setDimensions={setDimensions}
                   zoomAmount={zoomAmount}
+                  onWheel={wheelZoom(setZoomAmount)}
                   dimmed={progress.length > 0}
                 />
               )}
@@ -466,6 +454,7 @@ const MainContent = ({
                   originalImage={`file:///${sanitizedImagePath}`}
                   upscaledImage={`file:///${sanitizedUpscaledImagePath}`}
                   zoomAmount={zoomAmount}
+                  onWheel={wheelZoom(setZoomAmount)}
                   beforeSize={`${dimensions.width} x ${dimensions.height}`}
                   afterSize={`${upscaylResolution.width} x ${upscaylResolution.height}`}
                   isMaximized={maximize}
@@ -481,6 +470,7 @@ const MainContent = ({
                   originalImage={`file:///${sanitizePath(selectedBatchImage)}`}
                   upscaledImage={`file:///${sanitizePath(selectedUpscayldBatchImage)}`}
                   zoomAmount={zoomAmount}
+                  onWheel={wheelZoom(setZoomAmount)}
                   beforeSize={""}
                   afterSize={""}
                   isMaximized={maximize}

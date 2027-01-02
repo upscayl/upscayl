@@ -23,6 +23,7 @@ import {
   userStatsAtom,
   ttaModeAtom,
   keepModelMinutesAtom,
+  creativityAtom,
   copyMetadataAtom,
 } from "../../atoms/user-settings-atom";
 import useLogger from "../hooks/use-logger";
@@ -96,6 +97,7 @@ const Sidebar = ({
   const setUserStats = useSetAtom(userStatsAtom);
   const ttaMode = useAtomValue(ttaModeAtom);
   const keepModelMinutes = useAtomValue(keepModelMinutesAtom);
+  const creativity = useAtomValue(creativityAtom);
   const [copyMetadata] = useAtom(copyMetadataAtom);
   const cloudEnhancements = useAtomValue(cloudEnhancementsAtom);
 
@@ -179,9 +181,10 @@ const Sidebar = ({
           ttaMode,
           copyMetadata,
           keepModelMinutes,
+          creativity,
         };
         if (cloudModel) {
-          setProgress(t("Uploading to Upscayl Cloud…"));
+          setProgress(t("Warming up"));
 
           try {
             const result = await window.electron.invoke(

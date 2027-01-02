@@ -14,7 +14,6 @@ import { toast } from "sonner";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
 import {
   cloudEnhancementsAtom,
-  cloudModeAtom,
   desktopCreditsAtom,
   desktopUserAtom,
   sidenavExpandedAtom,
@@ -41,6 +40,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 const CARD = "w-full rounded-[27px] border border-border/60 bg-card p-1.5";
 
@@ -114,7 +114,6 @@ const Sidenav = ({
 function AccountMenu({ expanded }: { expanded?: boolean }) {
   const t = useTranslation();
   const [user, setUser] = useAtom(desktopUserAtom);
-  const setCloud = useSetAtom(cloudModeAtom);
 
   const [profile, setProfile] = useAtom(desktopCreditsAtom);
   const credits = profile?.credits;
@@ -181,10 +180,7 @@ function AccountMenu({ expanded }: { expanded?: boolean }) {
     setProfile(undefined);
     setEnhancements(undefined);
 
-    if (!user) {
-      setCloud(false);
-      return;
-    }
+    if (!user) return;
 
     return window.electron.onDesktopCredits((data) => {
       if (!data) {
@@ -202,7 +198,7 @@ function AccountMenu({ expanded }: { expanded?: boolean }) {
         return current ?? { enhanceFace: "off", restoreDetails: "off" };
       });
     });
-  }, [user, setCloud, setEnhancements, setProfile, setUser]);
+  }, [user, setEnhancements, setProfile, setUser]);
 
   const handleAuth = async () => {
     setBusy(true);
@@ -229,42 +225,49 @@ function AccountMenu({ expanded }: { expanded?: boolean }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        {user?.photoURL?.startsWith("https://") ? (
-          <button
-            type="button"
-            aria-label={t("Account and settings")}
-            className={cn(
-              "group flex w-full items-center rounded-full text-left transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-              expanded && "pr-[11px]",
+      <Tooltip delayDuration={400}>
+        <DropdownMenuTrigger asChild>
+          <TooltipTrigger asChild>
+            {user?.photoURL?.startsWith("https://") ? (
+              <button
+                type="button"
+                aria-label={t("Account and settings")}
+                className={cn(
+                  "group flex w-full items-center rounded-full text-left transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  expanded && "pr-[11px]",
+                )}
+              >
+                <Avatar className="size-10 shrink-0 p-1">
+                  <AvatarImage
+                    src={user.photoURL}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                  />
+                  <AvatarFallback>
+                    <UserIcon className="size-5" />
+                  </AvatarFallback>
+                </Avatar>
+                {accountSummary}
+                {menuChevron}
+              </button>
+            ) : (
+              <Button
+                variant="outline"
+                size="default"
+                className="group h-10 w-full justify-start gap-0 rounded-full px-[10px]"
+                aria-label={t("Account and settings")}
+              >
+                <UserIcon className="size-4.5 shrink-0" />
+                {accountSummary}
+                {menuChevron}
+              </Button>
             )}
-          >
-            <Avatar className="size-10 shrink-0 p-1">
-              <AvatarImage
-                src={user.photoURL}
-                alt=""
-                referrerPolicy="no-referrer"
-              />
-              <AvatarFallback>
-                <UserIcon className="size-5" />
-              </AvatarFallback>
-            </Avatar>
-            {accountSummary}
-            {menuChevron}
-          </button>
-        ) : (
-          <Button
-            variant="outline"
-            size="default"
-            className="group h-10 w-full justify-start gap-0 rounded-full px-[11px]"
-            aria-label={t("Account and settings")}
-          >
-            <UserIcon className="size-5 shrink-0" />
-            {accountSummary}
-            {menuChevron}
-          </Button>
+          </TooltipTrigger>
+        </DropdownMenuTrigger>
+        {!expanded && (
+          <TooltipContent side="right">{t("Account")}</TooltipContent>
         )}
-      </DropdownMenuTrigger>
+      </Tooltip>
       <DropdownMenuContent
         className={user ? "w-68 border p-2" : "w-60"}
         side="right"

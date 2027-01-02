@@ -96,30 +96,11 @@
 }
 
 /*
- * Blend modes and filters read what is behind them, which in a see-through
- * window is transparent, and a permanent will-change keeps a GPU layer alive.
- * Keep the button's tilt and moving sheen, but without those three.
- */
-[data-vibrancy] .upscayl-button {
-  filter: none;
-  will-change: auto;
-}
-
-[data-vibrancy] .upscayl-button::before {
-  mix-blend-mode: normal;
-}
-
-[data-vibrancy] .upscayl-button:hover::before,
-[data-vibrancy] .upscayl-button:focus-visible::before {
-  opacity: 35%;
-}
-
-/*
  * With vibrancy the window is see-through, and CSS backdrop-filter layers leave
  * stale pixels (ghost toasts, hover trails). The native material already blurs
  * the desktop, so drop every CSS blur here.
  */
-[data-vibrancy] *:not([data-slot="slider-glass"]),
+[data-vibrancy] *:not([data-slot="slider-glass"], .liquid-glass),
 [data-vibrancy] *::before,
 [data-vibrancy] *::after {
   backdrop-filter: none !important;

@@ -1,6 +1,7 @@
 import { ImageFormat } from "@/lib/valid-formats";
-import { ModelId } from "@common/models-list";
+import { CLOUD_CHOICES, ModelId } from "@common/models-list";
 import type { CloudEnhancements, DesktopCredits } from "@common/types/types";
+import type { ModelFilter } from "@/types/model-selection";
 import { atom } from "jotai";
 import { atomWithStorage, selectAtom } from "jotai/utils";
 
@@ -32,7 +33,15 @@ export const desktopUserAtom = atom<{
   email: string | null;
   photoURL: string | null;
 }>();
-export const cloudModeAtom = atom(false);
+export const cloudModeAtom = atom((get) =>
+  CLOUD_CHOICES.some(({ id }) => id === get(selectedModelIdAtom)),
+);
+export const modelFilterAtom = atomWithStorage<ModelFilter>(
+  "modelFilter",
+  "all",
+  undefined,
+  { getOnInit: true },
+);
 export const desktopCreditsAtom = atom<DesktopCredits>();
 export const cloudEnhancementsAtom = atom<CloudEnhancements>();
 
@@ -92,8 +101,11 @@ export const turnOffNotificationsAtom = atomWithStorage(
 
 export const ttaModeAtom = atomWithStorage("ttaMode", false);
 
-// How long Upscayl Imagine stays in memory after an upscale. 0 unloads it right away.
+// How long the Imagine models stay in memory after an upscale. 0 unloads it right away.
 export const keepModelMinutesAtom = atomWithStorage("keepModelMinutes", 5);
+
+// How much new detail Upscayl Imagine Plus adds, from 0 to 8.
+export const creativityAtom = atomWithStorage("creativity", 4);
 
 export type ViewType = "slider" | "lens";
 

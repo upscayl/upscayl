@@ -4,7 +4,6 @@ import {
   autoUpdateAtom,
   batchModeAtom,
   cloudModeAtom,
-  desktopUserAtom,
   doubleUpscaylAtom,
   overwriteAtom,
   reduceAnimationsAtom,
@@ -299,8 +298,7 @@ const CommandPalette = ({
   const expanded = useAtomValue(sidenavExpandedAtom);
   const batchMode = useAtomValue(batchModeAtom);
   const cloudEnabled = useAtomValue(cloudModeAtom);
-  const user = useAtomValue(desktopUserAtom);
-  const showDoubleUpscayl = !batchMode && !(user && cloudEnabled);
+  const showDoubleUpscayl = !batchMode && !cloudEnabled;
 
   const quickToggles = useAtomValue(quickTogglesAtom);
   const flipToggle = useSetAtom(quickTogglesAtom);

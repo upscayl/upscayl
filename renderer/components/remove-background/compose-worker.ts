@@ -1,5 +1,6 @@
 import type { ComposeRequest, ComposeResponse } from "./compose-cutout";
 import { drawWithDropShadow } from "./drop-shadow";
+import { drawCover } from "./draw-cover";
 
 type Source = { bitmap: ImageBitmap; scale: number };
 
@@ -25,6 +26,8 @@ const compose = async ({
   maxSide,
   keep,
   backdrop,
+  backdropImage,
+  backdropFit,
   feather,
   shadow,
 }: Extract<ComposeRequest, { type: "compose" }>): Promise<ArrayBuffer> => {
@@ -64,7 +67,11 @@ const compose = async ({
     ctx = shadedCtx;
   }
 
-  if (backdrop) {
+  if (backdropImage) {
+    const picture = await createImageBitmap(backdropImage);
+    drawCover(ctx, picture, backdropFit);
+    picture.close();
+  } else if (backdrop) {
     ctx.globalCompositeOperation = "destination-over";
     ctx.fillStyle = backdrop;
     ctx.fillRect(0, 0, canvas.width, canvas.height);

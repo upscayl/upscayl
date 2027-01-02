@@ -1,4 +1,8 @@
+import { useAtomValue } from "jotai";
+import { reduceAnimationsAtom } from "@/atoms/user-settings-atom";
 import React from "react";
+import { useReducedMotion } from "motion/react";
+import { LiquidGlass } from "./liquid-glass";
 import {
   ChevronRightIcon,
   FoldersIcon,
@@ -275,36 +279,34 @@ export const OutputFolderButton = ({
   );
 };
 
-export const glassButtonPointerProps = {
-  onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const horizontalPosition =
-      (event.clientX - bounds.left) / bounds.width - 0.5;
-    const verticalPosition = (event.clientY - bounds.top) / bounds.height - 0.5;
-    const style = event.currentTarget.style;
-    style.setProperty("--glass-x", `${event.clientX - bounds.left}px`);
-    style.setProperty("--glass-y", `${event.clientY - bounds.top}px`);
-    style.setProperty("--tilt-x", `${verticalPosition * -8}deg`);
-    style.setProperty("--tilt-y", `${horizontalPosition * 10}deg`);
-    style.setProperty("--skew-x", `${horizontalPosition * -1.5}deg`);
-  },
-  onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
-    const style = event.currentTarget.style;
-    style.setProperty("--glass-x", "50%");
-    style.setProperty("--glass-y", "50%");
-    style.setProperty("--tilt-x", "0deg");
-    style.setProperty("--tilt-y", "0deg");
-    style.setProperty("--skew-x", "0deg");
-  },
-};
-
 export const StepActionButton = ({
   className,
+  children,
   ...props
-}: React.ComponentProps<typeof Button>) => (
-  <Button
-    className={cn("upscayl-button", className)}
-    {...glassButtonPointerProps}
-    {...props}
-  />
-);
+}: React.ComponentProps<typeof Button>) => {
+  const reduceAnimations = useAtomValue(reduceAnimationsAtom);
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <Button
+      className={cn("iridescent-button", className)}
+      data-still={reduceAnimations || undefined}
+      onPointerMove={({ currentTarget, clientX, clientY }) => {
+        if (reduceAnimations) return;
+        const { left, top, width, height } =
+          currentTarget.getBoundingClientRect();
+        const { style } = currentTarget;
+        style.setProperty("--mouse-x", `${((clientX - left) / width) * 100}`);
+        style.setProperty("--mouse-y", `${((clientY - top) / height) * 100}`);
+      }}
+      {...props}
+    >
+      <LiquidGlass
+        still={Boolean(
+          reduceAnimations || prefersReducedMotion || props.disabled,
+        )}
+      />
+      {children}
+    </Button>
+  );
+};

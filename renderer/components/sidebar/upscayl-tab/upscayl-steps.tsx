@@ -18,7 +18,8 @@ import {
 } from "@/atoms/user-settings-atom";
 import { FEATURE_FLAGS } from "@common/feature-flags";
 import { ELECTRON_COMMANDS } from "@common/electron-commands";
-import { CLOUD_MODELS } from "@common/models-list";
+import { getModelId, SD_CPP_MODEL_IDS } from "@common/models-list";
+import CloudAdvertDialog from "@/components/cloud-advert-dialog";
 import {
   calculateImageCredits,
   ENHANCEMENT_CREDITS,
@@ -27,21 +28,25 @@ import { toast } from "sonner";
 import { translationAtom } from "@/atoms/translations-atom";
 import { SelectImageScale } from "../settings-tab/select-image-scale";
 import SelectModelDialog from "./select-model-dialog";
+import InputCreativity from "./input-creativity";
 import { ImageFormat } from "@/lib/valid-formats";
 import {
   AnimatePresence,
   motion,
   useAnimation,
+  useReducedMotion,
   type Variants,
 } from "motion/react";
-import { DotIcon, LockKeyholeIcon, TriangleAlertIcon } from "lucide-react";
 import {
-  CloudIcon,
+  DotIcon,
+  SparklesIcon,
+  TriangleAlertIcon,
+  ZapIcon,
+} from "lucide-react";
+import {
   FileImageIcon,
   FoldersIcon,
   LayersIcon,
-  MonitorIcon,
-  SparklesIcon,
   SquareIcon,
   UploadIcon,
   useIconHover,
@@ -69,11 +74,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { sanitizePath } from "@common/sanitize-path";
 import getFilenameFromPath from "@common/get-file-name";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import {
   formatFileSize,
   OutputFolderButton,
@@ -138,12 +138,10 @@ function UpscaylSteps({
   const [scale, setScale] = useAtom(scaleAtom);
 
   const user = useAtomValue(desktopUserAtom);
-  const [cloudEnabled, setCloud] = useAtom(cloudModeAtom);
-  const cloud = !!user && cloudEnabled;
-
-  const [cloudModel, setCloudModel] = useState(CLOUD_MODELS[0].id);
+  const cloud = useAtomValue(cloudModeAtom);
+  const [showAdvert, setShowAdvert] = useState(false);
   const [enhancements, setEnhancements] = useAtom(cloudEnhancementsAtom);
-  const [desktopModel, setDesktopModel] = useAtom(selectedModelIdAtom);
+  const [modelId, setModelId] = useAtom(selectedModelIdAtom);
 
   const [outputPath, setOutputPath] = useAtom(savedOutputPathAtom);
   const [progress, setProgress] = useAtom(progressAtom);
@@ -172,7 +170,7 @@ function UpscaylSteps({
       width,
       height,
       scale: Number(scale),
-      model: cloudModel,
+      model: getModelId(modelId),
       maxOutputResolution: profile.maxOutputResolution,
       ...enhancements,
     });
@@ -182,14 +180,14 @@ function UpscaylSteps({
 
   const uploadHover = useIconHover();
   const foldersHover = useIconHover();
-  const localHover = useIconHover();
-  const cloudHover = useIconHover();
   const doubleHover = useIconHover();
   const saveHover = useIconHover();
   const actionHover = useIconHover();
 
   const rocketControls = useAnimation();
+  const prefersReducedMotion = useReducedMotion();
   const [launching, setLaunching] = useState(false);
+  const showStop = progress.length > 0 && !launching;
   const reduceAnimations = useAtomValue(reduceAnimationsAtom);
 
   const setExportType = (format: ImageFormat) => {
@@ -252,51 +250,6 @@ function UpscaylSteps({
 
   return (
     <div className="animate-step-in animate flex min-h-0 max-w-[320px] flex-1 flex-col px-3 py-4">
-      <Tabs
-        value={cloud ? "cloud" : "local"}
-        onValueChange={(mode) => setCloud(mode === "cloud")}
-        className="shrink-0"
-      >
-        <TabsList
-          aria-label={t("Processing mode")}
-          className="grid h-10 w-full grid-cols-2 rounded-2xl bg-foreground/5 [&_[data-state=active]]:bg-background [&_[data-state=active]]:text-foreground [&_[data-state=active]]:shadow-sm"
-        >
-          <TabsTrigger
-            value="local"
-            disabled={!!progress}
-            {...localHover.hoverProps}
-          >
-            <MonitorIcon ref={localHover.ref} className="size-4" />
-            {t("Local")}
-          </TabsTrigger>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="flex h-full" tabIndex={user ? undefined : 0}>
-                <TabsTrigger
-                  value="cloud"
-                  disabled={!user || !!progress}
-                  {...cloudHover.hoverProps}
-                >
-                  <CloudIcon ref={cloudHover.ref} className="size-4" />
-                  {t("Cloud")}
-                  {!user && <LockKeyholeIcon className="size-3" />}
-                </TabsTrigger>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              {user
-                ? t("Uploads one image and uses Cloud credits.")
-                : t("Log in to use Upscayl Cloud.")}
-            </TooltipContent>
-          </Tooltip>
-        </TabsList>
-        {cloud && batchMode && (
-          <p className="text-center text-xs text-muted-foreground">
-            {t("Select a single image or switch to local.")}
-          </p>
-        )}
-      </Tabs>
-
       <div
         onScroll={onStepsScroll}
         className="-mx-3 flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4 [overflow-anchor:none] [&>div]:shrink-0"
@@ -362,10 +315,16 @@ function UpscaylSteps({
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-3">
                 <SelectModelDialog
-                  mode={cloud ? "cloud" : "desktop"}
-                  selectedModelId={cloud ? cloudModel : desktopModel}
-                  onSelect={cloud ? setCloudModel : setDesktopModel}
+                  selectedModelId={modelId}
+                  onSelect={setModelId}
                 />
+                {cloud && (
+                  <p className="px-1 text-xs text-muted-foreground">
+                    {batchMode
+                      ? t("Cloud models work on one image at a time.")
+                      : t("Uploads one image.")}
+                  </p>
+                )}
 
                 <div className="rounded-2xl border border-foreground/6 bg-foreground/4 p-3 [&_.step-heading]:pl-px [&>div]:mt-0">
                   <SelectImageScale
@@ -460,6 +419,10 @@ function UpscaylSteps({
                       </p>
                     )}
                   </div>
+                )}
+
+                {!cloud && !batchMode && SD_CPP_MODEL_IDS.includes(modelId) && (
+                  <InputCreativity />
                 )}
 
                 {!cloud && !batchMode && (
@@ -567,19 +530,25 @@ function UpscaylSteps({
       <div className="animate-step-in flex shrink-0 flex-col gap-2">
         <p className="step-heading sr-only">{t("Step 4")}</p>
 
-        {cloud && !batchMode && !useCustomWidth && !progress && imagePath && (
-          <div
-            className="inline-flex items-center justify-center pt-2 text-xs"
-            aria-live="polite"
-          >
-            <span className="text-muted-foreground">{t("1 image")}</span>
-            <DotIcon className="size-5 text-muted-foreground" />
-            <span className="font-semibold">{estimateLabel()}</span>
-          </div>
-        )}
+        {cloud &&
+          user &&
+          !batchMode &&
+          !useCustomWidth &&
+          !progress &&
+          imagePath && (
+            <div
+              className="inline-flex items-center justify-center pt-2 text-xs"
+              aria-live="polite"
+            >
+              <span className="text-muted-foreground">{t("1 image")}</span>
+              <DotIcon className="size-5 text-muted-foreground" />
+              <span className="font-semibold">{estimateLabel()}</span>
+            </div>
+          )}
 
         <StepActionButton
           {...actionHover.hoverProps}
+          className={showStop ? "stop-button" : undefined}
           disabled={!progress && cloud && !imagePath && !batchMode}
           onClick={() => {
             if (progress) {
@@ -589,6 +558,11 @@ function UpscaylSteps({
               setProgress("");
               return;
             }
+            if (cloud && (!user || profile?.credits === 0)) {
+              setShowAdvert(true);
+              return;
+            }
+
             if (cloud && batchMode) {
               toast.error(t("Choose a single image for Upscayl Cloud."));
               return;
@@ -604,7 +578,7 @@ function UpscaylSteps({
               return;
             }
 
-            if (imagePath && !reduceAnimations) {
+            if (imagePath && !reduceAnimations && !prefersReducedMotion) {
               setLaunching(true);
               void rocketControls
                 .start("animate")
@@ -612,32 +586,37 @@ function UpscaylSteps({
                 .finally(() => setLaunching(false));
             }
 
-            void upscaylHandler(cloud ? cloudModel : undefined);
+            void upscaylHandler(cloud ? getModelId(modelId) : undefined);
           }}
         >
-          {progress.length > 0 && !launching ? (
-            <SquareIcon ref={actionHover.ref} className="size-4" />
+          {showStop ? (
+            <>
+              <SquareIcon ref={actionHover.ref} className="size-4" />
+              <span>{cloud ? t("Stop waiting") : t("STOP")}</span>
+            </>
+          ) : cloud ? (
+            <>
+              <ZapIcon className="size-4 fill-current" />
+              <span>{t("Supercharged Upscayl")}</span>
+            </>
           ) : (
-            <SparklesIcon ref={actionHover.ref} className="size-4" />
-          )}
-          {progress.length > 0 && !launching ? (
-            <span>{cloud ? t("Stop waiting") : t("STOP")}</span>
-          ) : (
-            <span>
-              {cloud
-                ? t("Upscayl in Cloud")
-                : t("Upscayl 🚀").replace("🚀", "")}
+            <>
               <motion.span
                 animate={rocketControls}
-                className="inline-block"
                 initial="normal"
                 variants={ROCKET_LAUNCH}
               >
-                {t("Upscayl 🚀").includes("🚀") ? "🚀" : null}
+                <SparklesIcon aria-hidden className="size-5 fill-current" />
               </motion.span>
-            </span>
+              <span>{t("Upscayl")}</span>
+            </>
           )}
         </StepActionButton>
+        <CloudAdvertDialog
+          open={showAdvert}
+          loggedIn={!!user}
+          onOpenChange={setShowAdvert}
+        />
       </div>
     </div>
   );

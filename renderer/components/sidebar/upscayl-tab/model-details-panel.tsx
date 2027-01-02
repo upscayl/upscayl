@@ -5,6 +5,7 @@ import {
 } from "@/components/animated-icons";
 import useTranslation from "@/components/hooks/use-translation";
 import type { ModelDetailsPanelProps } from "@/types/model-selection";
+import ExampleButtons from "./example-buttons";
 import ModelImageComparison from "./model-image-comparison";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,9 @@ const ModelDetailsPanel = ({
   isAfterPreviewUnavailable,
   onPreviewUnavailable,
   onZoom,
+  showExamples,
+  example,
+  onExampleChange,
 }: ModelDetailsPanelProps) => {
   const t = useTranslation();
   const maximizeHover = useIconHover();
@@ -52,6 +56,13 @@ const ModelDetailsPanel = ({
               </Button>
             )}
           </div>
+
+          {showExamples && (
+            <ExampleButtons
+              example={example}
+              onExampleChange={onExampleChange}
+            />
+          )}
 
           <div className="w-full">
             <h3 className="pt-1 text-xs font-medium text-muted-foreground">

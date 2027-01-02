@@ -1,13 +1,14 @@
 export type ModelMode = "cloud" | "desktop";
 
-export type ModelFilter = "all" | "built-in" | "custom";
+export type ModelFilter = "all" | "local" | "cloud" | "custom";
 
 export type ModelOption = {
   id: string;
   name: string;
   description: string;
-  kind: Exclude<ModelFilter, "all"> | "cloud";
+  kind: "built-in" | "cloud" | "custom";
   thumbnailSrc?: string;
+  cloudId?: string;
 };
 
 export type PreviewPaths = {
@@ -22,7 +23,13 @@ export type ModelSelectionPanelProps = {
   onModelSelect: (modelId: string) => void;
 };
 
-export type ModelDetailsPanelProps = {
+export type ExampleButtonsProps = {
+  example: number;
+  onExampleChange: (example: number) => void;
+};
+
+export type ModelDetailsPanelProps = ExampleButtonsProps & {
+  showExamples: boolean;
   mode: ModelMode;
   modelName: string;
   modelDescription: string;
@@ -34,13 +41,30 @@ export type ModelDetailsPanelProps = {
   onZoom: () => void;
 };
 
-export type ModelPreviewDialogProps = {
+export type ModelPreviewDialogProps = ExampleButtonsProps & {
+  showExamples: boolean;
+  models: ModelOption[];
+  modelId: string;
+  onModelChange: (modelId: string) => void;
   modelName: string;
   previewPaths: PreviewPaths | null;
   isBeforePreviewUnavailable: boolean;
   isAfterPreviewUnavailable: boolean;
   onPreviewUnavailable: (path: string) => void;
   onClose: () => void;
+};
+
+export type CloudAdvertDialogProps = {
+  open: boolean;
+  loggedIn: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+export type RunPlaceDialogProps = {
+  open: boolean;
+  modelName: string;
+  onPick: (place: "local" | "cloud") => void;
+  onOpenChange: (open: boolean) => void;
 };
 
 export type ModelImageComparisonProps = {

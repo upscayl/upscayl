@@ -7,9 +7,10 @@ import {
   SearchIcon,
   useIconHover,
 } from "@/components/animated-icons";
-import { CLOUD_MODELS, MODELS } from "@common/models-list";
-import { useAtomValue } from "jotai";
+import { CLOUD_CHOICES, getModelId, MODELS } from "@common/models-list";
+import { useAtom, useAtomValue } from "jotai";
 import { customModelIdsAtom } from "@/atoms/models-list-atom";
+import { modelFilterAtom } from "@/atoms/user-settings-atom";
 import useTranslation from "@/components/hooks/use-translation";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,16 +19,13 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { getModelPreviewPaths } from "@/lib/model-selection";
+import { getModelPreviewPaths, hasExamples } from "@/lib/model-selection";
 import posthog from "posthog-js";
 import ModelDetailsPanel from "./model-details-panel";
 import ModelPreviewDialog from "./model-preview-dialog";
 import ModelSelectionPanel from "./model-selection-panel";
-import type {
-  ModelFilter,
-  ModelMode,
-  ModelOption,
-} from "@/types/model-selection";
+import RunPlaceDialog from "./run-place-dialog";
+import type { ModelFilter, ModelOption } from "@/types/model-selection";
 import {
   Select,
   SelectContent,
@@ -40,11 +38,9 @@ import { Separator } from "@/components/ui/separator";
 const MIN_DIALOG_SIZE = { width: 744, height: 432 };
 
 const SelectModelDialog = ({
-  mode,
   selectedModelId,
   onSelect,
 }: {
-  mode: ModelMode;
   selectedModelId: string;
   onSelect: (id: string) => void;
 }) => {
@@ -53,21 +49,21 @@ const SelectModelDialog = ({
   const chevronHover = useIconHover();
   const searchHover = useIconHover();
   const selectedHover = useIconHover();
-  const cloud = mode === "cloud";
 
   const customModelIds = useAtomValue(customModelIdsAtom);
   const [open, setOpen] = useState(false);
   const [draftModelId, setDraftModelId] = useState(selectedModelId);
   const [zoomed, setZoomed] = useState(false);
+  const [askPlace, setAskPlace] = useState(false);
+  const [example, setExample] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
-  const [modelFilter, setModelFilter] = useState<ModelFilter>("all");
+  const [modelFilter, setModelFilter] = useAtom(modelFilterAtom);
   const [brokenPreviewPaths, setBrokenPreviewPaths] = useState<string[]>([]);
 
   const setModelDialogOpen = (isOpen: boolean) => {
     if (isOpen) {
       setDraftModelId(selectedModelId);
       setSearchQuery("");
-      setModelFilter("all");
     }
 
     setOpen(isOpen);
@@ -90,12 +86,17 @@ const SelectModelDialog = ({
     );
   };
 
-  const models = cloud ? CLOUD_MODELS : Object.values(MODELS);
+  const models = [...Object.values(MODELS), ...CLOUD_CHOICES];
+  // A model that runs in both places gets one row, so its "cloud:" twin is left out of the list.
+  const rows = models.filter(({ id }) => getModelId(id) === id);
+  const isCloud = (id: string) =>
+    CLOUD_CHOICES.some((model) => model.id === id);
   const draft = models.find(({ id }) => id === draftModelId);
   const current = models.find(({ id }) => id === selectedModelId);
   const thumbnailPath = getModelPreviewPaths(selectedModelId).thumbnail;
 
-  const previewPaths = draft ? getModelPreviewPaths(draft.id) : null;
+  const previewPaths = draft ? getModelPreviewPaths(draft.id, example) : null;
+  const showExamples = hasExamples(draftModelId);
   const isBeforePreviewUnavailable =
     previewPaths !== null && brokenPreviewPaths.includes(previewPaths.before);
   const isAfterPreviewUnavailable =
@@ -111,22 +112,28 @@ const SelectModelDialog = ({
     : "Imported custom model";
 
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
-  const visibleModels: ModelOption[] = [
-    ...models.map<ModelOption>(({ id, name, description }) => ({
+  const allModels: ModelOption[] = [
+    ...rows.map<ModelOption>(({ id, name, description }) => ({
       id,
       name: t(name),
       description: t(description),
-      kind: cloud ? "cloud" : "built-in",
+      kind: isCloud(id) ? "cloud" : "built-in",
       thumbnailSrc: getModelPreviewPaths(id).thumbnail,
+      cloudId: CLOUD_CHOICES.find((model) => model.id === `cloud:${id}`)?.id,
     })),
-    ...(cloud ? [] : customModelIds).map((modelId) => ({
+    ...customModelIds.map<ModelOption>((modelId) => ({
       id: modelId,
       name: modelId,
       description: "Imported custom model",
-      kind: "custom" as const,
+      kind: "custom",
     })),
-  ].filter((model) => {
-    const matchesFilter = modelFilter === "all" || model.kind === modelFilter;
+  ];
+  const filteredModels = allModels.filter((model) => {
+    const matchesFilter =
+      modelFilter === "all" ||
+      (modelFilter === "local" && model.kind !== "cloud") ||
+      (modelFilter === "cloud" && !!model.cloudId) ||
+      model.kind === modelFilter;
     const matchesSearch =
       !normalizedSearchQuery ||
       model.name.toLowerCase().includes(normalizedSearchQuery) ||
@@ -134,6 +141,28 @@ const SelectModelDialog = ({
 
     return matchesFilter && matchesSearch;
   });
+  // With the local or Cloud filter on, the place is already chosen, so a model that runs in both shows only that one icon.
+  const visibleModels = filteredModels.map((model): ModelOption => {
+    if (modelFilter === "all" || !model.cloudId) return model;
+
+    return {
+      ...model,
+      cloudId: undefined,
+      kind: modelFilter === "cloud" ? "cloud" : model.kind,
+    };
+  });
+
+  const useDraftModel = () => {
+    const localId = getModelId(draftModelId);
+    const cloudId = CLOUD_CHOICES.find(
+      ({ id }) => id === `cloud:${localId}`,
+    )?.id;
+
+    if (!cloudId) selectModel(draftModelId);
+    else if (modelFilter === "cloud") selectModel(cloudId);
+    else if (modelFilter === "local") selectModel(localId);
+    else setAskPlace(true);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -199,34 +228,37 @@ const SelectModelDialog = ({
               placeholder="Search models..."
               className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
-            {!cloud && (
-              <Select
-                value={modelFilter}
-                onValueChange={(value) => setModelFilter(value as ModelFilter)}
-              >
-                <Button variant="outline" size="sm" asChild>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                </Button>
-                <SelectContent>
-                  <SelectItem value="all">All models</SelectItem>
-                  <SelectItem value="built-in">Built-in models</SelectItem>
-                  <SelectItem value="custom">Custom models</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
+            <Select
+              value={modelFilter}
+              onValueChange={(value) => setModelFilter(value as ModelFilter)}
+            >
+              <Button variant="outline" size="sm" asChild>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+              </Button>
+              <SelectContent>
+                <SelectItem value="all">All models</SelectItem>
+                <SelectItem value="local">{t("Local models")}</SelectItem>
+                <SelectItem value="cloud">{t("Cloud models")}</SelectItem>
+                <SelectItem value="custom">Custom models</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           {visibleModels.length > 0 ? (
             <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,45fr)_1px_minmax(0,55fr)] grid-rows-[minmax(0,1fr)] gap-2 pr-0.5 pl-3">
               <ModelSelectionPanel
-                selectedModelId={draftModelId}
+                selectedModelId={getModelId(draftModelId)}
                 visibleModels={visibleModels}
                 onModelSelect={setDraftModelId}
               />
               <Separator orientation="vertical" className="h-full" />
               <ModelDetailsPanel
-                mode={mode}
+                mode={
+                  isCloud(draftModelId) || modelFilter === "cloud"
+                    ? "cloud"
+                    : "desktop"
+                }
                 modelName={selectedModelName}
                 modelDescription={selectedModelDescription}
                 previewPaths={previewPaths}
@@ -235,6 +267,9 @@ const SelectModelDialog = ({
                 isAfterPreviewUnavailable={isAfterPreviewUnavailable}
                 onPreviewUnavailable={markPreviewUnavailable}
                 onZoom={() => setZoomed(true)}
+                showExamples={showExamples}
+                example={example}
+                onExampleChange={setExample}
               />
             </div>
           ) : (
@@ -256,16 +291,23 @@ const SelectModelDialog = ({
                 {t("Cancel")}
               </Button>
             </DialogTrigger>
-            <Button
-              size="sm"
-              className="min-w-32"
-              onClick={() => selectModel(draftModelId)}
-            >
+            <Button size="sm" className="min-w-32" onClick={useDraftModel}>
               Use Model
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <RunPlaceDialog
+        open={askPlace}
+        modelName={selectedModelName}
+        onOpenChange={setAskPlace}
+        onPick={(place) => {
+          setAskPlace(false);
+          const localId = getModelId(draftModelId);
+          selectModel(place === "cloud" ? `cloud:${localId}` : localId);
+        }}
+      />
 
       {zoomed && (
         <ModelPreviewDialog
@@ -275,6 +317,12 @@ const SelectModelDialog = ({
           isAfterPreviewUnavailable={isAfterPreviewUnavailable}
           onPreviewUnavailable={markPreviewUnavailable}
           onClose={() => setZoomed(false)}
+          showExamples={showExamples}
+          example={example}
+          onExampleChange={setExample}
+          models={visibleModels.filter(({ kind }) => kind !== "custom")}
+          modelId={getModelId(draftModelId)}
+          onModelChange={setDraftModelId}
         />
       )}
     </div>

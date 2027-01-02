@@ -12,7 +12,10 @@ import {
   saveImageAsAtom,
   userStatsAtom,
   viewTypeAtom,
+  cloudModeAtom,
 } from "./atoms/user-settings-atom";
+import TryCloudDialog from "./components/try-cloud-dialog";
+import DownloadDialog from "./components/download-dialog";
 import useLogger from "./components/hooks/use-logger";
 import { toast } from "sonner";
 import { ToastAction } from "@/components/ui/toast";
@@ -50,6 +53,7 @@ const Home = () => {
   initCustomModels();
 
   const [isLoading, setIsLoading] = useState(true);
+  const [showTryCloud, setShowTryCloud] = useState(false);
   const [activeTab, setActiveTab] = useState<AppTab>("home");
   const [imagePath, setImagePath] = useState("");
   const [upscaledImagePath, setUpscaledImagePath] = useState("");
@@ -201,6 +205,7 @@ const Home = () => {
 
   // ELECTRON EVENT LISTENERS
   useEffect(() => {
+    const offerCloud = () => setShowTryCloud(!store.get(cloudModeAtom));
     const handleErrors = (data: string) => {
       if (data.includes("Invalid GPU")) {
         toast(t("GPU Error"), {
@@ -227,6 +232,7 @@ const Home = () => {
           ),
         });
         resetImagePaths();
+        offerCloud();
       } else if (data.includes("write") || data.includes("read")) {
         if (batchMode) return;
         toast(t("Read/Write Error"), {
@@ -253,6 +259,7 @@ const Home = () => {
           ),
         });
         resetImagePaths();
+        offerCloud();
       } else if (data.includes("tile size")) {
         toast(t("Tile Size Error"), {
           description: t(
@@ -261,6 +268,7 @@ const Home = () => {
           ),
         });
         resetImagePaths();
+        offerCloud();
       } else if (data.includes("uncaughtException")) {
         toast(t("Exception Error"), {
           description: t(
@@ -268,6 +276,7 @@ const Home = () => {
           ),
         });
         resetImagePaths();
+        offerCloud();
       }
     };
     // LOG
@@ -293,12 +302,15 @@ const Home = () => {
     window.electron.on(ELECTRON_COMMANDS.UPSCAYL_ERROR, (_, data: string) => {
       toast(t("Error"), { description: data });
       resetImagePaths();
+      offerCloud();
     });
     // UPSCAYL PROGRESS
     window.electron.on(
       ELECTRON_COMMANDS.UPSCAYL_PROGRESS,
       (_, data: string) => {
-        if (data.length > 0 && data.length < 10) {
+        if (data === "warming") {
+          setProgress(t("Warming up"));
+        } else if (data.length > 0 && data.length < 10) {
           setProgress(data);
         } else if (data.includes("converting")) {
           setProgress(t("Scaling and converting image..."));
@@ -435,7 +447,7 @@ const Home = () => {
   // The screens sit on top of each other, and the inactive ones wait above or below, in the same order as the side menu.
   const screenClass = (tab: AppTab) =>
     cn(
-      "absolute inset-0 transition-[translate,visibility] duration-600 ease-[cubic-bezier(0.76,0,0.24,1)] will-change-[translate] motion-reduce:transition-none",
+      "absolute inset-0 transition-[translate,visibility] duration-600 ease-[cubic-bezier(0.65,0,0.35,1)] will-change-[translate] motion-reduce:transition-none",
       tab !== activeTab && "invisible",
       TABS.indexOf(tab) < TABS.indexOf(activeTab) && "-translate-y-full",
       TABS.indexOf(tab) > TABS.indexOf(activeTab) && "translate-y-full",
@@ -511,6 +523,8 @@ const Home = () => {
           </div>
         </div>
         {activeTab === "home" && <OnboardingDialog />}
+        <TryCloudDialog open={showTryCloud} onOpenChange={setShowTryCloud} />
+        <DownloadDialog onCancel={() => setProgress("")} />
       </div>
     </div>
   );

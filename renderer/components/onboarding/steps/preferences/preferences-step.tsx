@@ -68,7 +68,7 @@ export default function PreferencesStep() {
           <SettingRow
             title={t("Help improve Upscayl")}
             description={t(
-              "Sends usage stats, like app version and system info. Never your images.",
+              "Sends usage stats, like app version and system info. We don't collect personal data.",
             )}
           >
             <Switch

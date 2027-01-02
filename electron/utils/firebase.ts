@@ -55,7 +55,7 @@ auth.onIdTokenChanged(async (user) => {
 
 export const cloudOrigin = app.isPackaged
   ? "https://upscayl.org"
-  : "http://localhost:3000";
+  : "https://main.upscayl-cloud.pages.dev";
 
 export const functionsUrl = `https://us-central1-${cloud.options.projectId}.cloudfunctions.net`;
 

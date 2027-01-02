@@ -1,3 +1,4 @@
+import { wheelZoom } from "@/lib/wheel-zoom";
 import { useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
 import type { CloudHistoryItem } from "@common/types/types";
@@ -167,6 +168,7 @@ export const HistoryViewer = ({
               scale={item.settings?.scale ?? ""}
               isMaximized={maximize}
               zoomAmount={zoomAmount}
+              onWheel={wheelZoom(setZoomAmount)}
               afterLabel={isRemoveBackground ? t("After") : undefined}
             />
           )}

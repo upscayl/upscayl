@@ -1,31 +1,29 @@
 import { spawnSync } from "child_process";
-import { app, dialog } from "electron";
+import { app } from "electron";
 import fs from "fs";
 import path from "path";
 import { pipeline } from "stream/promises";
 import { stopped } from "./config-variables";
+import { confirmDownload } from "./confirm-download";
 
-const ENGINE_TAG = "master-1266-da36a8e";
-const ENGINE_COMMIT = "da36a8e";
-const MODEL_URL =
-  "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0/resolve/8c24b59ae1c5a1e7f7f211cbc184e2a3aa6ebd50";
+export const DOWNLOADS_URL =
+  "https://pub-e3564ed697fb4945a8c47bcd3f7db4e8.r2.dev";
 
 const ENGINE_ZIPS: Record<string, string> = {
-  "darwin-arm64": "Darwin-macOS-26.7.3-arm64",
-  "win32-x64": "win-vulkan-x64",
-  "linux-x64": "Linux-Ubuntu-24.04-x86_64-vulkan",
+  "darwin-arm64": "plus-mac-arm64.zip",
+  "win32-x64": "plus-win-x64.zip",
+  "linux-x64": "plus-linux-x64.zip",
 };
 
 export const getPaths = () => {
   const root = path.join(app.getPath("userData"), "sd-cpp");
-  const model = path.join(root, "Kandinsky-ImageSR-2.0");
-  const weights = "diffusion_pytorch_model.safetensors";
+  const model = path.join(root, "imagine-plus");
   return {
     root,
     engine: path.join(root, "engine"),
     script: path.join(root, "upscale.dgl"),
-    vae: path.join(model, "vae", weights),
-    transformer: path.join(model, "transformer", weights),
+    vae: path.join(model, "upscayl-imagine-plus-vae.safetensors"),
+    transformer: path.join(model, "upscayl-imagine-plus.gguf"),
   };
 };
 
@@ -39,7 +37,7 @@ export const findSdCli = () => {
   return found && path.join(engine, found);
 };
 
-const download = async (
+export const download = async (
   url: string,
   file: string,
   onProgress: (percent: string) => void,
@@ -66,14 +64,9 @@ const download = async (
 
 const installEngine = async (onProgress: (percent: string) => void) => {
   const { root, engine } = getPaths();
-  const system = ENGINE_ZIPS[`${process.platform}-${process.arch}`];
-  const zipName = `sd-master-${ENGINE_COMMIT}-bin-${system}.zip`;
+  const zipName = ENGINE_ZIPS[`${process.platform}-${process.arch}`];
   const zipFile = path.join(root, zipName);
-  await download(
-    `https://github.com/leejet/stable-diffusion.cpp/releases/download/${ENGINE_TAG}/${zipName}`,
-    zipFile,
-    onProgress,
-  );
+  await download(`${DOWNLOADS_URL}/${zipName}`, zipFile, onProgress);
 
   fs.mkdirSync(engine, { recursive: true });
   const unzip =
@@ -90,45 +83,38 @@ export const ensureInstalled = async (
 ) => {
   if (!ENGINE_ZIPS[`${process.platform}-${process.arch}`]) {
     throw new Error(
-      "The Upscayl Imagine model is not supported on this computer (needs Apple Silicon Mac, or 64-bit Windows/Linux).",
+      "The Upscayl Imagine Plus model is not supported on this computer (needs Apple Silicon Mac, or 64-bit Windows/Linux).",
     );
   }
 
   const { script, vae, transformer } = getPaths();
-  const missing = [
-    {
-      file: script,
-      url: `https://raw.githubusercontent.com/leejet/stable-diffusion.cpp/${ENGINE_COMMIT}/dgl-templates/kandinsky_imagesr/upscale.dgl`,
-    },
-    { file: vae, url: `${MODEL_URL}/vae/${path.basename(vae)}` },
-    {
-      file: transformer,
-      url: `${MODEL_URL}/transformer/${path.basename(transformer)}`,
-    },
-  ].filter(({ file }) => !fs.existsSync(file));
+  const missing = [script, vae, transformer].filter(
+    (file) => !fs.existsSync(file),
+  );
   if (findSdCli() && missing.length === 0) return;
 
-  const { response } = await dialog.showMessageBox({
-    type: "question",
-    buttons: ["Download", "Cancel"],
-    defaultId: 0,
-    cancelId: 1,
-    title: "Download Upscayl Imagine",
-    message: "Upscayl Imagine needs about 8 GB of downloads.",
-    detail:
-      "It downloads once and runs slowly (minutes per image). You need about 10 GB of free disk space and 16 GB of memory is recommended.",
-  });
-  if (response !== 0) throw new Error("Download cancelled.");
+  if (!(await confirmDownload("imagine-plus"))) {
+    throw new Error("Download cancelled.");
+  }
 
   if (!findSdCli()) await installEngine(onProgress);
-  for (const { url, file } of missing) await download(url, file, onProgress);
+  for (const file of missing) {
+    await download(`${DOWNLOADS_URL}/${path.basename(file)}`, file, onProgress);
+  }
+};
+
+// The model only works with these exact values, one for each creativity level from 0 to 8. They are copied from CREATIVITY_TIMESTEPS in the model maker's pipeline.py, and level 4 is their default.
+const TIMESTEPS = {
+  2: [0.07, 0.086, 0.118, 0.134, 0.15, 0.18, 0.21, 0.27, 0.3],
+  4: [0.17, 0.1885, 0.207, 0.2255, 0.244, 0.278, 0.312, 0.346, 0.38],
 };
 
 // The engine has no command line options for these settings, so we take its script and write the settings into it.
 export const buildJobScript = (job: {
   input: string;
   outputPattern: string;
-  upscale4x: boolean;
+  factor: 2 | 4;
+  creativity: number;
   quality: number;
 }) => {
   const paths = getPaths();
@@ -138,7 +124,8 @@ export const buildJobScript = (job: {
     vae_path: quoted(paths.vae),
     input_path: quoted(job.input),
     output_path: quoted(job.outputPattern),
-    upscale_4x: String(job.upscale4x),
+    upscale_4x: String(job.factor === 4),
+    timestep: String(TIMESTEPS[job.factor][job.creativity]),
   };
 
   let script = fs.readFileSync(paths.script, "utf8");
