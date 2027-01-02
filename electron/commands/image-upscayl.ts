@@ -1,4 +1,3 @@
-import fs from "fs";
 import { modelsPath } from "../utils/get-resource-paths";
 import { ELECTRON_COMMANDS } from "../../common/electron-commands";
 import {
@@ -22,6 +21,10 @@ import { MODELS, SD_CPP_MODEL_IDS } from "../../common/models-list";
 import runSdCppUpscale from "../utils/run-sd-cpp";
 import { getPlatform } from "../utils/get-device-specs";
 import finishUpscale from "../utils/finish-upscale";
+import {
+  hasNonEmptyFile,
+  verifyUpscaleOutput,
+} from "../utils/verify-upscale-output";
 
 const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
   const mainWindow = getMainWindow();
@@ -78,7 +81,7 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
   }
 
   // UPSCALE
-  if (fs.existsSync(outFile) && !overwrite) {
+  if (hasNonEmptyFile(outFile) && !overwrite) {
     // If already upscayled, just output that file
     logit("✅ Already upscayled at: ", outFile);
     mainWindow.webContents.send(ELECTRON_COMMANDS.UPSCAYL_DONE, outFile);
@@ -165,10 +168,16 @@ const imageUpscayl = async (event, payload: ImageUpscaylPayload) => {
       upscayl.kill();
       return;
     };
-    const onClose = async () => {
+    const onClose = async (code: number | null, signal: string | null) => {
       if (!failed && !stopped) {
         // Free up memory
         upscayl.kill();
+        const verification = verifyUpscaleOutput(outFile, code, signal);
+        if (!verification.ok) {
+          logit("❌ ", verification.message);
+          onError(verification.message);
+          return;
+        }
         await finishUpscale(mainWindow, {
           imagePath,
           outFile,
