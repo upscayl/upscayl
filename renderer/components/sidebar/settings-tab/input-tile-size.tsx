@@ -36,7 +36,6 @@ export function InputTileSize() {
         onChange={(e) => {
           if (e.currentTarget.value === "") {
             setTileSize(null);
-            localStorage.removeItem("customWidth");
             return;
           }
 

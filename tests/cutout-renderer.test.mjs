@@ -1,33 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createStore, atom } from "jotai";
-import ts from "typescript";
-
-// Load the actual renderer callbacks without starting Electron or a GPU job.
-function loadRenderer(file, imports) {
-  const source = readFileSync(
-    new URL(`../renderer/${file}`, import.meta.url),
-    "utf8",
-  );
-  const { outputText } = ts.transpileModule(source, {
-    fileName: file,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      esModuleInterop: false,
-      target: ts.ScriptTarget.ES2022,
-      jsx: ts.JsxEmit.ReactJSX,
-    },
-  });
-
-  const exports = {};
-  new Function("exports", "require", "window", outputText)(
-    exports,
-    (name) => imports[name] ?? {},
-    { electron: imports.electron },
-  );
-  return exports;
-}
+import { loadRenderer } from "./load-renderer.mjs";
 
 test("reset during rendering finishes the requested save without updating the new image", async () => {
   let reset;
