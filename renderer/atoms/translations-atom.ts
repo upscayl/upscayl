@@ -6,6 +6,7 @@ import ru from "../locales/ru.json";
 import uk from "../locales/uk.json";
 import ja from "../locales/ja.json";
 import zh from "../locales/zh.json";
+import zhTW from "../locales/zh-tw.json";
 import es from "../locales/es.json";
 import fr from "../locales/fr.json";
 import de from "../locales/de.json";
@@ -26,6 +27,7 @@ type LanguageCode =
   | "uk"
   | "ja"
   | "zh"
+  | "zhTW"
   | "es"
   | "fr"
   | "de"
@@ -48,6 +50,7 @@ const translationsByLanguage: Record<LanguageCode, LanguageFile> = {
   uk,
   ja,
   zh,
+  zhTW,
   es,
   fr,
   de,

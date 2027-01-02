@@ -15,7 +15,11 @@ const formatDuration = (seconds: number): string => {
   return `${hours}h ${minutes}m`;
 };
 
-const INTL_LOCALES: Record<string, string> = { ptBR: "pt-BR", caVAL: "ca" };
+const INTL_LOCALES: Record<string, string> = {
+  ptBR: "pt-BR",
+  caVAL: "ca",
+  zhTW: "zh-TW",
+};
 
 const formatTimeAgo = (timestamp: number, locale: string) => {
   const formatter = new Intl.RelativeTimeFormat(
