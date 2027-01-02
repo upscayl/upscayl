@@ -24,6 +24,7 @@ import getDirectoryFromPath from "../../common/get-directory-from-path";
 import { MODELS } from "../../common/models-list";
 import { copyMetadata } from "../utils/copy-metadata";
 import { saveHistoryEntry } from "../utils/history";
+import { verifyUpscaleOutput } from "../utils/verify-upscale-output";
 
 const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
   const mainWindow = getMainWindow();
@@ -88,6 +89,7 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
   // SECOND PASS FUNCTIONS
   const onError2 = (data) => {
     if (!mainWindow) return;
+    mainWindow.setProgressBar(-1);
     data.toString();
     // SEND UPSCAYL PROGRESS TO RENDERER
     mainWindow.webContents.send(
@@ -125,9 +127,15 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
     }
   };
 
-  const onClose2 = async (code) => {
+  const onClose2 = async (code: number | null, signal: string | null) => {
     if (!mainWindow) return;
     if (!failed2 && !stopped) {
+      const verification = verifyUpscaleOutput(outFile, code, signal);
+      if (!verification.ok) {
+        logit("❌ ", verification.message);
+        onError2(verification.message);
+        return;
+      }
       logit("💯 Done upscaling");
 
       mainWindow.setProgressBar(-1);
@@ -198,9 +206,15 @@ const doubleUpscayl = async (event, payload: DoubleUpscaylPayload) => {
     }
   };
 
-  const onClose = (code) => {
+  const onClose = (code: number | null, signal: string | null) => {
     // IF NOT FAILED
     if (!failed && !stopped) {
+      const verification = verifyUpscaleOutput(outFile, code, signal);
+      if (!verification.ok) {
+        logit("❌ ", verification.message);
+        onError(verification.message);
+        return;
+      }
       // SPAWN A SECOND PASS
       upscayl2 = spawnUpscayl(
         getDoubleUpscaleSecondPassArguments({
