@@ -153,9 +153,9 @@ const buildWhere = (options: ListHistoryOptions) => {
 
   if (options.search) {
     clauses.push(
-      "(input_path LIKE @search OR output_path LIKE @search OR settings LIKE @search)",
+      "(input_path LIKE @search ESCAPE '\\' OR output_path LIKE @search ESCAPE '\\' OR settings LIKE @search ESCAPE '\\')",
     );
-    params.search = `%${options.search.replace(/[%_]/g, "\\$&")}%`;
+    params.search = `%${options.search.replace(/[\\%_]/g, "\\$&")}%`;
   }
 
   if (typeof options.since === "number") {
